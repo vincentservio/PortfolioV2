@@ -1,0 +1,12 @@
+@use "@/styles/vars" as vars;
+
+.container {
+  width: 100%;
+  max-width: vars.$containerMaxWidth;
+  margin-inline: auto;
+  padding-inline: vars.$spacingMd;
+
+  @media (min-width: vars.$tablet) {
+    padding-inline: vars.$spacingXl;
+  }
+}

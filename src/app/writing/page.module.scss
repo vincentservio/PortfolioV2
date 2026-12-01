@@ -1,0 +1,21 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+.page {
+  display: grid;
+
+  // An explicit column, so wide content (code, long words) cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingXl;
+  padding-bottom: vars.$spacing2xl;
+}
+
+// Article cards carry longer text, so two columns at most.
+.grid {
+  @include mixins.card-grid(2);
+}
+
+// Cards in one row share a height.
+.gridItem {
+  display: grid;
+}

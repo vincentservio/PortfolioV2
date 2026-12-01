@@ -1,0 +1,29 @@
+# Interface copy for the technical writing pages (/writing and /writing/<slug>).
+# Article metadata lives in content/data/articles.yaml; article bodies in content/articles/.
+
+statusLabels:
+  draft: Draft
+  published: Published
+
+topicsLabel: Topics
+publishedOnLabel: Published
+updatedOnLabel: Updated
+projectLabel: Project
+
+catalog:
+  title: Engineering Notes
+  description: >-
+    Technical investigations, testing approaches and lessons learned from building the projects on this
+    site.
+  featuredEyebrow: Featured article
+  moreArticlesTitle: More articles
+
+article:
+  backAction:
+    label: All articles
+    href: /writing
+  # Shown at the top of every draft, so it is never read as a finished publication.
+  draftNotice: >-
+    Draft: this article is unfinished and has not been reviewed. Its findings are not yet confirmed.
+  relatedArticlesTitle: Related articles
+  caseStudyLabel: Read the case study

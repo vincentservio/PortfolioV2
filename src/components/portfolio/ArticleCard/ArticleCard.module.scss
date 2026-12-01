@@ -1,0 +1,72 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+.articleCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacingSm;
+  transition: border-color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    border-color: vars.$borderHover;
+  }
+}
+
+// The featured card gets more room and larger type.
+.featured {
+  gap: vars.$spacingMd;
+}
+
+.eyebrow {
+  @include mixins.eyebrow;
+
+  color: vars.$textSecondary;
+}
+
+.title {
+  font-size: vars.$fontSizeLg;
+  overflow-wrap: anywhere;
+
+  .featured & {
+    font-size: vars.$fontSize2xl;
+  }
+}
+
+// The stretched link: its ::after covers the card, which is position: relative.
+.link {
+  @include mixins.stretched-link;
+}
+
+.summary {
+  max-width: 72ch;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+
+  .featured & {
+    font-size: vars.$fontSizeMd;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm vars.$spacingMd;
+  align-items: center;
+  margin-top: auto;
+  padding-top: vars.$spacingXs;
+}
+
+.date {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}

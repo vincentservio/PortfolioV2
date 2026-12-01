@@ -1,0 +1,21 @@
+# Interface copy for the contact page (/contact). Contact destinations come from
+# content/data/socials.yaml; availability and role preferences from profile.yaml.
+# There is no contact form: visitors use the email and profile links directly.
+
+title: Get in touch
+description: >-
+  Reach out by email or through the profiles below about engineering roles and projects. There is no
+  form: each link opens your own email app or the profile page.
+availabilityTitle: Availability
+rolePreferencesTitle: Roles I am looking for
+methodsTitle: Contact details
+# Shown in place of a contact method whose destination is not set yet.
+unavailableMethod: Not available yet
+moreTitle: Learn more first
+
+resumeAction:
+  label: Read the résumé
+  href: /resume
+projectsAction:
+  label: Browse the case studies
+  href: /projects

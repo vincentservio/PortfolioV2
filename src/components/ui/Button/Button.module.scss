@@ -1,0 +1,75 @@
+// Shared by Button, ButtonLink and IconButton.
+@use "@/styles/vars" as vars;
+
+.button {
+  display: inline-flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  justify-content: center;
+  min-height: vars.$minimumTouchTarget;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px solid transparent;
+  border-radius: vars.$radiusButton;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+  line-height: vars.$lineHeightTight;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color vars.$transitionFast vars.$transitionEase,
+    border-color vars.$transitionFast vars.$transitionEase,
+    box-shadow vars.$transitionFast vars.$transitionEase,
+    color vars.$transitionFast vars.$transitionEase;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.primary {
+  background: vars.$primaryGradient;
+  color: vars.$textOnPrimary;
+
+  &:hover:not(:disabled) {
+    box-shadow: vars.$shadowEmeraldGlow;
+  }
+}
+
+.secondary {
+  border-color: vars.$border;
+  background: vars.$surface;
+  color: vars.$textPrimary;
+
+  &:hover:not(:disabled) {
+    border-color: vars.$borderHover;
+    background: vars.$surfaceElevated;
+  }
+}
+
+.subtle {
+  background: transparent;
+  color: vars.$textSecondary;
+
+  &:hover:not(:disabled) {
+    background: vars.$emeraldOverlay;
+    color: vars.$textPrimary;
+  }
+}
+
+// A text-style action ("View full experience →") that keeps the 44 px touch target.
+.link {
+  padding-inline: 0;
+  background: transparent;
+  color: vars.$mint;
+
+  &:hover:not(:disabled) {
+    color: vars.$textPrimary;
+    text-decoration: underline;
+  }
+}
+
+.iconOnly {
+  width: vars.$minimumTouchTarget;
+  padding: 0;
+}

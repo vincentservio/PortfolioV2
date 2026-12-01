@@ -1,0 +1,21 @@
+---
+description: YAML-driven copy, Zod schemas and placeholder handling
+globs: content/**,src/lib/content/**,src/app/**
+alwaysApply: false
+---
+
+# Content
+
+See `docs/adr/0002-yaml-driven-content.md` and `docs/CLAIMS_LEDGER.md`.
+
+- User-facing short-form text (headings, labels, calls to action, aria labels, metadata) comes from
+  `content/copy/*.yaml`. Facts come from `content/data/*.yaml`. Do not hardcode copy in JSX
+  (ESLint `react/jsx-no-literals`).
+- Long-form articles and case studies may use Markdown or MDX (trusted repository content only).
+- New content file: add a strict schema in the matching `schemas/` module, derive its type with `z.infer`,
+  register it in `CONTENT_FILES` (`contentFiles.ts`) and add a `getX()` loader in `loadContent.ts`.
+- Use camelCase YAML keys and kebab-case slugs.
+- Placeholders use the reserved, quoted marker `"[PLACEHOLDER: Description]"`. Other bracketed text is
+  ordinary content. Placeholders are allowed in development and rejected by `pnpm content:release-check`.
+- Text in `aria-label`, `aria-description`, `alt`, `title` and `placeholder` is copy too. It comes from YAML through props (`alt=""` is fine for decorative images).
+- Do not create schemas for content the current phase does not render.

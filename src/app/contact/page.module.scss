@@ -1,0 +1,45 @@
+@use "@/styles/vars" as vars;
+
+.page {
+  display: grid;
+
+  // An explicit column, so a long email address cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingXl;
+  padding-bottom: vars.$spacing2xl;
+}
+
+// Contact details and availability side by side from $desktop, in equal
+// columns of equal height, so the page uses the window as the header and footer do.
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$cardGap;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.subheading {
+  margin-top: vars.$spacingLg;
+  margin-bottom: vars.$spacingSm;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+  align-items: center;
+}

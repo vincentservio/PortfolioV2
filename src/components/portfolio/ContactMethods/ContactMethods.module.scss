@@ -1,0 +1,57 @@
+@use "@/styles/vars" as vars;
+
+.methods {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingMd;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: vars.$spacingSm;
+  border-bottom: 1px solid vars.$subBorder;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.label {
+  color: vars.$textPrimary;
+  font-weight: vars.$fontWeightMedium;
+}
+
+// The destination is the link text, so it says exactly where it goes.
+.link {
+  display: inline-flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  min-width: 0;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$mint;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.destination {
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.unavailable {
+  display: inline-flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+}

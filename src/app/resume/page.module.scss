@@ -1,0 +1,86 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// The résumé: experience in a wide main column, skills and qualifications beside
+// it from $desktop, one column below. It scrolls inside main on desktop, with the
+// page on mobile, and prints as an ordinary paginated document (src/styles/_print.scss).
+
+// PageHeader's bottom padding is reduced, so the actions follow the introduction closely.
+.page {
+  --page-header-padding-end: #{vars.$spacingMd};
+
+  display: grid;
+
+  // An explicit column, so wide content cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  padding-bottom: vars.$spacing2xl;
+}
+
+.documentTitle {
+  @include mixins.eyebrow;
+
+  color: vars.$textSecondary;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+  align-items: center;
+
+  // Download and contact actions mean nothing on paper.
+  @media print {
+    display: none;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacing2xl;
+  align-items: start;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  // One column on paper: a side column would squeeze the experience text.
+  @media print {
+    grid-template-columns: minmax(0, 1fr);
+    gap: vars.$spacingXl;
+  }
+}
+
+.mainColumn {
+  min-width: 0;
+}
+
+.sideColumn {
+  display: grid;
+  gap: vars.$spacing2xl;
+  min-width: 0;
+
+  @media print {
+    gap: vars.$spacingXl;
+  }
+}
+
+.projects {
+  display: grid;
+  gap: vars.$spacingMd;
+  padding: 0;
+  list-style: none;
+}
+
+.projectLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  font-weight: vars.$fontWeightMedium;
+}
+
+.projectSummary {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+}

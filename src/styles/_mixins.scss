@@ -1,0 +1,54 @@
+// The alias, not "./vars": loaded through the @/styles/mixins alias, the build
+// cannot resolve a relative path from this partial.
+@use "@/styles/vars" as vars;
+
+// Shared style patterns. Use as: @use "@/styles/mixins" as mixins;
+// Each one is used by several components; a pattern used once stays in its module.
+
+// The small uppercase label above a title or section: "FEATURED PROJECT",
+// "ON THIS PAGE", "RÉSUMÉ". The color stays with the caller, because it carries
+// meaning (secondary, muted, accent or warning). Status values use StatusBadge instead.
+@mixin eyebrow {
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+  letter-spacing: vars.$letterSpacingEyebrow;
+  text-transform: uppercase;
+}
+
+// A card's title link whose ::after covers the whole card, so the card is one
+// click target with one accessible link name. The card must be position: relative.
+@mixin stretched-link {
+  color: vars.$textPrimary;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+}
+
+// A list of cards that adapts to how many there are: one column on mobile, two
+// from $tablet and, when $maxColumns is 3, three from $desktopLarge only once
+// there are at least three cards. Two cards never leave an empty third column,
+// and a single card keeps the width of one column instead of stretching.
+@mixin card-grid($maxColumns: 3) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$cardGap;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: vars.$tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @if $maxColumns == 3 {
+    @media (min-width: vars.$desktopLarge) {
+      &:has(> :nth-child(3)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+}

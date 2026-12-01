@@ -1,0 +1,28 @@
+@use "@/styles/vars" as vars;
+
+// The link sits at the bottom, so cards of different heights in one row line up.
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.description {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+
+  @media (min-width: vars.$tablet) {
+    font-size: vars.$fontSizeMd;
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    font-size: vars.$fontSizeSm;
+  }
+}
+
+.action {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: vars.$spacingXs;
+}

@@ -1,0 +1,34 @@
+@use "@/styles/vars" as vars;
+
+// .card is the default variant; .elevated and .featured adjust it.
+// A page may tighten the vertical padding of the cards inside one area by
+// setting --card-padding-block on a parent (the overview dashboard does, in
+// short desktop windows). Everywhere else the default padding applies.
+.card {
+  padding: var(--card-padding-block, #{vars.$spacingMd}) vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusCard;
+  background: vars.$surface;
+  color: vars.$textPrimary;
+
+  @media (min-width: vars.$tablet) {
+    padding: var(--card-padding-block, #{vars.$spacingLg}) vars.$spacingLg;
+  }
+}
+
+.elevated {
+  border-color: vars.$border;
+  background: vars.$surfaceGradient;
+  box-shadow: vars.$shadowMedium;
+}
+
+// Gradient border: a gradient is not a valid border-color, so the border is
+// transparent and two background layers show through. The padding-box layer
+// paints the interior; the border-box layer shows only in the 1px border.
+.featured {
+  border-color: transparent;
+  border-radius: vars.$radiusLarge;
+  background:
+    vars.$featuredGradient padding-box,
+    vars.$borderGradient border-box;
+}

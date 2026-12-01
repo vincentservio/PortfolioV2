@@ -1,0 +1,47 @@
+@use "@/styles/vars" as vars;
+
+.list {
+  display: grid;
+  gap: vars.$spacingMd;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: vars.$spacingXs;
+
+  @media print {
+    break-inside: avoid;
+  }
+}
+
+.title {
+  font-size: vars.$fontSizeMd;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingMd;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: vars.$textMuted;
+}
+
+.description {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  font-size: vars.$fontSizeSm;
+}

@@ -1,0 +1,60 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+.demoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacingSm;
+  transition: border-color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    border-color: vars.$borderHover;
+  }
+}
+
+.poster {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: vars.$radiusButton;
+  object-fit: cover;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm vars.$spacingMd;
+  align-items: center;
+  margin-top: vars.$spacingXs;
+}
+
+.title {
+  font-size: vars.$fontSizeLg;
+  overflow-wrap: anywhere;
+}
+
+// The stretched link: its ::after covers the card, which is position: relative.
+.link {
+  @include mixins.stretched-link;
+}
+
+.summary {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingLg;
+  margin-top: auto;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+}
+
+.fact {
+  display: flex;
+  gap: vars.$spacingXs;
+}

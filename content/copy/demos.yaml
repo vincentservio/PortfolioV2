@@ -1,0 +1,39 @@
+# Interface copy for the recorded demonstrations (/demos and /demos/<slug>).
+# The demonstration records live in content/data/demos.yaml.
+
+availabilityLabels:
+  available: Recording available
+  planned: Recording planned
+
+availabilityLabel: Availability
+projectLabel: Project
+durationLabel: Duration
+recordedOnLabel: Recorded
+
+catalog:
+  # Accurate for both planned and available recordings: each card states its own status.
+  title: Project Demonstrations
+  description: >-
+    Recorded demonstrations of the projects on this site. Each one shows whether its recording is
+    available or still planned.
+
+detail:
+  backAction:
+    label: All demonstrations
+    href: /demos
+  walkthroughTitle: Walkthrough
+  # Shown above the walkthrough while the recording does not exist yet.
+  plannedWalkthroughNote: >-
+    Planned: these steps describe what the recording will show. Nothing below has been recorded yet.
+  transcriptTitle: Transcript
+  relatedTitle: More demonstrations of this project
+
+media:
+  # Shown in place of a recording that has not been made yet. No player is shown.
+  unavailable: This recording has not been made yet.
+  # Shown on a catalog card that has no poster image.
+  noPreview: No preview yet
+  # Shown only by browsers that cannot play the video, with a download link.
+  videoFallback: Your browser cannot play this video.
+  downloadLabel: Download the recording
+  showAnimationLabel: Play the animation

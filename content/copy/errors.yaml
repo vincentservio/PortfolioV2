@@ -1,0 +1,15 @@
+# Interface copy for the page shown at an address that does not exist
+# (src/app/not-found.tsx). It also covers an unknown project, demonstration or
+# article slug, because those routes only export the slugs in content/data/.
+
+notFound:
+  code: "404"
+  title: Page not found
+  description: >-
+    There is no page at this address. The link may be mistyped, or the page may have moved.
+  overviewAction:
+    label: Return to Overview
+    href: /
+  projectsAction:
+    label: Explore Case Studies
+    href: /projects

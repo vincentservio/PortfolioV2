@@ -1,0 +1,14 @@
+# pnpm settings for this single-package repository.
+
+# Supply-chain hygiene: refuse to resolve any package version (direct or
+# transitive) published less than 7 days ago. Value is in minutes.
+minimumReleaseAge: 10080
+
+# Direct dependency versions are pinned exactly.
+saveExact: true
+
+# Dependency install scripts are denied unless explicitly needed. These two ship
+# prebuilt platform binaries as optional dependencies, so their scripts are unnecessary.
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: false

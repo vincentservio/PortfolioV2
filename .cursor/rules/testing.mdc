@@ -1,0 +1,17 @@
+---
+description: Testing strategy and conventions
+globs: **/*.test.ts,**/*.test.tsx,tests/**
+alwaysApply: false
+---
+
+# Testing
+
+See `CONTRIBUTING.md` (Writing tests).
+
+- Unit tests (`src/**/*.test.ts`, Node) cover pure logic. Component tests (`src/**/*.test.tsx`, jsdom) cover
+  rendering and behavior. Integration tests (`tests/integration/`) cover real content through real loaders.
+  Browser tests (`tests/e2e/`) cover recruiter workflows, axe and overflow against the static export.
+- Query by role or text, never by CSS class. Compare against loaded content instead of hardcoded copy.
+- Test observable behavior. Do not write tests just to raise a count or to assert implementation details.
+- Never fabricate results. Run `pnpm test` and `pnpm test:e2e` and report the actual output.
+- Visual regression baselines wait until BUILD_ORDER_09.

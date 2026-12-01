@@ -1,0 +1,153 @@
+// The single source of shared design tokens.
+// Component stylesheets import this file with: @use "@/styles/vars" as vars;
+// Colors may only be written as literals in this file (enforced by Stylelint).
+
+// Base colors
+$emerald: #48d597;
+$mint: #a3f2ce;
+$forest: #174233;
+$charcoal: #090e0d;
+$white: #f1f5f3;
+
+// Backgrounds
+$background: $charcoal;
+$surface: #111917;
+$surfaceElevated: #192320;
+
+// Borders
+$border: #2b3d36;
+$subBorder: #1e2e28;
+$borderHover: #477961;
+$borderActive: $emerald;
+
+// Typography colors
+$textPrimary: $white;
+$textSecondary: #a8b8b0;
+$textMuted: #879a91;
+$textOnPrimary: #09251a;
+
+// Semantic colors
+$success: $emerald;
+$error: #f28b8b;
+$warning: #ebc27a;
+$info: #8db8f4;
+
+// Transparent colors
+$emeraldOverlay: rgba($emerald, 0.08);
+$emeraldGlow: rgba($emerald, 0.15);
+$surfaceOverlay: rgba($surface, 0.85);
+$shadowColor: rgba($charcoal, 0.45);
+$shadowColorStrong: rgba($charcoal, 0.7);
+
+// Gradients
+$primaryGradient: linear-gradient(135deg, $mint 0%, $emerald 100%);
+$surfaceGradient: linear-gradient(145deg, $surfaceElevated 0%, $surface 100%);
+$featuredGradient: linear-gradient(135deg, $forest 0%, $surface 65%, $background 100%);
+
+// Used as the border-box layer of a two-layer background, because a gradient is
+// not a valid border-color (see docs/DESIGN_SYSTEM.md#gradient-borders).
+$borderGradient: linear-gradient(135deg, rgba($emerald, 0.5) 0%, $border 45%, $subBorder 100%);
+
+// Shadows (use sparingly)
+$shadowSmall: 0 1px 2px $shadowColor;
+$shadowMedium: 0 4px 16px $shadowColor;
+$shadowElevated: 0 12px 40px $shadowColorStrong;
+$shadowOverlay: 0 24px 64px $shadowColorStrong;
+$shadowEmeraldGlow: 0 0 24px $emeraldGlow;
+
+// Print (BUILD_ORDER_07): dark text on white paper, whatever the screen colors.
+// Used only by src/styles/_print.scss.
+$printBackground: #fff;
+$printText: #111;
+$printMuted: #555;
+$printBorder: #bbb;
+
+// Focus indicator. Outlines stay visible in Windows forced-colors mode; box-shadows do not.
+$focusOutline: 2px solid $emerald;
+$focusOutlineOffset: 2px;
+
+// Spacing
+$spacingXs: 4px;
+$spacingSm: 8px;
+$spacingMd: 16px;
+$spacingLg: 24px;
+$spacingXl: 32px;
+$spacing2xl: 48px;
+$spacing3xl: 64px;
+
+// Radii
+$radiusSmall: 6px;
+$radiusButton: 10px;
+$radiusCard: 16px;
+$radiusLarge: 24px;
+$radiusFull: 999px;
+
+// Typography
+// The CSS custom properties are created by the Geist fonts in src/app/layout.tsx.
+$fontFamilySans: var(--font-geist-sans), system-ui, sans-serif;
+$fontFamilyMono: var(--font-geist-mono), ui-monospace, monospace;
+
+// Font sizes
+$fontSizeXs: 0.75rem;
+$fontSizeSm: 0.875rem;
+$fontSizeMd: 1rem;
+$fontSizeLg: 1.25rem;
+$fontSizeXl: 1.5rem;
+$fontSize2xl: 2rem;
+$fontSize3xl: 2.5rem;
+$fontSize4xl: 3rem;
+
+// Font weights
+$fontWeightRegular: 400;
+$fontWeightMedium: 500;
+$fontWeightSemibold: 600;
+$fontWeightBold: 700;
+
+// Line heights
+$lineHeightTight: 1.2;
+$lineHeightNormal: 1.5;
+$lineHeightRelaxed: 1.7;
+
+// Small uppercase labels (eyebrows, document and section labels): see mixins.eyebrow.
+$letterSpacingEyebrow: 0.08em;
+
+// Breakpoints (mobile-first: use with min-width media queries)
+$mobile: 640px;
+$tablet: 768px;
+$desktop: 1024px;
+$desktopLarge: 1280px;
+
+// Layout
+$containerMaxWidth: 1480px;
+$navigationHeight: 64px;
+$mobileNavigationHeight: 64px;
+$cardGap: 16px;
+$minimumTouchTarget: 44px;
+
+// Desktop application window (BUILD_ORDER_03.1): the header, navigation and
+// footer stay put and only <main> scrolls. A window shorter than the minimum
+// height, browser zoom that narrows the CSS viewport below $desktop, and print
+// all fall back to ordinary page scrolling. Use as: @media #{vars.$applicationWindow}
+$applicationWindowMinHeight: 640px;
+$applicationWindow: "screen and (min-width: #{$desktop}) and (min-height: #{$applicationWindowMinHeight})";
+
+// Compact overview dashboard (BUILD_ORDER_03.2): the full reference layout in a
+// desktop window too short for its relaxed spacing (common laptops such as
+// 1440 × 900, 1536 × 864 and 1366 × 768). Only overview components use it. It
+// tightens spacing and stacks nothing new; text stays on the type scale above.
+$compactDashboardMaxHeight: 1000px;
+$compactDashboard: "#{$applicationWindow} and (min-width: #{$desktopLarge}) and (max-height: #{$compactDashboardMaxHeight})";
+$compactCardPaddingBlock: 12px;
+$compactCardGap: 12px;
+
+// Transitions
+$transitionFast: 150ms;
+$transitionNormal: 250ms;
+$transitionSlow: 350ms;
+$transitionEase: ease-in-out;
+
+// Layering
+$zIndexNavigation: 100;
+$zIndexOverlay: 200;
+$zIndexDialog: 300;
+$zIndexTooltip: 400;

@@ -1,0 +1,38 @@
+# Technical skills: the one source for the overview "Tech Stack" card and the
+# résumé. List only technologies you use in real work; no levels, percentages or
+# years. Each skill name appears once, in one group. During development each
+# placeholder is shown as its short description.
+#
+# groups:   shown on the résumé, in order. Add, rename or remove groups freely.
+# overview: the short selection for the overview card; each name must also be in a group.
+
+groups:
+  - id: languages
+    label: Programming languages
+    skills:
+      - "[PLACEHOLDER: Language]"
+  - id: frontend
+    label: Frontend development
+    skills:
+      - "[PLACEHOLDER: Framework]"
+  - id: databases
+    label: Databases
+    skills:
+      - "[PLACEHOLDER: Database]"
+  - id: testing
+    label: Testing and quality
+    skills:
+      - "[PLACEHOLDER: Testing]"
+  - id: infrastructure
+    label: Infrastructure
+    skills:
+      - "[PLACEHOLDER: Cloud]"
+      - "[PLACEHOLDER: CI/CD]"
+
+overview:
+  - "[PLACEHOLDER: Language]"
+  - "[PLACEHOLDER: Framework]"
+  - "[PLACEHOLDER: Database]"
+  - "[PLACEHOLDER: Testing]"
+  - "[PLACEHOLDER: Cloud]"
+  - "[PLACEHOLDER: CI/CD]"

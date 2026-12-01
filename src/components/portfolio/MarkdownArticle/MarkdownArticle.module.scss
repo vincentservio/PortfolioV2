@@ -1,0 +1,91 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// Long-form reading: a comfortable measure and relaxed line height. Element
+// selectors are scoped to the article, one level deep.
+.article {
+  max-width: 72ch;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+
+  > * + * {
+    margin-top: vars.$spacingMd;
+  }
+
+  h3 {
+    margin-top: vars.$spacingLg;
+    color: vars.$textPrimary;
+    font-size: vars.$fontSizeLg;
+  }
+
+  ul,
+  ol {
+    padding-left: vars.$spacingLg;
+  }
+
+  li + li {
+    margin-top: vars.$spacingXs;
+  }
+
+  strong {
+    color: vars.$textPrimary;
+  }
+
+  // Inline code wraps rather than pushing the paragraph wider than the screen.
+  :not(pre) > code {
+    padding: 0 vars.$spacingXs;
+    border: 1px solid vars.$subBorder;
+    border-radius: vars.$radiusSmall;
+    background: vars.$surface;
+    color: vars.$textPrimary;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  blockquote {
+    padding-left: vars.$spacingMd;
+    border-left: 2px solid vars.$border;
+  }
+}
+
+// A wide code sample scrolls on its own instead of widening the page. It is
+// focusable (tabIndex), so the global focus outline shows when it has focus.
+.codeBlock {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusButton;
+  background: vars.$surface;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
+  white-space: pre;
+}
+
+.sectionHeading {
+  margin-top: vars.$spacing2xl;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeXl;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.draft {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingSm;
+  align-items: baseline;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusButton;
+  color: vars.$textMuted;
+}
+
+.draftLabel {
+  @include mixins.eyebrow;
+
+  color: vars.$warning;
+}

@@ -1,0 +1,59 @@
+# Copy for the development-only component preview (src/app/preview/page.dev.tsx).
+# The preview route exists only on `pnpm dev` and is never part of the static export.
+
+pageHeader:
+  eyebrow: Development only
+  title: Component preview
+  description: Shared components and their variants, rendered with the production design tokens.
+
+sections:
+  buttons: Buttons and links
+  cards: Cards
+  labels: Tags and status badges
+  headings: Section headings
+  grid: Bento grid
+
+buttons:
+  primary: Primary action
+  secondary: Secondary action
+  subtle: Subtle action
+  textLink: Text link action
+  disabled: Disabled action
+  link: Link styled as a button
+  iconButtonLabel: Copy link
+
+cards:
+  default:
+    title: Default card
+    body: The standard surface for grouped content.
+  elevated:
+    title: Elevated card
+    body: A raised surface for content that needs more emphasis.
+  featured:
+    title: Featured card
+    body: The gradient-border surface reserved for the featured project.
+
+tags:
+  - TypeScript
+  - React
+  - Sass
+  - Playwright
+
+statuses:
+  success: Completed
+  info: In progress
+  warning: Planned
+  error: Blocked
+  neutral: Archived
+
+sectionHeading:
+  title: Section heading
+  description: Optional supporting text for a section.
+  action: Section action
+
+gridCells:
+  - Wide cell
+  - Narrow cell
+  - Third
+  - Third
+  - Third

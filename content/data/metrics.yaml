@@ -1,0 +1,42 @@
+# Engineering metrics on the overview page (at most 4).
+#
+# Every metric is a claim (docs/CLAIMS_LEDGER.md):
+#   claimStatus: placeholder   not yet known; blocks pnpm content:release-check
+#   claimStatus: reported      a real number you can stand behind
+#   claimStatus: verified      a number you have explicitly checked against evidence: add a public
+#                              evidenceUrl (https://), or a private evidenceNote saying where the
+#                              evidence is kept (the note is never published)
+#
+# icon is one of: tests, scale, speed, coverage, quality.
+# project (optional) is the slug of the project this metric is evidence for; its case
+# study page shows the metric under "Engineering evidence".
+#
+# During development an unresolved value is shown as an em dash, and a label
+# placeholder is shown as its short description (for example "Passing tests").
+# Never invent a number. Record each published metric in docs/CLAIMS_LEDGER.md.
+
+metrics:
+  - id: passing-tests
+    icon: tests
+    value: "[PLACEHOLDER: Count]"
+    label: "[PLACEHOLDER: Passing tests]"
+    project: clipboard-security-sanitizer
+    claimStatus: placeholder
+  - id: property-test-cases
+    icon: scale
+    value: "[PLACEHOLDER: Count]"
+    label: "[PLACEHOLDER: Property test cases]"
+    project: clipboard-security-sanitizer
+    claimStatus: placeholder
+  - id: sanitizer-latency
+    icon: speed
+    value: "[PLACEHOLDER: Duration]"
+    label: "[PLACEHOLDER: Latency (p95)]"
+    project: clipboard-security-sanitizer
+    claimStatus: placeholder
+  - id: test-coverage
+    icon: coverage
+    value: "[PLACEHOLDER: Percent]"
+    label: "[PLACEHOLDER: Test coverage]"
+    project: clipboard-security-sanitizer
+    claimStatus: placeholder

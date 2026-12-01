@@ -1,0 +1,69 @@
+@use "@/styles/vars" as vars;
+
+.figure {
+  display: grid;
+  gap: vars.$spacingSm;
+}
+
+// Top to bottom on narrow screens; one row from $tablet.
+.stages {
+  display: grid;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: vars.$tablet) {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacingSm;
+  align-items: center;
+
+  @media (min-width: vars.$tablet) {
+    flex-direction: row;
+  }
+}
+
+.box {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: vars.$spacingMd;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusButton;
+  background: vars.$surfaceGradient;
+}
+
+.name {
+  color: vars.$textPrimary;
+  font-weight: vars.$fontWeightSemibold;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: vars.$spacingXs;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+// Decorative: the list order already says which stage follows which.
+.arrow {
+  flex-shrink: 0;
+  color: vars.$emerald;
+  transform: rotate(90deg);
+
+  @media (min-width: vars.$tablet) {
+    transform: none;
+  }
+}
+
+.caption {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+}

@@ -1,0 +1,40 @@
+@use "./vars" as vars;
+
+body {
+  font-family: vars.$fontFamilySans;
+  font-size: vars.$fontSizeMd;
+  line-height: vars.$lineHeightNormal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: vars.$fontSize3xl;
+}
+
+h2 {
+  font-size: vars.$fontSize2xl;
+}
+
+h3 {
+  font-size: vars.$fontSizeXl;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: vars.$fontFamilyMono;
+}

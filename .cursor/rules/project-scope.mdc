@@ -1,0 +1,29 @@
+---
+description: Scope control, dependency discipline and content integrity for every change
+alwaysApply: true
+---
+
+# Project scope
+
+- Authoritative docs: `docs/PRODUCT_REQUIREMENTS.md`, `docs/ENGINEERING_STANDARDS.md`, `docs/BUILD_ORDER.md`.
+- Implement only the currently authorized phase in `docs/BUILD_ORDER.md`. Never start the next phase or a
+  post-MVP feature (`docs/POST_MVP_ROADMAP.md`) without explicit authorization.
+- Do not redesign approved screens (`docs/references/`).
+- Keep it simple: no speculative abstractions, layers, empty directories, barrel files or generic `utils`.
+
+## Dependencies
+
+- Do not add a dependency unless the current phase needs it and native browser or framework features cannot do the job.
+- Pin exact versions. Never use `--force` or legacy peer flags. Record every change in `docs/DEPENDENCIES.md`.
+- Never add Tailwind, CSS-in-JS, Redux, a backend, a database, authentication, a CMS, analytics, AI services, WebAssembly or Three.js.
+- Run tools through `pnpm`, so they use the pinned Node runtime.
+
+## Content integrity
+
+- Never invent employers, degrees, certifications, years of experience, metrics or accomplishments.
+- Use the explicit placeholder marker (`"[PLACEHOLDER: Company Name]"`). Never present generated images or nonexistent recordings as real.
+- See `docs/CLAIMS_LEDGER.md`.
+
+## Reporting
+
+Never claim a check passed unless it actually ran and passed. Report environment limitations honestly.

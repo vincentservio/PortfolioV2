@@ -1,0 +1,49 @@
+@use "@/styles/vars" as vars;
+
+// Below $desktop the primary navigation is a fixed bottom bar. This padding
+// reserves its height (plus the phone's safe area), so the bar never covers the
+// end of the page.
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(#{vars.$mobileNavigationHeight} + env(safe-area-inset-bottom, 0px));
+
+  @media (min-width: vars.$desktop) {
+    padding-bottom: 0;
+  }
+
+  // The desktop application window: three rows that exactly fill the viewport.
+  // Header and footer keep their natural height; main takes the rest and is the
+  // one scroll container. (The skip link is position: fixed, so it takes no row.)
+  @media #{vars.$applicationWindow} {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+  }
+}
+
+.main {
+  flex: 1;
+  padding-block: vars.$spacingLg;
+
+  // main receives focus only from the skip link. An outline around the whole
+  // page adds nothing; the content that follows has its own focus styles.
+  &:focus {
+    outline: none;
+  }
+
+  // min-height: 0 lets the grid row shrink below the content height, so the
+  // content scrolls inside main instead of stretching the window. The stable
+  // gutter keeps the layout from shifting between pages with and without a scrollbar.
+  // scroll-padding matches the padding: when Next.js scrolls a new page into view
+  // after navigation, or the browser scrolls a focused element into view, they
+  // stop at the padding instead of tucking content under the header or footer.
+  @media #{vars.$applicationWindow} {
+    min-width: 0;
+    min-height: 0;
+    padding-block: vars.$spacingSm;
+    overflow-y: auto;
+    scroll-padding-block: vars.$spacingSm;
+    scrollbar-gutter: stable;
+  }
+}

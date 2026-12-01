@@ -1,0 +1,43 @@
+# Project labels shared by the overview, the case studies catalog (/projects)
+# and each case study page (/projects/<slug>). Project facts live in
+# content/data/projects.yaml; the long-form case studies in content/case-studies/.
+
+statusLabels:
+  planned: Planned
+  inDevelopment: In development
+  completed: Completed
+
+technologiesLabel: Technologies
+caseStudyLabel: View case study
+
+# The link from a project to its demonstration (content/data/demos.yaml). The
+# label depends on whether the recording exists. MVP demonstrations are
+# recordings, never live applications (docs/adr/0005).
+demoActionLabels:
+  available: Watch the recording
+  planned: See the planned demo
+
+catalog:
+  title: Engineering Case Studies
+  description: >-
+    How each project was approached: the problem, the architecture, the trade-offs, how it was tested
+    and what is still unfinished.
+  featuredEyebrow: Featured project
+  # The heading above the project grid (the featured project has its own).
+  projectsTitle: Projects
+  filterLabel: Filter case studies by category
+  allCategoriesLabel: All
+  emptyState: No case studies in this category yet.
+
+caseStudy:
+  backAction:
+    label: All case studies
+    href: /projects
+  # Shown while a project record is still claimStatus: placeholder.
+  unconfirmedLabel: Draft, details awaiting confirmation
+  categoriesLabel: Categories
+  repositoryLabel: View source code
+  # Shown when a project has no illustration, whether or not it has a recording.
+  mediaPlaceholder: Screenshots of this project are not available yet.
+  evidenceTitle: Engineering evidence
+  architectureTitle: Architecture at a glance

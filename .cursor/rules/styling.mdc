@@ -1,0 +1,20 @@
+---
+description: SCSS Modules and centralized design tokens
+globs: **/*.scss,src/**/*.tsx
+alwaysApply: false
+---
+
+# Styling
+
+See `docs/DESIGN_SYSTEM.md` and `docs/adr/0003-namespaced-scss-tokens.md`.
+
+- All styling lives in SCSS: SCSS Modules for components and `src/styles/` for globals. Never use the `style`
+  prop, JavaScript style objects, Tailwind or CSS-in-JS.
+- Import tokens with `@use "@/styles/vars" as vars;` and reference them as `vars.$tokenName`.
+- `src/styles/_vars.scss` is the only place where colors, gradients, shadows, spacing, radii, type scale, breakpoints,
+  transitions and z-index values are defined. Add a new shared value there first. Never create a TypeScript palette.
+- Stylelint enforces no hex, named or `rgb()`-style colors outside `_vars.scss`, z-index only through `vars.$zIndex*`,
+  no `!important`, nesting of at most two levels, and camelCase class names.
+- Style mobile first with `@media (min-width: vars.$tablet)`.
+- Gradient borders use the two-layer `padding-box` / `border-box` background pattern.
+- Do not turn one-off widths or grid placements into tokens.

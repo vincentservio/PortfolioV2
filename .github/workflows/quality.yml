@@ -1,0 +1,61 @@
+# Quality checks for every push to main and every pull request.
+# Every step is a package.json script, so the same checks run locally with `pnpm check`.
+# This workflow does not deploy and needs no secrets.
+
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to commit SHAs; the comment records the release tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version from package.json "packageManager".
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Also downloads the Node.js version from package.json "devEngines.runtime".
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate content
+        run: pnpm content:validate
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint TypeScript and JSX
+        run: pnpm lint
+
+      - name: Lint styles
+        run: pnpm lint:styles
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Unit, integration and component tests
+        run: pnpm test
+
+      - name: Production build and static export
+        run: pnpm build
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser smoke and accessibility tests
+        run: pnpm test:e2e

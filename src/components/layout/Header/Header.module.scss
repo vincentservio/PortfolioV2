@@ -1,0 +1,45 @@
+@use "@/styles/vars" as vars;
+
+.header {
+  border-bottom: 1px solid vars.$subBorder;
+}
+
+// Below $desktop the navigation is a fixed bottom bar (out of the flow), so
+// the header holds only the identity and the contact action.
+.inner {
+  display: flex;
+  gap: vars.$spacingMd;
+  align-items: center;
+  justify-content: space-between;
+  min-height: vars.$mobileNavigationHeight;
+
+  @media (min-width: vars.$desktop) {
+    min-height: vars.$navigationHeight;
+  }
+}
+
+.identity {
+  display: grid;
+  min-width: 0;
+  color: vars.$textPrimary;
+  text-decoration: none;
+}
+
+.name {
+  font-weight: vars.$fontWeightSemibold;
+  overflow-wrap: anywhere;
+}
+
+.contactAction {
+  flex-shrink: 0;
+}
+
+.professionalTitle {
+  display: none;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+
+  @media (min-width: vars.$tablet) {
+    display: block;
+  }
+}

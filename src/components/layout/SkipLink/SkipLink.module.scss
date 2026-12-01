@@ -1,0 +1,21 @@
+@use "@/styles/vars" as vars;
+
+// Moved off-screen rather than hidden, so it stays in the tab order and is
+// announced by screen readers. It slides into view when focused.
+.skipLink {
+  position: fixed;
+  top: vars.$spacingSm;
+  left: vars.$spacingSm;
+  z-index: vars.$zIndexTooltip;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border-radius: vars.$radiusButton;
+  background: vars.$primaryGradient;
+  color: vars.$textOnPrimary;
+  font-weight: vars.$fontWeightMedium;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}

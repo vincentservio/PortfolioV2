@@ -1,0 +1,12 @@
+@use "@/styles/vars" as vars;
+
+.unavailable {
+  display: inline-flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  padding: 0 vars.$spacingMd;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusButton;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+}

@@ -1,0 +1,23 @@
+# Site navigation copy. Items appear in the order listed, in both the desktop
+# header and the mobile tab bar.
+# Each of these ids must appear exactly once: overview, projects, demos, writing, resume.
+# The id fixes the item's route and icon (PRIMARY_NAVIGATION_ROUTES in
+# src/lib/content/schemas.ts), so this file holds only labels and order.
+
+primaryNavigation:
+  label: Primary
+  items:
+    - id: overview
+      label: Overview
+    - id: projects
+      label: Case Studies
+    - id: demos
+      label: Demos
+    - id: writing
+      label: Writing
+    - id: resume
+      label: Résumé
+
+contactAction:
+  label: Let's talk
+  href: /contact

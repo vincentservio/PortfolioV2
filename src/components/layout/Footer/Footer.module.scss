@@ -1,0 +1,32 @@
+@use "@/styles/vars" as vars;
+
+.footer {
+  margin-top: vars.$spacingXl;
+  border-top: 1px solid vars.$subBorder;
+
+  // In the desktop application window the footer is a fixed bottom row, so it
+  // needs no space above it and stays compact.
+  @media #{vars.$applicationWindow} {
+    margin-top: 0;
+  }
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm vars.$spacingMd;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: vars.$spacingMd;
+
+  @media #{vars.$applicationWindow} {
+    gap: vars.$spacingXs vars.$spacingMd;
+    padding-block: 0;
+  }
+}
+
+.name {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}

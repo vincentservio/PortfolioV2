@@ -1,0 +1,35 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+.tableOfContents {
+  padding: vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusCard;
+  background: vars.$surface;
+}
+
+.title {
+  @include mixins.eyebrow;
+
+  margin-bottom: vars.$spacingSm;
+  color: vars.$textMuted;
+}
+
+.list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  text-decoration: none;
+
+  &:hover {
+    color: vars.$mint;
+  }
+}

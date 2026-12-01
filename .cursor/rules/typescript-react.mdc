@@ -1,0 +1,20 @@
+---
+description: TypeScript, React, naming and readability standards
+globs: **/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# TypeScript, React and readability
+
+See `docs/ENGINEERING_STANDARDS.md` (TypeScript, React, Naming and Readability sections).
+
+- Strict TypeScript: no `any` and no non-null assertions. Use `unknown` at boundaries and narrow it with Zod.
+  Derive types from schemas. Avoid type-level programming.
+- Server Components are the default. Avoid `useEffect`, `useMemo`, `useCallback`, `memo`, context and custom hooks
+  unless a real requirement needs them. Never store derived state.
+- Use semantic native elements (`button`, `a`, `nav`) and never clickable `div`s. Use stable keys, never indexes for data that can change.
+- Naming: PascalCase components and types, camelCase variables, `is`/`has` booleans, `handle…` handlers,
+  `on…` callback props, UPPER_SNAKE_CASE module constants. Avoid `data`, `obj`, `val`, `temp` and `res`.
+- Prefer early returns, small functions and named intermediate values. Do not use nested ternaries or clever one-liners.
+- Comments explain why, not what. No banner comments and no commented-out code.
+- Review components approaching 150 lines for mixed responsibilities.

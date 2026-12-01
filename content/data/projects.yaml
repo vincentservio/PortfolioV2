@@ -1,0 +1,121 @@
+# Projects, in display order: the one authoritative record for each project's
+# name, summary, status, technologies and categories. Every page that shows a
+# project (overview, /projects, /projects/<slug>) reads it from here.
+#
+# The catalog and the résumé show every project. The overview shows the featured
+# project and only the supporting projects listed under "overview".
+#
+# To add a project: add a record below with a new kebab-case slug, then create
+# content/case-studies/<slug>.md. The page /projects/<slug> is generated at build time.
+#
+# status:        planned | inDevelopment | completed
+# categories:    ids from the categories list below
+# isFeatured:    exactly one project; it gets the large card on the overview and the catalog
+# repositoryUrl: optional; only a real, public https:// repository
+# illustration:  optional before-and-after example drawn from text (never a screenshot)
+# architecture:  optional outline shown as a simple diagram on the case study page
+#
+# Each project is a claim (docs/CLAIMS_LEDGER.md). The names, summaries and
+# technologies below come from the approved design reference and are not yet
+# confirmed by the owner, so every record is claimStatus: placeholder, which
+# blocks pnpm content:release-check. After checking a record, set it to
+# reported (or verified, with evidenceUrl or a private evidenceNote) and add it
+# to the claims ledger.
+
+# Only categories that at least one project uses appear as catalog filters.
+categories:
+  - id: security
+    label: Security
+  - id: developer-tools
+    label: Developer Tools
+  - id: full-stack
+    label: Full-Stack
+  - id: testing
+    label: Testing
+  - id: ai
+    label: AI
+
+# The overview's supporting projects: at most two slugs from the list below (never
+# the featured project), in the order shown. Use overview: [] for none.
+overview:
+  - ai-resume-workspace
+  - response-lab
+
+projects:
+  - slug: clipboard-security-sanitizer
+    name: Clipboard Security Sanitizer
+    summary: >-
+      A privacy-first tool that detects and redacts sensitive information in your
+      clipboard before it reaches AI tools, websites or other applications.
+    status: inDevelopment
+    technologies:
+      - Rust
+      - Tauri
+      - Security
+      - Testing
+    categories:
+      - security
+      - developer-tools
+    isFeatured: true
+    claimStatus: placeholder
+    illustration:
+      windowTitle: Clipboard Sanitizer
+      inputLabel: Clipboard input
+      input:
+        - key: API_KEY
+          value: sk_example…
+        - key: DB_PASSWORD
+          value: example
+        - key: EMAIL
+          value: dev@example.com
+      outputSummary: 3 sensitive values redacted
+      output:
+        - key: API_KEY
+          value: "[REDACTED]"
+        - key: DB_PASSWORD
+          value: "[REDACTED]"
+        - key: EMAIL
+          value: "[REDACTED]"
+      caption: Illustration with synthetic values, not a product screenshot.
+    # A draft outline only: replace each stage with the real design.
+    architecture:
+      caption: "[PLACEHOLDER: Draft outline of the data flow, to be confirmed]"
+      stages:
+        - name: "[PLACEHOLDER: Clipboard capture]"
+          description: "[PLACEHOLDER: How clipboard content is read]"
+        - name: "[PLACEHOLDER: Detection]"
+          description: "[PLACEHOLDER: How sensitive values are recognized]"
+        - name: "[PLACEHOLDER: Redaction]"
+          description: "[PLACEHOLDER: How matches are replaced]"
+        - name: "[PLACEHOLDER: Sanitized output]"
+          description: "[PLACEHOLDER: Where the cleaned text goes]"
+
+  - slug: ai-resume-workspace
+    name: AI Resume Workspace
+    summary: >-
+      An AI-assisted résumé management system with controlled editing, version
+      history and human approval.
+    status: inDevelopment
+    technologies:
+      - React
+      - Python
+      - PostgreSQL
+    categories:
+      - ai
+      - full-stack
+    claimStatus: placeholder
+
+  - slug: response-lab
+    name: ResponseLab
+    summary: >-
+      An API response stress lab for testing frontend resilience against failures,
+      delays and edge cases.
+    status: planned
+    technologies:
+      - TypeScript
+      - Docker
+      - Testing
+    categories:
+      - testing
+      - developer-tools
+    claimStatus: placeholder

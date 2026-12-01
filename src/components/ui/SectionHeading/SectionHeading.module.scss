@@ -1,0 +1,42 @@
+@use "@/styles/vars" as vars;
+
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  // A page may tighten this spacing for one area with --section-heading-spacing
+  // (the overview dashboard does, in short desktop windows).
+  margin-bottom: var(--section-heading-spacing, #{vars.$spacingLg});
+}
+
+.text {
+  display: grid;
+  gap: vars.$spacingXs;
+}
+
+.titleRow {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: vars.$emerald;
+}
+
+.title {
+  font-size: vars.$fontSizeXl;
+}
+
+.description {
+  max-width: 60ch;
+  color: vars.$textSecondary;
+}
+
+.action {
+  flex-shrink: 0;
+}

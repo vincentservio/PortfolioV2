@@ -1,0 +1,35 @@
+@use "@/styles/vars" as vars;
+
+// A long-form page: it scrolls inside main on desktop and with the page on
+// mobile. It uses the roomy default card spacing, not the overview's compact tier.
+
+// PageHeader's bottom padding is reduced here, so the reading workspace follows
+// the summary closely.
+.page {
+  --page-header-padding-end: #{vars.$spacingMd};
+
+  display: grid;
+
+  // An explicit column, so wide content (code, long words) cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  padding-bottom: vars.$spacing2xl;
+}
+
+// The first block of the reading column: facts, actions and the media, closer
+// together than the sections that follow.
+.introduction {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+}
+
+.section {
+  min-width: 0;
+}

@@ -1,0 +1,39 @@
+# Professional experience, most recent first: the one source for the overview
+# timeline and the résumé. The résumé shows every position; the overview shows
+# only the positions listed under "overview". Never invent employers, titles,
+# dates or accomplishments (docs/CLAIMS_LEDGER.md). During development each
+# placeholder is shown as its short description.
+#
+# start / end: months as YYYY-MM (end may be "present"); placeholders until known.
+# summary:     one line, shown on the overview when the position is selected.
+# Résumé only, all optional (delete a line you do not need): location,
+# employmentType, description, achievements, technologies.
+
+# Optional, for example "5+ years". Delete this line if you prefer not to show a total.
+totalExperience: "[PLACEHOLDER: —]"
+
+# The overview's selection: one or two position ids from the list below, in the order shown.
+overview:
+  - current-position
+  - previous-position
+
+positions:
+  - id: current-position
+    role: "[PLACEHOLDER: Job Title]"
+    organization: "[PLACEHOLDER: Company Name]"
+    start: "[PLACEHOLDER: Start Date]"
+    end: "[PLACEHOLDER: End Date]"
+    summary: "[PLACEHOLDER: One-line summary of your role and impact.]"
+    description: "[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]"
+    achievements:
+      - "[PLACEHOLDER: An accomplishment you can stand behind, with its result.]"
+      - "[PLACEHOLDER: Another accomplishment, with its result.]"
+  - id: previous-position
+    role: "[PLACEHOLDER: Job Title]"
+    organization: "[PLACEHOLDER: Company Name]"
+    start: "[PLACEHOLDER: Start Date]"
+    end: "[PLACEHOLDER: End Date]"
+    summary: "[PLACEHOLDER: One-line summary of your role and impact.]"
+    description: "[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]"
+    achievements:
+      - "[PLACEHOLDER: An accomplishment you can stand behind, with its result.]"

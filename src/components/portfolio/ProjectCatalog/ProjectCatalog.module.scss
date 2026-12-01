@@ -1,0 +1,58 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+.catalog {
+  display: grid;
+  gap: vars.$cardGap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+}
+
+.filter {
+  min-height: vars.$minimumTouchTarget;
+  padding: vars.$spacingXs vars.$spacingMd;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusFull;
+  background: vars.$surface;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+  cursor: pointer;
+  transition:
+    border-color vars.$transitionFast vars.$transitionEase,
+    color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    border-color: vars.$borderHover;
+    color: vars.$textPrimary;
+  }
+}
+
+// The selected filter also has aria-pressed="true", so screen readers announce it
+// as pressed; the outline and fill are not the only signal.
+.isSelected {
+  border-color: vars.$borderActive;
+  background: vars.$emeraldOverlay;
+  color: vars.$textPrimary;
+}
+
+.grid {
+  @include mixins.card-grid;
+}
+
+// Cards in one row share a height.
+.gridItem {
+  display: grid;
+}
+
+.emptyState {
+  padding: vars.$spacingLg;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusCard;
+  color: vars.$textSecondary;
+  text-align: center;
+}

@@ -1,0 +1,67 @@
+@use "@/styles/vars" as vars;
+
+$tableOfContentsWidth: 240px;
+
+// Mobile and tablet: the introduction, then the table of contents, then the content.
+// From $desktopLarge the table of contents is a sticky column on the right that
+// starts at the top, beside the introduction and the reading column.
+// minmax(0, 1fr) rather than the implicit auto column: an auto column grows to
+// fit its widest content, so one long code line would widen the whole page.
+.articleLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingXl;
+  align-items: start;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 1fr) $tableOfContentsWidth;
+  }
+}
+
+.introduction {
+  min-width: 0;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+// Sticky inside main, which is the scroll container on desktop. A long list
+// scrolls within the column rather than running past a short window.
+.tableOfContents {
+  @media (min-width: vars.$desktopLarge) {
+    position: sticky;
+    top: 0;
+    grid-column: 2;
+    grid-row: 1;
+    max-height: calc(100dvh - 200px);
+    overflow-y: auto;
+  }
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacing2xl;
+  min-width: 0;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+// With an introduction, the table of contents spans both rows (so it starts
+// beside the introduction and stays sticky past it) and the content takes row 2.
+.withIntroduction .tableOfContents {
+  @media (min-width: vars.$desktopLarge) {
+    grid-row: 1 / span 2;
+  }
+}
+
+.withIntroduction .content {
+  @media (min-width: vars.$desktopLarge) {
+    grid-row: 2;
+  }
+}

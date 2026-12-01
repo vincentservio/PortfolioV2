@@ -1,0 +1,20 @@
+# Education and certifications for the résumé. Both lists are optional: an empty
+# list ([]) hides its section. Never invent a degree, institution or credential.
+#
+# education:      qualification, institution, optional completed (YYYY or YYYY-MM), optional description
+# certifications: name, issuer, optional issued (YYYY or YYYY-MM), optional credentialUrl (https://)
+#
+# Example certification:
+#   - id: example-certification
+#     name: Certification Name
+#     issuer: Issuing Organization
+#     issued: 2025-06
+#     credentialUrl: https://example.com/verify/123
+
+education:
+  - id: primary-education
+    qualification: "[PLACEHOLDER: Degree or qualification]"
+    institution: "[PLACEHOLDER: Institution]"
+    completed: "[PLACEHOLDER: Year]"
+
+certifications: []

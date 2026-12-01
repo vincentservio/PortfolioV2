@@ -1,0 +1,42 @@
+# Dependencies, build output and caches
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+/tmp/
+
+# Secrets and private evidence. Keep private evidence outside the project, or in /private/.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/private/
+
+# Machine-specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Local review material, kept on disk only. The QA report, the visual audit and
+# the design references README stay in Git.
+/docs/screenshots/
+/docs/references/**/*.png
+/docs/references/**/*.jpg
+/docs/references/**/*.jpeg
+/docs/references/**/*.webp
+/docs/reviews/*_SOURCE_REVIEW.md
+/docs/reviews/*.zip

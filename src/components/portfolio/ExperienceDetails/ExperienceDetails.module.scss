@@ -1,0 +1,77 @@
+@use "@/styles/vars" as vars;
+
+.positions {
+  display: grid;
+  gap: vars.$spacingXl;
+  padding: 0;
+  list-style: none;
+}
+
+// A thin rule on the left ties each position's details together.
+.position {
+  display: grid;
+  gap: vars.$spacingSm;
+  min-width: 0;
+  padding-left: vars.$spacingMd;
+  border-left: 2px solid vars.$border;
+
+  @media print {
+    break-inside: avoid;
+  }
+}
+
+// The period follows the role on the same line (or wraps directly below it),
+// so it never drifts to the far edge of a wide column.
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingMd;
+  align-items: baseline;
+}
+
+.role {
+  font-size: vars.$fontSizeLg;
+  overflow-wrap: anywhere;
+}
+
+.period {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+  white-space: nowrap;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingMd;
+  color: vars.$mint;
+  font-size: vars.$fontSizeSm;
+}
+
+.fact {
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 72ch;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+  overflow-wrap: anywhere;
+}
+
+.achievements {
+  display: grid;
+  gap: vars.$spacingXs;
+  max-width: 72ch;
+  padding-left: vars.$spacingLg;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+}
+
+.technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}

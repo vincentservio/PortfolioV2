@@ -1,0 +1,48 @@
+@use "@/styles/vars" as vars;
+
+.section {
+  margin-bottom: vars.$spacing2xl;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  align-items: center;
+  margin-bottom: vars.$spacingMd;
+  padding: 0;
+  list-style: none;
+}
+
+.cardBody {
+  margin-top: vars.$spacingSm;
+  color: vars.$textSecondary;
+}
+
+.thirdArea {
+  @media (min-width: vars.$tablet) {
+    grid-column: span 3;
+  }
+
+  @media (min-width: vars.$desktop) {
+    grid-column: span 4;
+  }
+}
+
+.wideArea {
+  @media (min-width: vars.$desktop) {
+    grid-column: span 8;
+  }
+}
+
+.narrowArea {
+  @media (min-width: vars.$desktop) {
+    grid-column: span 4;
+  }
+}
+
+.gridCellLabel {
+  color: vars.$textMuted;
+  font-family: vars.$fontFamilyMono;
+  font-size: vars.$fontSizeSm;
+}

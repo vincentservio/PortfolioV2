@@ -1,0 +1,45 @@
+@use "@/styles/vars" as vars;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingLg;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$textSecondary;
+  text-decoration: none;
+  transition: color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    color: vars.$mint;
+  }
+}
+
+// Plain text, not a target, so on phones it needs no touch-target height (real
+// links keep it) and the stacked footer stays short. In the desktop application
+// window the footer is a fixed shell row, so it keeps the same height as a link.
+.unavailable {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingSm;
+  align-items: baseline;
+  padding-block: vars.$spacingXs;
+  color: vars.$textMuted;
+
+  @media #{vars.$applicationWindow} {
+    align-items: center;
+    min-height: vars.$minimumTouchTarget;
+    padding-block: 0;
+  }
+}
+
+.unavailableNote {
+  font-size: vars.$fontSizeXs;
+}

@@ -1,0 +1,106 @@
+@use "@/styles/vars" as vars;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vars.$spacingSm;
+  height: 100%;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: vars.$tablet) {
+    gap: vars.$spacingMd;
+  }
+
+  @media #{vars.$compactDashboard} {
+    gap: vars.$spacingSm;
+  }
+}
+
+.tile {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
+  min-width: 0;
+  padding: vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusCard;
+  background: vars.$surfaceGradient;
+
+  @media (min-width: vars.$desktopLarge) {
+    padding: vars.$spacingSm vars.$spacingMd;
+  }
+
+  // The verified label moves beside the icon, so it does not make the tile taller.
+  @media #{vars.$compactDashboard} {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: vars.$spacingSm;
+  }
+}
+
+.icon {
+  margin-bottom: vars.$spacingSm;
+  color: vars.$emerald;
+
+  @media #{vars.$compactDashboard} {
+    margin-bottom: vars.$spacingXs;
+  }
+}
+
+// Placeholder values have no spaces to break at, so long words may wrap anywhere.
+.value {
+  grid-column: 1 / -1;
+  align-self: end;
+  font-size: vars.$fontSizeLg;
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+  overflow-wrap: anywhere;
+
+  @media (min-width: vars.$tablet) {
+    font-size: vars.$fontSizeXl;
+  }
+}
+
+.label {
+  grid-column: 1 / -1;
+  margin-top: vars.$spacingXs;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+.evidence {
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  font-size: vars.$fontSizeXs;
+
+  // The full touch target, overlapping only the tile's padding and its text.
+  @media #{vars.$compactDashboard} {
+    margin-block: -#{vars.$spacingSm};
+  }
+}
+
+// A verified metric whose evidence is private: the same label, as text.
+.verified {
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  color: vars.$mint;
+  font-size: vars.$fontSizeXs;
+}
+
+.evidence,
+.verified {
+  // The check mark keeps its size when the label wraps.
+  svg {
+    flex-shrink: 0;
+  }
+
+  @media #{vars.$compactDashboard} {
+    grid-area: 1 / 2;
+    justify-self: end;
+    line-height: vars.$lineHeightTight;
+  }
+}

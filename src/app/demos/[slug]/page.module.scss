@@ -1,0 +1,95 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// A reading page: it scrolls inside main on desktop and with the page on mobile.
+// With a walkthrough, the recording and its details share a workspace from
+// $desktopLarge: the media takes about two thirds, the details column the rest.
+// Without one, the page is a single column and the recording keeps a comfortable
+// width instead of filling very wide screens.
+
+// PageHeader's bottom padding is reduced, so the workspace follows the summary closely.
+.page {
+  --page-header-padding-end: #{vars.$spacingMd};
+
+  display: grid;
+
+  // An explicit column, so wide content (code, long words) cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  padding-bottom: vars.$spacing2xl;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingXl;
+  align-items: start;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  }
+}
+
+.sidebar {
+  display: grid;
+  gap: vars.$spacingXl;
+  min-width: 0;
+}
+
+.details {
+  display: grid;
+  gap: vars.$spacingLg;
+}
+
+.singleColumn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  max-width: 960px;
+}
+
+.media {
+  min-width: 0;
+}
+
+.caseStudy {
+  justify-self: start;
+}
+
+.section {
+  min-width: 0;
+}
+
+.plannedNote {
+  margin-bottom: vars.$spacingMd;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusButton;
+  color: vars.$warning;
+  font-size: vars.$fontSizeSm;
+}
+
+.steps {
+  display: grid;
+  gap: vars.$spacingSm;
+  max-width: 72ch;
+  padding-left: vars.$spacingLg;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+}
+
+.transcript {
+  display: grid;
+  gap: vars.$spacingMd;
+  max-width: 72ch;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+}
+
+.related {
+  @include mixins.card-grid(2);
+}
+
+.relatedItem {
+  display: grid;
+}

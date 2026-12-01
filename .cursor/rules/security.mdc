@@ -1,0 +1,13 @@
+---
+description: Security and privacy rules
+alwaysApply: true
+---
+
+# Security and privacy
+
+- Never commit secrets, tokens, `.env` files or private data. Use synthetic credentials in demos, fixtures and recordings.
+- Do not add analytics or third-party tracking without documented approval.
+- External links that open a new tab use `rel="noopener noreferrer"`. Validate URLs in content schemas.
+- Do not render untrusted HTML. MDX is for trusted repository content only.
+- Dependency install scripts stay denied unless a specific need is documented (`pnpm-workspace.yaml`, `allowBuilds`).
+- Run `pnpm audit` after dependency changes.

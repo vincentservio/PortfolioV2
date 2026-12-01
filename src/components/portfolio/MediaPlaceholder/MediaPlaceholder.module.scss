@@ -1,0 +1,32 @@
+@use "@/styles/vars" as vars;
+
+// The same 16:9 space a recording or screenshot would take, so nothing moves
+// when real media replaces it.
+.mediaPlaceholder {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacingSm;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: vars.$spacingLg;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$surface;
+  color: vars.$textMuted;
+  text-align: center;
+}
+
+.large {
+  font-size: vars.$fontSizeMd;
+}
+
+.small {
+  padding: vars.$spacingMd;
+  border-radius: vars.$radiusButton;
+  font-size: vars.$fontSizeSm;
+}
+
+.icon {
+  flex-shrink: 0;
+}

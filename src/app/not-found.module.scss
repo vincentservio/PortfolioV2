@@ -1,0 +1,45 @@
+@use "@/styles/vars" as vars;
+
+// One centered card. min-height centers it in the visible part of main on
+// desktop, where main is the scroll container below the fixed header.
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding-block: vars.$spacingXl;
+}
+
+.card {
+  display: grid;
+  gap: vars.$spacingMd;
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  justify-items: center;
+}
+
+.code {
+  color: vars.$emerald;
+  font-family: vars.$fontFamilyMono;
+  font-size: vars.$fontSize3xl;
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+}
+
+.title {
+  font-size: vars.$fontSize2xl;
+}
+
+.description {
+  max-width: 44ch;
+  color: vars.$textSecondary;
+  line-height: vars.$lineHeightRelaxed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+  justify-content: center;
+  margin-top: vars.$spacingSm;
+}

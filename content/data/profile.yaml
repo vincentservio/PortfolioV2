@@ -1,0 +1,32 @@
+# Professional profile. Replace every "[PLACEHOLDER: ...]" value before release.
+# During development the site shows only the text after "PLACEHOLDER:", so keep
+# each description short and readable as a sample (for example "Your Name").
+
+name: "[PLACEHOLDER: Your Name]"
+professionalTitle: "[PLACEHOLDER: Full-Stack Software Engineer]"
+# The homepage's main heading: one sentence that says what you do and how you work.
+headline: "[PLACEHOLDER: Your one-sentence headline about the software you build.]"
+introduction: "[PLACEHOLDER: A short introduction: your focus, the problems you enjoy solving and the value you bring.]"
+
+availability:
+  # true shows an emerald status dot; false shows a neutral one. The label always carries the meaning.
+  isOpenToOpportunities: true
+  # For example: Open to Software Engineer II roles
+  label: "[PLACEHOLDER: Availability status]"
+
+portrait:
+  # A real photograph of you, saved in public/ (for example public/images/portrait.jpg
+  # becomes /images/portrait.jpg). Until then a labeled placeholder frame is shown.
+  # Never use a generated portrait.
+  src: "[PLACEHOLDER: /images/portrait.jpg]"
+  alt: "[PLACEHOLDER: Portrait description, e.g. Your Name smiling, outdoors]"
+
+engineeringPhilosophy: "[PLACEHOLDER: Two or three sentences on how you approach engineering work.]"
+
+# Optional: the roles you are looking for, shown on the contact page. Delete if not wanted.
+rolePreferences:
+  - "[PLACEHOLDER: Preferred role]"
+
+# Optional: your résumé as a PDF. Put the file in public/resume/ (for example
+# public/resume/your-name-resume.pdf) and set resumeFile: /resume/your-name-resume.pdf.
+# Until then no download action is shown. Anything in public/ is publicly downloadable.

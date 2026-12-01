@@ -1,0 +1,51 @@
+# Technical articles, in display order: the one source of each article's
+# metadata. The body of each article is content/articles/<slug>.md (no
+# frontmatter). The page /writing/<slug> is generated at build time.
+#
+# status:          draft | published
+#                  Drafts are labeled on every page and are included in the build so
+#                  they can be previewed. pnpm content:release-check rejects any draft,
+#                  so a public release contains only published articles.
+# publishedOn:     required when published, forbidden for drafts (the real date, YYYY-MM-DD)
+# updatedOn:       optional, published articles only
+# topics:          ids from the topics list below
+# project:         optional slug from content/data/projects.yaml; links to its case study
+# relatedArticles: optional slugs of other articles
+# isFeatured:      exactly one article
+#
+# How to add or publish an article: CONTRIBUTING.md.
+
+topics:
+  - id: rust
+    label: Rust
+  - id: debugging
+    label: Debugging
+  - id: testing
+    label: Testing
+  - id: security
+    label: Security
+
+articles:
+  - slug: utf8-boundary-failures
+    # UTF‑8 uses a non-breaking hyphen (U+2011), so the heading never breaks as "UTF-" / "8".
+    title: Debugging UTF‑8 Boundary Failures in Rust
+    summary: "[PLACEHOLDER: One or two sentences on the failure and what the article explains.]"
+    topics: [rust, debugging]
+    status: draft
+    isFeatured: true
+    relatedArticles: [security-critical-sanitizer-testing]
+
+  - slug: security-critical-sanitizer-testing
+    title: Testing a Security-Critical Text Sanitizer
+    summary: "[PLACEHOLDER: One or two sentences on how the sanitizer is tested and why it is hard.]"
+    topics: [testing, security]
+    status: draft
+    project: clipboard-security-sanitizer
+    relatedArticles: [utf8-boundary-failures, golden-regression-testing]
+
+  - slug: golden-regression-testing
+    title: When Regression Tests Preserve Incorrect Behavior
+    summary: "[PLACEHOLDER: One or two sentences on golden tests that locked in a wrong baseline.]"
+    topics: [testing]
+    status: draft
+    relatedArticles: [security-critical-sanitizer-testing]

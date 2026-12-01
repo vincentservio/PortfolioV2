@@ -1,0 +1,25 @@
+---
+description: Static-first architecture, smart/dumb component split and component reuse
+globs: src/app/**,src/components/**
+alwaysApply: false
+---
+
+# Architecture and components
+
+See `docs/ARCHITECTURE.md`, `docs/adr/0001-static-first-rendering.md` and `docs/adr/0004-smart-and-dumb-components.md`.
+
+- The site is a static export (`output: "export"`). Do not use request-time APIs, route handlers that run per request, middleware or a form backend.
+  Dynamic routes need `generateStaticParams`.
+- **Route components** (`src/app/**/page.tsx`) are Server Components. They call content loaders and compose
+  components. They are the containers, so do not add separate container components.
+- **Presentational components** (`src/components/{ui,layout,portfolio}/`) receive typed props. They never import
+  `@/lib/content/loadContent`, `node:*` or YAML.
+- Put `"use client"` only on the smallest interactive component.
+- Before creating a component, check `docs/COMPONENT_INVENTORY.md` and `src/components/`. Prefer composition
+  and `children` over boolean-flag configuration. Do not wrap native elements without adding behavior.
+- Colocate files: `Name/Name.tsx`, `Name.module.scss`, `Name.test.tsx`. Use named exports and no `index.ts`.
+- Update `docs/COMPONENT_INVENTORY.md` when you add a component, and add its variants to the dev-only preview (`src/app/preview/page.dev.tsx`).
+- Reuse the existing primitives (Button, ButtonLink, IconButton, Card, Tag, StatusBadge, SectionHeading, PageHeader, Container, BentoGrid) before writing new markup.
+- Use named `variant` props, never boolean style flags. Accept `className` only for page placement, and never `style`.
+- Navigation labels and order come only from `content/copy/navigation.yaml`. Primary routes come only from `PRIMARY_NAVIGATION_ROUTES` (`src/lib/content/schemas/routes.ts`). Never duplicate either.
+- Every link destination follows `src/lib/destinations.ts`: internal paths, `https:` or `mailto:` only.

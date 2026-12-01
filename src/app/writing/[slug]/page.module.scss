@@ -1,0 +1,44 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// A reading page: it scrolls inside main on desktop and with the page on
+// mobile. Reading typography lives in MarkdownArticle, the column layout in ArticleLayout.
+
+// PageHeader's bottom padding is reduced here, so the reading workspace follows the summary closely.
+.page {
+  --page-header-padding-end: #{vars.$spacingMd};
+
+  display: grid;
+
+  // An explicit column, so wide content (code, long words) cannot widen the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  padding-bottom: vars.$spacing2xl;
+}
+
+// The first block of the reading column: the facts and, for a draft, its notice.
+.introduction {
+  display: grid;
+  gap: vars.$spacingMd;
+}
+
+.draftNotice {
+  max-width: 72ch;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px dashed vars.$border;
+  border-radius: vars.$radiusButton;
+  color: vars.$warning;
+  font-size: vars.$fontSizeSm;
+}
+
+.caseStudy {
+  justify-self: start;
+}
+
+.related {
+  @include mixins.card-grid(2);
+}
+
+.relatedItem {
+  display: grid;
+}

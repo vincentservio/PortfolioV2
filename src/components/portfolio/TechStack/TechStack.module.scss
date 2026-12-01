@@ -1,0 +1,17 @@
+@use "@/styles/vars" as vars;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  max-width: 100%;
+}
+
+.action {
+  margin-top: vars.$spacingXs;
+}

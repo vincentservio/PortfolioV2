@@ -1,0 +1,35 @@
+# Site-wide interface copy.
+# "[PLACEHOLDER: Description]" marks content to replace before release. Quote any
+# value that starts with "[" (YAML reads an unquoted [value] as a list).
+# `pnpm content:release-check` reports every remaining placeholder.
+
+metadata:
+  title: "[PLACEHOLDER: Your Name] — [PLACEHOLDER: Professional Title]"
+  # Page titles on secondary pages; "%s" is replaced by the page title.
+  titleTemplate: "%s — [PLACEHOLDER: Your Name]"
+  description: "[PLACEHOLDER: One-sentence site description for search results and link previews]"
+
+skipLinkLabel: Skip to main content
+
+footer:
+  socialLinksLabel: Professional links
+  unavailableLinkLabel: Link not yet available
+
+# Dates on the overview and the résumé. Month names follow the locale.
+dates:
+  present: Present
+  locale: en-US
+
+# Labels shared by every long-form reading page (case studies, articles).
+longForm:
+  tableOfContentsLabel: On this page
+  # Marks a Markdown paragraph that is still a placeholder.
+  draftParagraphLabel: To be written
+  # The accessible name of each code block, which can be focused and scrolled.
+  codeBlockLabel: Code example
+
+# Claim labels shared by every page that shows evidence (overview, case studies).
+evidence:
+  verifiedLabel: Verified evidence
+  # Shown instead of a value that is still a placeholder. Never a made-up number.
+  placeholderValue: "—"

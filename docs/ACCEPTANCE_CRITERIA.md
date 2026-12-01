@@ -1,0 +1,284 @@
+# Acceptance criteria
+
+Each phase passes only when all of its criteria are met and the evidence has been recorded.
+A check that could not run is reported as **not run**, never as passing.
+
+## BUILD_ORDER_01 — Application foundation
+
+| Criterion                                     | Evidence                                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| Repository initialized                        | `git init` (branch `main`); `package.json`, `pnpm-lock.yaml`                |
+| Dependency versions documented and exact      | `docs/DEPENDENCIES.md`; no `^` or `~` ranges in `package.json`              |
+| Installation succeeds with lockfile           | `pnpm install --frozen-lockfile`                                            |
+| Strict TypeScript                             | `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`); `pnpm typecheck`    |
+| Application renders                           | `pnpm test` (component), `pnpm test:e2e`                                    |
+| SCSS Modules compile with central tokens      | `pnpm build`; token values appear in the compiled CSS                       |
+| One authoritative variable source             | `src/styles/_vars.scss`; Stylelint color rules                              |
+| No application-authored inline styling        | ESLint `react/forbid-dom-props`; no `style=` in `out/index.html`            |
+| YAML parsed and validated, with useful errors | `src/lib/content/parseContent.test.ts`, `tests/integration/content.test.ts` |
+| Placeholders allowed in development           | `pnpm content:validate` and `pnpm build` pass with placeholder content      |
+| Release check reports placeholders            | `pnpm content:release-check` exits with an error and lists each field       |
+| Format, lint, style lint and types pass       | `pnpm format:check`, `pnpm lint`, `pnpm lint:styles`, `pnpm typecheck`      |
+| Tests pass                                    | `pnpm test`, `pnpm test:e2e`                                                |
+| Production build and static export            | `pnpm build` produces `out/index.html` and `out/404.html`                   |
+| CI configured, no deployment                  | `.github/workflows/quality.yml`                                             |
+| Documentation and Cursor rules exist          | `docs/`, `README.md`, `CONTRIBUTING.md`, `.cursor/rules/`                   |
+| No backend or unauthorized features           | Dependency list; only the foundation preview route exists                   |
+
+**Status:** conditionally accepted after review. The conditions were addressed in BUILD_ORDER_01.1.
+
+## BUILD_ORDER_01.1 — Foundation review and corrections
+
+| Criterion                                          | Evidence                                                                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Legitimate bracketed technical content is accepted | `src/lib/content/placeholders.test.ts` (technical-content regression cases)                                                                                  |
+| Explicit placeholders are rejected at release      | `pnpm content:release-check` lists 6 `[PLACEHOLDER: …]` fields and exits 1 (expected while placeholders remain)                                              |
+| Content uses the documented convention             | `content/copy/common.yaml`, `content/data/profile.yaml`                                                                                                      |
+| Copy attributes are enforced                       | ESLint `no-restricted-syntax`; `tests/integration/copyLintRules.test.ts`; review requirement in `ENGINEERING_STANDARDS.md`                                   |
+| Dev server verified                                | Dev server started; content, tokens, hot SCSS updates, YAML updates after a refresh, and console checked; temporary edits restored and confirmed by checksum |
+| Dependencies reproducible                          | Exact pins, `--frozen-lockfile` install, a Linux x64 Node runtime in the lockfile, all tools on Node 24.22.3, `pnpm audit`                                   |
+| Static test server reviewed                        | Malformed-URL crash fixed; `tests/e2e/static-export-server.spec.ts`                                                                                          |
+| Design references                                  | Absent and recorded in `docs/references/README.md`. Visual fidelity is **not** reference-verified.                                                           |
+
+## BUILD_ORDER_02 — Design system and shared components
+
+| Criterion                                                  | Evidence                                                                                                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared components with clear responsibilities              | `COMPONENT_INVENTORY.md`; component tests under `src/components/**`                                                                                                                                     |
+| Smart and dumb boundaries                                  | Only `src/app/**` imports `loadContent`. Components take typed props. `PrimaryNavigation` is the only client component.                                                                                 |
+| Styling stays in SCSS and tokens                           | `pnpm lint:styles`; `tests/integration/styleLintRules.test.ts`; no new tokens were needed                                                                                                               |
+| No hardcoded copy                                          | `pnpm lint` (`jsx-no-literals`, copy-attribute rule); every label comes from YAML                                                                                                                       |
+| New YAML is validated                                      | `navigation.yaml`, `socials.yaml`, `scaffolds.yaml`, `preview.yaml` and the extended `common.yaml` are in `CONTENT_FILES`; `tests/integration/content.test.ts`, `navigation.test.ts`, `schemas.test.ts` |
+| Navigation works on desktop and mobile, with no dead links | `tests/e2e/app-shell.spec.ts`; `tests/integration/navigation.test.ts`                                                                                                                                   |
+| Responsive foundations                                     | `tests/e2e/responsive.spec.ts` (320, 390, 768, 1024 and 1440 px; grid placement)                                                                                                                        |
+| Keyboard and automated accessibility                       | Skip link, tab order and visible focus in `app-shell.spec.ts`; axe on all 6 routes in both projects                                                                                                     |
+| Static export                                              | `pnpm build` produces 6 routes plus 404; `/preview` is absent from `out/`                                                                                                                               |
+| Visual fidelity                                            | **Not verified.** The design references are missing (`docs/references/README.md`).                                                                                                                      |
+
+## BUILD_ORDER_03 — Overview homepage
+
+**Status:** implemented, awaiting review. The references were added on 2026-11-25 (`docs/references/README.md`).
+
+| Criterion                            | Evidence                                                                                                                                                                                |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design reference gate                | `docs/references/desktop/overview.png`, `mobile/overview.png` (checksums match the supplied originals); supplementary blueprint recorded as non-authoritative                           |
+| Homepage sections from the reference | Profile, availability, metrics, tech stack, experience, featured project, more projects, two project cards, engineering philosophy, résumé and contact access (`src/app/page.test.tsx`) |
+| Built from reusable components       | 8 portfolio components plus existing primitives (`COMPONENT_INVENTORY.md`); `SummaryCard` used twice; Card, SectionHeading, Tag, StatusBadge, ButtonLink reused throughout              |
+| Smart and dumb separation            | Only `page.tsx` loads content; portfolio components take typed props; no new client components                                                                                          |
+| All copy and facts from YAML         | `copy/overview.yaml`, `data/{profile,metrics,skills,experience,projects}.yaml`, all in `CONTENT_FILES`; `pnpm lint` (copy rules)                                                        |
+| Claim-status schema                  | `claimStatus` on metrics and projects; `evidenceUrl` required when verified; release check rejects `claimStatus: placeholder` (`schemas.test.ts`, `placeholders.test.ts`)               |
+| No fabricated content or media       | Fictional reference content replaced by placeholders; portrait is a labeled placeholder frame; the product window is an HTML illustration captioned as such, with synthetic values      |
+| Recorded demonstrations only         | The demo action is "Watch recorded demos" → `/demos`; no live or "interactive" demo                                                                                                     |
+| Styling in SCSS with central tokens  | `pnpm lint:styles`; no new tokens; no `style=` in `out/index.html`                                                                                                                      |
+| Responsive, no horizontal overflow   | `responsive.spec.ts` at 320, 375, 390, 640, 768, 1024, 1280, 1440 and 1920 px; desktop row placement and mobile reading order                                                           |
+| Accessibility                        | One h1, named regions, axe WCAG 2.2 A/AA on every route in both projects (`app-shell.spec.ts`); verified claims labeled in text. Manual audit remains BUILD_ORDER_09                    |
+| Full quality suite                   | `pnpm check` passed: 11 content files valid, 173 unit and component tests, static build of 6 routes plus 404, 52 browser tests                                                          |
+| Release check reports placeholders   | `pnpm content:release-check` exits 1 and lists 44 placeholders, including 7 `claimStatus` records (expected until the owner supplies content)                                           |
+| Visual fidelity                      | Rendered screenshots at 1440, 1280, 1024, 768, 390 and 320 px compared with the references. Layout, hierarchy and styling match; differences are listed in the phase report             |
+
+Foundation corrections completed earlier in this phase, while it was blocked:
+
+| Correction                                                     | Evidence                                                                                                                                                                                            |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Card default variant does not depend on a missing CSS class | `Card.tsx` uses an explicit `VARIANT_CLASS_NAMES` map (`default` adds no modifier)                                                                                                                  |
+| B. Shared destination policy                                   | `src/lib/destinations.ts` and its tests (29 cases); used by `schemas.ts` and `ButtonLink`                                                                                                           |
+| C. Required navigation items                                   | Each of the five ids exactly once, with the route derived from the id; `schemas.test.ts` covers missing, duplicate, overridden-route and unknown-id cases                                           |
+| D. Dev-only content and release                                | `isDevelopmentOnly` on `previewCopy`. A temporary placeholder in `preview.yaml` did not block the release check, and a temporary schema error there was still reported. Both changes were reverted. |
+
+## BUILD_ORDER_03.1 — Application window and scrolling
+
+**Status:** accepted. Implements the amendment; the original 03.1 specification was not
+available in the repository.
+
+| Criterion                                          | Evidence                                                                                                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One consistent outer window on every route         | `application-window.spec.ts`: at 1440 × 900 every route measures header 0–73, main 73–855, footer 855–900; document height equals the viewport                                               |
+| Header and footer stationary while content scrolls | Same spec: wheel scrolling a 4000 px in-browser fixture on `/projects` moves only `main`; `window.scrollY` stays 0                                                                           |
+| Overview fits at supported desktop sizes           | Measured with temporary concise fixture content (restored, checksums verified): fits at 2560 × 1440, 1920 × 1200, 1920 × 1080 and 1680 × 1050; scrolls inside `main` below that (see report) |
+| One scroll container, no iframe, no JavaScript     | CSS only (`$applicationWindow`, `layout.module.scss`); no `<iframe>` on any route                                                                                                            |
+| Navigation, back and forward                       | Native Next.js scrolling; every newly opened page starts at `scrollTop` 0, including after back and forward                                                                                  |
+| Keyboard access                                    | Skip link then Page Down scrolls `main`; every focused element in `main` is scrolled fully into view                                                                                         |
+| Fallbacks                                          | 1440 × 560 (short window), 720 × 450 (200% zoom), 390 × 844 (phone) and print all use ordinary page scrolling                                                                                |
+| Full quality suite                                 | `pnpm check` passed: 11 content files, 173 unit and component tests, static build, 61 browser tests                                                                                          |
+
+## BUILD_ORDER_03.2 — Compact dashboard refinement
+
+**Status:** accepted (the 152 px at 1366 × 768 is accepted). Measured on the production export with the normal development
+content (placeholders displayed concisely), not substituted sample data.
+
+| Criterion                                         | Evidence                                                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fits without scrolling at the six targets         | `overview-dashboard.spec.ts` measures main `scrollHeight` ≤ `clientHeight` at 2560 × 1440, 1920 × 1080, 1680 × 1050, 1600 × 900, 1536 × 864 and 1440 × 900 |
+| No clipping, every section and the footer visible | Same spec: every card fully inside main, no element outside its card, footer inside the viewport                                                           |
+| 1366 × 768 optimized                              | **Not met:** content 810 px in a 658 px main (scrolls 152 px); every card remains reachable and unclipped                                                  |
+| 1280 × 720 and shorter windows scroll gracefully  | Content scrolls 252 px inside main; `application-window.spec.ts` fallbacks unchanged                                                                       |
+| Concise placeholder display                       | `formatContentForDisplay`; `page.test.tsx` finds no raw marker and an em dash for each unresolved metric                                                   |
+| Release still rejects placeholders                | `pnpm content:release-check` exits 1 with 44 placeholders (7 `claimStatus`); `releasePlaceholders.test.ts`                                                 |
+| Shared components keep their defaults             | Card, SectionHeading and BentoGrid default spacing restored; overview sets custom properties only                                                          |
+| Verified claims                                   | Owner status plus public `evidenceUrl` or private `evidenceNote`; a link alone never shows as verified (`schemas.test.ts`, `ProjectMetrics.test.tsx`)      |
+| Mobile                                            | Natural scrolling; portrait/headline overlap fixed and covered at 320, 390 and 768 px                                                                      |
+| Full quality suite                                | `pnpm check`: 11 content files, 187 Vitest tests, static export, 73 Playwright tests; `pnpm audit`: no known vulnerabilities                               |
+
+## BUILD_ORDER_04 — Case studies catalog and project details
+
+**Status:** accepted. No case-study design references exist (only the supplementary
+blueprint thumbnails), so visual fidelity is **not reference-verified**; the pages follow the written
+requirements and the established design system.
+
+| Criterion                                           | Evidence                                                                                                                                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog and case study routes, statically exported  | `pnpm build`: `/projects` plus `/projects/clipboard-security-sanitizer`, `/ai-resume-workspace`, `/response-lab` (`generateStaticParams`, `dynamicParams = false`)            |
+| Unknown slug is a 404                               | `projects.spec.ts`                                                                                                                                                            |
+| Homepage links reach the right case study           | `page.test.tsx` (hrefs) and `projects.spec.ts` (clicks)                                                                                                                       |
+| Category filtering                                  | `ProjectCatalog.test.tsx` (ids, `aria-pressed`, featured participates, empty state); `projects.spec.ts` against real content                                                  |
+| One project record, reused everywhere               | `data/projects.yaml` only; Markdown has no frontmatter; schema checks unique slugs, known categories, https repository URLs, optional media and architecture                  |
+| Long-form content maintainable                      | Plain Markdown in `content/case-studies/<slug>.md`; `pnpm content:validate` checks every project has one and its headings are unique; CONTRIBUTING.md explains how to add one |
+| Placeholders distinguishable, release still rejects | Draft paragraphs labeled "To be written"; "Draft, details awaiting confirmation" badge; `pnpm content:release-check` exits 1 with 73 placeholders (20 case-study lines)       |
+| No fabricated claims shown as verified              | All project and metric records remain `claimStatus: placeholder`; no repository links invented                                                                                |
+| Private evidence never published                    | Loaders strip `evidenceNote`; `private-evidence.spec.ts` scans all of `out/`; synthetic-note test: 0 occurrences, planted leak caught; content restored (checksum verified)   |
+| Desktop window and mobile scrolling                 | `projects.spec.ts`: table-of-contents jump scrolls only main (header 0–65, footer 855–900 unchanged); phone uses page scrolling; no horizontal overflow at 320–1920 px        |
+| Overview containment unchanged                      | `overview-dashboard.spec.ts`: all six targets still fit                                                                                                                       |
+| Accessibility (automated)                           | axe WCAG 2.2 A/AA on the catalog and all three case studies; manual audit remains BUILD_ORDER_09                                                                              |
+| Quality suite                                       | `pnpm check`: 12 content files, 221 Vitest tests, static export, 92 Playwright tests; `pnpm audit` clean; `pnpm install --frozen-lockfile` clean                              |
+
+## BUILD_ORDER_05 — Recorded demonstrations
+
+**Status:** accepted. No demonstration design reference exists, so visual fidelity is
+**not reference-verified**. No real recording has been supplied: all three demonstrations are `planned`.
+
+| Criterion                                             | Evidence                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog and demonstration routes, statically exported | `pnpm build`: `/demos` plus three `/demos/<slug>` pages (`generateStaticParams`, `dynamicParams = false`); unknown slug 404 (`demos.spec.ts`)                                                                                                                                                         |
+| Records reference real projects and real files        | `demosSchema`; `findContentReferenceErrors()` (project slugs, files in `public/`); `getDemos()` fails the build on a missing file (`demos.test.ts`)                                                                                                                                                   |
+| Missing media handled honestly                        | `MediaPlaceholder`, no `<video>` or buttons on planned pages, no duration shown, no failed page, image or media requests (`demos.spec.ts`, `DemoMedia.test.tsx`)                                                                                                                                      |
+| Native playback supported                             | `DemoMedia`: `<video controls preload="metadata">`, sources with types, captions `<track>`, download fallback, no autoplay (`DemoMedia.test.tsx`)                                                                                                                                                     |
+| **Actual playback**                                   | **Verified once, manually**, with a 2-second synthetic WebM and WebVTT fixture on a temporary build: paused at load, played from the keyboard (Space) to 1.22 s, captions cue loaded, axe clean. Fixture and content change removed and verified absent from `out/`. Not part of the automated suite. |
+| Project navigation                                    | Overview, catalog and case study link to `/demos/<slug>` with an availability-honest label (`demos.spec.ts`)                                                                                                                                                                                          |
+| Desktop window and mobile scrolling                   | Demo page scrolls inside main (457 px) with header 0–65 and footer 855–900 fixed; phone uses page scrolling; no horizontal overflow at 320–1920 px                                                                                                                                                    |
+| BUILD_ORDER_04 corrections                            | A: catalog grid h2 (`ProjectCatalog.test.tsx`, every filter state). B: `common.yaml → evidence`. C: back link in the PageHeader eyebrow. D: deterministic synthetic-note test (`tests/integration/projects.test.ts`)                                                                                  |
+| Overview containment unchanged                        | `overview-dashboard.spec.ts`: all six targets pass                                                                                                                                                                                                                                                    |
+| Quality suite                                         | `pnpm check`: 14 content files, 253 Vitest tests, static export, 107 Playwright tests; `pnpm audit` clean; no new dependencies                                                                                                                                                                        |
+
+**Finding for BUILD_ORDER_10 (deployment):** Next.js 16 requests link-prefetch segment files as
+`/<route>/__next.<segment>.__PAGE__.txt`, but the export writes them as `__next.<segment>/__PAGE__.txt`. The local
+static test server returns 404 for those prefetches; navigation still works because Next falls back to the full
+page payload. This predates BUILD_ORDER_05. Check the hosting configuration (or disable link prefetching) at deployment.
+
+## BUILD_ORDER_06 — Technical writing
+
+**Status:** accepted. No Writing design reference exists, so visual fidelity is **not
+reference-verified**. All three articles are drafts with placeholder bodies awaiting the owner's content.
+
+| Criterion                                       | Evidence                                                                                                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog and article routes, statically exported | `pnpm build`: `/writing` plus three `/writing/<slug>` pages (`generateStaticParams`, `dynamicParams = false`); unknown slug 404 (`writing.spec.ts`)              |
+| YAML metadata, Markdown bodies, one source each | `data/articles.yaml` (`articlesSchema`), `content/articles/<slug>.md` without frontmatter; `articles.test.ts`                                                    |
+| Existing Markdown infrastructure reused         | `CaseStudyArticle` renamed `MarkdownArticle` (already generic); one shared Markdown reader and `ArticleLayout`; case study tests and pages unchanged in behavior |
+| Markdown safety                                 | Raw HTML and images dropped; loader rejects unsafe links (`javascript:`, `http:`, `//`, dot segments) and images (`articles.test.ts`)                            |
+| Draft status and release policy                 | "Draft" badge, draft notice, no invented dates; `pnpm content:release-check` exits 1 listing all 3 drafts and 20 article placeholder lines                       |
+| Code blocks                                     | Focusable named regions that scroll sideways; a 400-character line causes no page overflow at 390 or 1440 px and scrolls with ArrowRight (`writing.spec.ts`)     |
+| Desktop window and mobile scrolling             | Table-of-contents jump scrolls only main (711 px; header 0–65, footer 855–900 fixed); phone uses page scrolling; no horizontal overflow at 320–1920 px           |
+| Overview containment unchanged                  | `overview-dashboard.spec.ts`: all six targets pass                                                                                                               |
+| Quality suite                                   | `pnpm check`: 16 content files, 282 Vitest tests, static export, 124 Playwright tests; `pnpm audit` clean; no new dependencies                                   |
+
+**Carried forward to BUILD_ORDER_09 (final QA), from BUILD_ORDER_05:** MP4/H.264 playback; Firefox and Safari
+playback; GIF behavior in a real browser; reduced-motion behavior; synchronized captions for recordings with audio.
+The static prefetch 404 finding stays with BUILD_ORDER_10.
+
+## BUILD_ORDER_07 — Experience, résumé and contact
+
+**Status:** accepted. No résumé or contact design reference exists, so visual fidelity is **not
+reference-verified**. All professional content is placeholder until the owner supplies it; no PDF is configured.
+
+| Criterion                                        | Evidence                                                                                                                                                                                                 |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Résumé and contact routes, statically exported   | `pnpm build`: `/resume`, `/contact`; scaffold component and copy removed                                                                                                                                 |
+| One source for professional content              | Overview and résumé read the same `profile`, `experience` and `skills` records (`resume.test.ts`); contact reads `socials` and `profile`                                                                 |
+| Experience dates and details                     | `YYYY-MM`/`present`/placeholder; end not before start; optional résumé details (`resume.test.ts`, `ExperienceDetails.test.tsx`)                                                                          |
+| Education and certifications optional and honest | Empty lists hide sections; one placeholder education record; no certifications; https-only credential links                                                                                              |
+| PDF only when a real file exists                 | Path rules and missing-file failure (`resume.test.ts`); no download link without a file (`ResumeDownload.test.tsx`, `resume-contact.spec.ts`)                                                            |
+| **Actual download**                              | **Verified once, manually**: a synthetic test PDF downloaded through the real links on `/resume` (keyboard) and `/contact` (29,143 bytes, starts `%PDF-`). Fixture removed, profile restored (checksum). |
+| Print                                            | `resume-contact.spec.ts`: header and footer hidden, main unclipped, white background, every position present; Chromium print-to-PDF produced a 2-page A4 document                                        |
+| Contact destinations validated                   | Shared validator; `mailto:` now requires one plain address (`destinations.test.ts`); unset methods are text, not links (`ContactMethods.test.tsx`)                                                       |
+| Desktop window and mobile scrolling              | Résumé scrolls inside main (564 px) with header 0–65 and footer 855–900 fixed; phones scroll the page; no horizontal overflow at 320–1920 px                                                             |
+| Overview containment unchanged                   | `overview-dashboard.spec.ts`: all six targets pass                                                                                                                                                       |
+| Quality suite                                    | `pnpm check`: 18 content files, 324 Vitest tests, static export, 138 Playwright tests; `pnpm audit` clean; no new dependencies                                                                           |
+
+**Carried forward to BUILD_ORDER_09 (final QA):** MP4/H.264, Firefox and Safari playback; real-browser GIF behavior;
+reduced motion; synchronized captions; the occasional copy-lint test timeout; final visual comparison against
+references. To BUILD_ORDER_10: the static prefetch 404 requests.
+
+## BUILD_ORDER_08 — Visual refinement, responsive polish and code organization
+
+**Status:** accepted. Resolves the pre-BUILD_ORDER_08 audit findings V1–V11
+(`docs/reviews/PRE_BUILD_ORDER_08_VISUAL_AUDIT.md`). No new features, dependencies or content claims.
+Screenshots: `docs/screenshots/build-order-08/` (with before-and-after sheets).
+
+| Criterion                    | Evidence                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| V1 Custom 404                | `src/app/not-found.tsx` with copy from `content/copy/errors.yaml`, inside the application shell; Return to Overview and Explore Case Studies. Unknown top-level, project, demo and article paths answer 404 with this page (`layout-refinement.spec.ts`); `out/404.html` exported with `noindex`. Production host behavior is not verified (BUILD_ORDER_10). |
+| V2 Detail header spacing     | `--page-header-padding-end` on the case study, demonstration, article and résumé pages only; first block at most 48 px below the summary at 1440 px (test)                                                                                                                                                                                                   |
+| V3 Case study workspace      | Facts, actions and media are the `ArticleLayout` introduction; the table of contents starts beside them on desktop and after them on phones (tests)                                                                                                                                                                                                          |
+| V4 Demonstration workspace   | With a walkthrough: media about two thirds, details, case study link and walkthrough beside it from 1280 px; without one, a single column (tests)                                                                                                                                                                                                            |
+| V5 Catalog grids             | `card-grid` mixin: three columns only for three or more cards; the project card arrow keeps its own column (tests at 390–1440 px)                                                                                                                                                                                                                            |
+| V6 Contact                   | 1100 px cap removed; two equal columns of equal height (test)                                                                                                                                                                                                                                                                                                |
+| V7 Résumé dates              | The period follows the role title (at most 24 px apart, test); print layout unchanged                                                                                                                                                                                                                                                                        |
+| V8 "UTF-8"                   | Non-breaking hyphen (U+2011) in the article title; guideline in CONTRIBUTING; no CSS or script                                                                                                                                                                                                                                                               |
+| V9 Mobile tab labels         | One line and aligned icons at 320, 375, 390 and 768 px; tabs at least 57 × 56 px; same text size; one `<nav>` (test)                                                                                                                                                                                                                                         |
+| V10 Mobile footer            | 246 px → 198 px including its top margin at 390 px with placeholder links; desktop shell row unchanged (45 px)                                                                                                                                                                                                                                               |
+| V11 Label styles             | `mixins.eyebrow` and `$letterSpacingEyebrow` for all six uppercase labels; StatusBadge stays the status style                                                                                                                                                                                                                                                |
+| Code organization            | `schemas/` (7 modules + index) and `contentFiles.ts`, `markdown.ts`, `releaseChecks.ts`; public import paths kept; no cycles (`moduleOrganization.test.ts`, `import/no-cycle`); line-for-line move verified                                                                                                                                                  |
+| Shared styles and components | `FactList`, PageHeader `backAction`, `stretched-link` and `card-grid` mixins, shared tone maps; e2e `helpers.ts` (`WCAG_TAGS`, `measureShell`)                                                                                                                                                                                                               |
+| Shell and overview           | Desktop header 0–65 and footer 855–900 on all ten screens and while scrolled; all six overview containment tests pass                                                                                                                                                                                                                                        |
+| Responsive and accessibility | No horizontal overflow on any public page at 320, 375, 390, 640, 768, 1024, 1280, 1366, 1440, 1536 and 1920 px; axe clean on every route and the 404                                                                                                                                                                                                         |
+| Content safety               | 119 placeholders and 3 drafts remain; release check still fails as expected; private evidence test passes                                                                                                                                                                                                                                                    |
+| Quality suite                | `pnpm check`: 19 content files, 337 Vitest tests, static export, 173 Playwright tests; `pnpm audit` clean; no new dependencies                                                                                                                                                                                                                               |
+
+**Carried forward:** the BUILD_ORDER_07 items for BUILD_ORDER_09 and the static prefetch 404 requests for
+BUILD_ORDER_10, unchanged.
+
+## BUILD_ORDER_09 — Comprehensive quality assurance
+
+**Status:** accepted. Full report: `docs/reviews/BUILD_ORDER_09_QA_REPORT.md`.
+**Engineering verdict:** PASS. **Public release readiness:** not ready (owner content, real media, host verification).
+
+| Criterion                  | Evidence                                                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Baseline verified          | 337 Vitest, 173 Playwright, 19 content files, 6 containment targets, 119 placeholders, 3 drafts, audit clean                                                                                                                         |
+| Functional audit           | 15 routes, 15 internal destinations, fragments, filters, 13 anchors, navigation, history and 5 unknown paths pass in Chromium 159, Firefox 159 and WebKit 27.2                                                                       |
+| Defects corrected          | QA-02 captions required for video with audio (`hasAudio`); QA-03 assets must be regular files inside `public/`, résumé must start with `%PDF-`; QA-04 GIF still hidden while the animation is open; QA-13 and QA-14 test reliability |
+| Upstream defect documented | QA-01: Next.js 16.4.6 writes prefetch payloads under the wrong names on Windows builds; platform-aware test; build on Linux                                                                                                          |
+| Media, captions, GIF       | Synthetic WebM and MP4 play, pause, keyboard, fallback and captions in Chromium, Chrome and Firefox; WebKit on Windows cannot load video (environment)                                                                               |
+| PDF and print              | 6 of 6 keyboard downloads byte-identical in three engines; print layout correct in three engines; 9-page Chromium PDF with text on every page                                                                                        |
+| Accessibility              | axe plus manual keyboard, focus, zoom, text size, reflow, targets and landmarks in Chromium and Firefox; no screen reader available                                                                                                  |
+| Security and privacy       | Unsafe destinations, paths, media and Markdown rejected; export contains no private notes, fixtures or local paths                                                                                                                   |
+| Release gate               | Rejects each kind of unresolved content (exit 1) and accepts a synthetic completed copy (exit 0)                                                                                                                                     |
+| Quality suite              | `pnpm check`: 19 content files, 342 Vitest, 174 Playwright, exit 0; release check exit 1 as expected; `pnpm audit` clean; no dependency changes                                                                                      |
+
+**For BUILD_ORDER_10:** the hosting checks in section 18 of the report (Linux build, 404 status, Range requests,
+real Safari and devices, compression, release check in the deployment workflow).
+
+## CONTENT_COMPLETION_02 — Content-independent testing and release safeguards
+
+**Status:** complete, awaiting review. Engineering only: no professional content was replaced, verified or published.
+
+| Criterion                 | Evidence                                                                                                                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Failures reproduced       | Original suite on synthetic content in an isolated copy: 6 Vitest and 25 Playwright failures with completed content, and the same totals (partly different tests) with a focused launch |
+| Content-independent tests | `pnpm check` passes with placeholder, completed and focused-launch content; three layout tests are skipped, with reasons, for the focused launch                                        |
+| Controlled scenarios      | `contentScenarios.test.tsx` (real routes), `releaseCheck.test.ts` (the real script), and browser fixtures for the portrait, evidence links, card grids, last overview row and code      |
+| Release safeguards        | Missing portrait, Markdown placeholders across lines and Markdown files without a record are rejected; existing rejections kept                                                         |
+| Overview selections       | `overview` in `experience.yaml` (1–2) and `projects.yaml` (0–2); résumé and catalog still show every record                                                                             |
+| Layout defects corrected  | With finished content, a tall photograph and public evidence links made the overview too tall at three of the six sizes; regression tests fail on the old styles                        |
+| Content guidance          | `demos.yaml` comments, neutral demonstration and case study copy, and the required portrait                                                                                             |
+
+## Later phases
+
+Each phase adds its own section when it is authorized. The criteria that apply to every screen:
+
+- Works at 320–1920 px with no horizontal page overflow.
+- Keyboard reachable in a logical order, with visible focus and a logical heading hierarchy.
+- No axe violations at WCAG 2.2 A/AA, plus a manual check.
+- All copy comes from YAML or Markdown, and all styling comes from SCSS that uses the tokens.
+- Has a shareable URL and is generated statically.
+- Lighthouse mobile performance is at least 95, measured on the production export with the configuration recorded (BUILD_ORDER_09).

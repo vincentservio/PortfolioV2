@@ -1,0 +1,70 @@
+@use "@/styles/vars" as vars;
+
+$dotSize: 10px;
+
+.totalExperience {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+}
+
+.timeline {
+  display: grid;
+  gap: vars.$spacingMd;
+  padding: 0;
+  list-style: none;
+}
+
+// Each position draws its own dot and the line down to the next position.
+.position {
+  position: relative;
+  min-width: 0;
+  padding-left: vars.$spacingLg;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.45em;
+    left: 0;
+    width: $dotSize;
+    height: $dotSize;
+    border-radius: vars.$radiusFull;
+    background: vars.$emerald;
+    box-shadow: vars.$shadowEmeraldGlow;
+  }
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(0.45em + #{$dotSize} + #{vars.$spacingXs});
+    bottom: calc(-1 * #{vars.$spacingMd} + #{vars.$spacingXs});
+    left: calc(#{$dotSize} / 2 - 0.5px);
+    width: 1px;
+    background: vars.$border;
+  }
+}
+
+.role {
+  font-size: vars.$fontSizeMd;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingSm;
+  margin-top: vars.$spacingXs;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin-top: vars.$spacingXs;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  margin-top: vars.$spacingXs;
+}

@@ -1,0 +1,147 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// Mobile: portrait beside the text, actions full width underneath.
+// Desktop: the actions move under the text, next to the portrait.
+.layout {
+  display: grid;
+  grid-template-areas:
+    "portrait text"
+    "actions actions";
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  gap: vars.$spacingMd;
+  align-items: start;
+
+  @media (min-width: vars.$tablet) {
+    gap: vars.$spacingLg;
+  }
+
+  @media (min-width: vars.$desktop) {
+    grid-template-areas:
+      "portrait text"
+      "portrait actions";
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  }
+
+  // A narrower portrait gives the headline room to wrap onto fewer lines.
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+  }
+}
+
+.portraitFrame {
+  position: relative;
+  grid-area: portrait;
+  overflow: hidden;
+  aspect-ratio: 5 / 6;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$surfaceGradient;
+
+  // On desktop the frame stretches to the text beside it instead of setting
+  // the row height itself. Stretching only here matters: with the mobile
+  // aspect ratio, a stretched frame would grow wider than its column.
+  @media (min-width: vars.$desktop) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-height: 140px;
+  }
+}
+
+// Out of the flow, so a tall photograph is cropped instead of stretching the frame.
+.portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portraitPlaceholder {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacingSm;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: vars.$spacingSm;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+  text-align: center;
+}
+
+.text {
+  display: grid;
+  grid-area: text;
+  gap: vars.$spacingSm;
+  min-width: 0;
+
+  @media (min-width: vars.$tablet) {
+    gap: vars.$spacingMd;
+  }
+
+  // The reference layout is dense: every card shares one viewport-height dashboard.
+  @media (min-width: vars.$desktopLarge) {
+    gap: vars.$spacingSm;
+  }
+}
+
+.availability {
+  @include mixins.eyebrow;
+
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: baseline;
+  color: vars.$mint;
+  overflow-wrap: anywhere;
+}
+
+.availabilityDot {
+  flex-shrink: 0;
+  width: vars.$spacingSm;
+  height: vars.$spacingSm;
+  border-radius: vars.$radiusFull;
+  background: vars.$textMuted;
+}
+
+.isOpen {
+  background: vars.$success;
+}
+
+// Placeholder text has no spaces to break at, so long words may wrap anywhere.
+.headline {
+  font-size: vars.$fontSizeXl;
+  overflow-wrap: anywhere;
+
+  @media (min-width: vars.$tablet) {
+    font-size: vars.$fontSize2xl;
+  }
+}
+
+.introduction {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
+  overflow-wrap: anywhere;
+
+  @media (min-width: vars.$tablet) {
+    font-size: vars.$fontSizeMd;
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    font-size: vars.$fontSizeSm;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-area: actions;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: vars.$spacingMd;
+
+  @media (min-width: vars.$desktop) {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: end;
+  }
+}

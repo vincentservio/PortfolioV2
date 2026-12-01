@@ -1,0 +1,10 @@
+# Normalize line endings so Prettier checks behave the same on Windows, macOS and Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.webm binary
+*.gif binary
+*.pdf binary
+*.woff2 binary

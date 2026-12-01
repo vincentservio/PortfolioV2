@@ -1,0 +1,79 @@
+@use "@/styles/mixins" as mixins;
+@use "@/styles/vars" as vars;
+
+// Text and preview stack on small screens and sit side by side once the card is wide.
+.layout {
+  display: grid;
+  gap: vars.$spacingLg;
+  height: 100%;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.text {
+  display: grid;
+  gap: vars.$spacingMd;
+
+  @media (min-width: vars.$desktopLarge) {
+    gap: vars.$spacingSm;
+  }
+
+  align-content: start;
+  min-width: 0;
+}
+
+.eyebrow {
+  @include mixins.eyebrow;
+
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  color: vars.$textSecondary;
+}
+
+.eyebrowIcon {
+  flex-shrink: 0;
+  color: vars.$emerald;
+}
+
+.name {
+  font-size: vars.$fontSize2xl;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  max-width: 52ch;
+  color: vars.$textSecondary;
+  overflow-wrap: anywhere;
+
+  @media (min-width: vars.$desktopLarge) {
+    font-size: vars.$fontSizeSm;
+  }
+}
+
+.technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingMd;
+  margin-top: vars.$spacingXs;
+
+  // A smaller gap keeps both actions on one line in the narrower compact card.
+  @media #{vars.$compactDashboard} {
+    gap: vars.$spacingSm;
+  }
+}
+
+.preview {
+  min-width: 0;
+}

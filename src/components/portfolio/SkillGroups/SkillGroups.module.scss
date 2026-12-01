@@ -1,0 +1,29 @@
+@use "@/styles/vars" as vars;
+
+.groups {
+  display: grid;
+  gap: vars.$spacingMd;
+}
+
+.group {
+  display: grid;
+  gap: vars.$spacingSm;
+
+  @media print {
+    break-inside: avoid;
+  }
+}
+
+.label {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  padding: 0;
+  list-style: none;
+}

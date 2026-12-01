@@ -1,0 +1,21 @@
+# Interface copy for the résumé page (/resume). The professional content comes
+# from content/data/ (profile, experience, skills, qualifications, projects).
+
+title: Résumé
+experienceTitle: Experience
+skillsTitle: Technical skills
+educationTitle: Education
+certificationsTitle: Certifications
+projectsTitle: Selected projects
+achievementsLabel: Selected accomplishments
+technologiesLabel: Technologies
+credentialLabel: View credential
+
+download:
+  label: Download résumé (PDF)
+  # Shown until profile.yaml has a resumeFile. Never a download button without a file.
+  unavailable: A downloadable PDF résumé is not available yet.
+
+contactAction:
+  label: Get in touch
+  href: /contact

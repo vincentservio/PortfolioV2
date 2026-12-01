@@ -1,0 +1,43 @@
+@use "@/styles/vars" as vars;
+
+// The 16:9 space is reserved before the video loads, so the page does not jump.
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$background;
+}
+
+.animation {
+  display: grid;
+  gap: vars.$spacingSm;
+}
+
+// width and height attributes keep the image's own proportions.
+.image {
+  width: 100%;
+  height: auto;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+}
+
+.animationToggle {
+  display: grid;
+  gap: vars.$spacingSm;
+}
+
+// While the animation is open, the still frame is hidden, so the image and its
+// alternative text are presented once, not twice. Closing it shows the still again.
+.animation:has(> .animationToggle[open]) > .image {
+  display: none;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$mint;
+  cursor: pointer;
+}

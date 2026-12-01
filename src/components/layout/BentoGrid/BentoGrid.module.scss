@@ -1,0 +1,24 @@
+@use "@/styles/vars" as vars;
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  // A page may tighten the gap with --bento-grid-gap (the overview dashboard
+  // does, in short desktop windows).
+  gap: var(--bento-grid-gap, #{vars.$cardGap});
+
+  @media (min-width: vars.$tablet) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+// Full width by default. :where() has zero specificity, so any placement in a
+// page stylesheet overrides it regardless of stylesheet order.
+:where(.bentoGrid > *) {
+  grid-column: 1 / -1;
+}

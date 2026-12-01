@@ -1,0 +1,18 @@
+---
+description: Accessibility requirements (WCAG 2.2 AA)
+globs: src/**/*.tsx,**/*.scss
+alwaysApply: false
+---
+
+# Accessibility
+
+Target WCAG 2.2 AA (see `docs/ENGINEERING_STANDARDS.md`, Accessibility section).
+
+- Use semantic landmarks, one `h1` per page and a heading order with no skipped levels.
+- Keep the global `:focus-visible` outline (`vars.$focusOutline`). Never remove it.
+- Write descriptive link and button text, and meaningful `alt` text (empty only for decorative images).
+- Interactive targets are at least `vars.$minimumTouchTarget` (44 px) where practical.
+- Never convey status by color alone. Pair it with text or an icon.
+- Respect `prefers-reduced-motion` (already handled globally). Do not autoplay video. Provide captions or transcripts.
+- Dialogs and accordions must handle focus, Escape and ARIA state correctly. Prefer native `<dialog>` and `<details>`.
+- jsx-a11y and axe catch only part of the problem. Also check keyboard order and contrast manually.

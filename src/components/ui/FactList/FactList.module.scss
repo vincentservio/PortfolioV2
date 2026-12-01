@@ -1,0 +1,41 @@
+@use "@/styles/vars" as vars;
+
+.factList {
+  display: grid;
+  gap: vars.$spacingSm;
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.term {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+}
+
+// The names line up in one column, so the values start at the same place.
+.rows .term {
+  min-width: 110px;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm vars.$spacingXl;
+}
+
+.stacked {
+  gap: vars.$spacingMd;
+}
+
+.stacked .fact {
+  display: grid;
+  gap: vars.$spacingXs;
+  justify-items: start;
+}

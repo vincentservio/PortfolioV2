@@ -1,0 +1,51 @@
+# Recorded demonstrations, in display order. Each one shows a project from
+# content/data/projects.yaml (project: <project slug>). The page /demos/<slug>
+# is generated at build time. How to add a recording: CONTRIBUTING.md.
+#
+# availability: planned    no recording yet; the page shows an honest placeholder, never a player
+# availability: available  a real recording exists in public/; "media" is then required
+#
+# media (only when available), either a video:
+#   type: video
+#   sources: [/videos/<name>.mp4]        # optionally a second, /videos/<name>.webm
+#   poster: /images/<name>.jpg           # optional still frame, 16:9
+#   captions: { src: /videos/<name>.vtt, language: en, label: English }
+#   duration: "1:45"                     # minutes:seconds of the real file
+#   hasAudio: true                       # true if it has narration or other meaningful sound
+# or a short animation:
+#   type: gif
+#   src: /images/<name>.gif
+#   still: /images/<name>.png            # shown first; the animation plays on request
+#   alt: what the animation shows
+#   width: 1280
+#   height: 720
+#
+# Every video needs hasAudio. With hasAudio: true, synchronized captions are
+# required; a transcript may be added but never replaces them. With hasAudio:
+# false, add captions or a transcript. walkthrough, transcript and recordedOn
+# (YYYY-MM-DD) belong to the record, beside media, and are otherwise optional.
+# Never mark a recording available before the file exists.
+
+demos:
+  - slug: clipboard-security-sanitizer-walkthrough
+    project: clipboard-security-sanitizer
+    title: Clipboard Security Sanitizer walkthrough
+    summary: "[PLACEHOLDER: One sentence on what the recording will show.]"
+    availability: planned
+    # Proposed steps for the future recording. Use synthetic credentials only.
+    walkthrough:
+      - "[PLACEHOLDER: Copy sample text that contains a synthetic API key.]"
+      - "[PLACEHOLDER: Show the sanitizer detecting the sensitive values.]"
+      - "[PLACEHOLDER: Paste the result and show the redacted output.]"
+
+  - slug: ai-resume-workspace-overview
+    project: ai-resume-workspace
+    title: AI Resume Workspace overview
+    summary: "[PLACEHOLDER: One sentence on what the recording will show.]"
+    availability: planned
+
+  - slug: response-lab-overview
+    project: response-lab
+    title: ResponseLab overview
+    summary: "[PLACEHOLDER: One sentence on what the recording will show, once the project exists.]"
+    availability: planned

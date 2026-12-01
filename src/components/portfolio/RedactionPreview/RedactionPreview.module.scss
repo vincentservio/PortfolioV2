@@ -1,0 +1,109 @@
+@use "@/styles/vars" as vars;
+
+$windowDotSize: 10px;
+
+.figure {
+  display: grid;
+  gap: vars.$spacingSm;
+  min-width: 0;
+}
+
+.window {
+  overflow: hidden;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$background;
+  box-shadow: vars.$shadowElevated;
+}
+
+.titleBar {
+  display: flex;
+  gap: vars.$spacingMd;
+  align-items: center;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border-bottom: 1px solid vars.$subBorder;
+  background: vars.$surface;
+}
+
+// Three decorative window controls drawn by one element: the dot and two shadow copies.
+.windowDots {
+  flex-shrink: 0;
+  width: $windowDotSize;
+  height: $windowDotSize;
+  margin-right: calc(#{$windowDotSize} * 3);
+  border-radius: vars.$radiusFull;
+  background: vars.$error;
+  box-shadow:
+    calc(#{$windowDotSize} * 1.6) 0 0 vars.$warning,
+    calc(#{$windowDotSize} * 3.2) 0 0 vars.$success;
+}
+
+.windowTitle {
+  min-width: 0;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeXs;
+  overflow-wrap: anywhere;
+}
+
+// Input above output on narrow screens; side by side once the featured card is
+// wide, which roughly halves the illustration's height.
+.body {
+  display: grid;
+  gap: vars.$spacingSm;
+  padding: vars.$spacingSm vars.$spacingMd vars.$spacingMd;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.input {
+  display: grid;
+  gap: vars.$spacingXs;
+  min-width: 0;
+}
+
+.panelLabel {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeSm;
+}
+
+// Long synthetic values wrap rather than force the card wider than the screen.
+.code {
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusButton;
+  background: vars.$surface;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeXs;
+  line-height: vars.$lineHeightNormal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output {
+  display: grid;
+  gap: vars.$spacingXs;
+  min-width: 0;
+  padding: vars.$spacingSm;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusButton;
+  background: vars.$emeraldOverlay;
+}
+
+.outputSummary {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  color: vars.$mint;
+  font-size: vars.$fontSizeSm;
+}
+
+.caption {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+}

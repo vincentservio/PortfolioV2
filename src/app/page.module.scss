@@ -1,0 +1,97 @@
+@use "@/styles/vars" as vars;
+
+// Grid placement belongs to the page; BentoGrid provides the columns
+// (1 on mobile, 6 from $tablet, 12 from $desktop). DOM order is reading order.
+// Rows from $desktopLarge, matching docs/references/desktop/overview.png:
+//   profile 6 | metrics 3 | tech stack 3
+//   experience 4 | featured project 8
+//   more projects 3 | project 3 | project 3 | philosophy 3
+// With fewer supporting projects, the last row's cards widen to fill it.
+
+// Dashboard density. Shared cards and section headings keep their roomy
+// defaults on other pages; on the overview the reference layout is denser, and
+// denser still in short desktop windows. Only spacing changes, never text size.
+.dashboard {
+  --last-row-span: 3;
+  --philosophy-span: 3;
+
+  @media (min-width: vars.$desktopLarge) {
+    --card-padding-block: #{vars.$spacingMd};
+    --section-heading-spacing: #{vars.$spacingMd};
+  }
+
+  @media #{vars.$compactDashboard} {
+    --bento-grid-gap: #{vars.$compactCardGap};
+    --card-padding-block: #{vars.$compactCardPaddingBlock};
+    --section-heading-spacing: #{vars.$spacingSm};
+  }
+}
+
+// Row 1 needs the wider $desktopLarge grid for three cards. Below it the
+// profile takes the full row and metrics sit beside the tech stack.
+.profileArea {
+  @media (min-width: vars.$desktopLarge) {
+    grid-column: span 6;
+  }
+}
+
+.metricsArea,
+.techStackArea {
+  @media (min-width: vars.$tablet) {
+    grid-column: span 3;
+  }
+
+  @media (min-width: vars.$desktop) {
+    grid-column: span 6;
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-column: span 3;
+  }
+}
+
+.experienceArea {
+  @media (min-width: vars.$desktop) {
+    grid-column: span 4;
+  }
+}
+
+.featuredArea {
+  @media (min-width: vars.$desktop) {
+    grid-column: span 8;
+  }
+}
+
+.moreProjectsArea,
+.projectArea {
+  @media (min-width: vars.$tablet) {
+    grid-column: span var(--last-row-span);
+  }
+}
+
+.philosophyArea {
+  @media (min-width: vars.$tablet) {
+    grid-column: span var(--philosophy-span);
+  }
+}
+
+// The last row with no supporting projects: two cards, half the row each.
+.withoutSupportingProjects {
+  @media (min-width: vars.$desktop) {
+    --last-row-span: 6;
+    --philosophy-span: 6;
+  }
+}
+
+// The last row with one supporting project: three equal cards. On tablets, two
+// cards above a full-width philosophy card.
+.withOneSupportingProject {
+  @media (min-width: vars.$tablet) {
+    --philosophy-span: 6;
+  }
+
+  @media (min-width: vars.$desktop) {
+    --last-row-span: 4;
+    --philosophy-span: 4;
+  }
+}

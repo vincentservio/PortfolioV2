@@ -1,0 +1,43 @@
+@use "@/styles/vars" as vars;
+
+// --page-header-padding-end: set by a page to reduce the space below the
+// header. Catalog pages keep the default; detail pages use a smaller value.
+.pageHeader {
+  display: grid;
+  gap: vars.$spacingSm;
+  padding-block: vars.$spacingLg var(--page-header-padding-end, #{vars.$spacingXl});
+
+  @media (min-width: vars.$tablet) {
+    padding-block: vars.$spacing2xl var(--page-header-padding-end, #{vars.$spacing2xl});
+  }
+}
+
+// The back link above the labels; neither adds space of its own above the title.
+.eyebrow {
+  display: grid;
+  gap: vars.$spacingXs;
+  justify-items: start;
+  margin-bottom: vars.$spacingXs;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingSm vars.$spacingMd;
+  align-items: center;
+}
+
+.title {
+  font-size: vars.$fontSize2xl;
+
+  @media (min-width: vars.$tablet) {
+    font-size: vars.$fontSize3xl;
+  }
+}
+
+.description {
+  max-width: 60ch;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeLg;
+  line-height: vars.$lineHeightRelaxed;
+}

@@ -1,0 +1,51 @@
+@use "./vars" as vars;
+
+// Print styles (BUILD_ORDER_07), mainly for the résumé: the browser's own Print
+// and Save as PDF produce an ordinary paginated document. The desktop application
+// window never applies in print (its media query is screen only), so main does
+// not scroll or clip and every page flows onto as many sheets as it needs.
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  // "html body" outranks the screen rules for body in globals.scss, which come later.
+  html,
+  html body {
+    background: vars.$printBackground;
+    color: vars.$printText;
+    color-scheme: light;
+  }
+
+  // The site's header, navigation and footer mean nothing on paper.
+  body > header,
+  body > footer {
+    display: none;
+  }
+
+  // Every element inside the page content prints dark on white. The repeated
+  // attribute selector outranks the components' class-based screen colors
+  // without !important or an id selector.
+  [id="main-content"][id] * {
+    border-color: vars.$printBorder;
+    background: transparent;
+    box-shadow: none;
+    color: vars.$printText;
+  }
+
+  // A link's destination is useful on paper, where it cannot be clicked.
+  [id="main-content"][id] a[href^="https:"]::after,
+  [id="main-content"][id] a[href^="mailto:"]::after {
+    content: " (" attr(href) ")";
+    color: vars.$printMuted;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

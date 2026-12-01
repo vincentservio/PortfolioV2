@@ -1,0 +1,23 @@
+@use "./vars" as vars;
+@use "./reset";
+@use "./typography";
+@use "./print";
+
+html {
+  color-scheme: dark;
+  background: vars.$background;
+}
+
+body {
+  background: vars.$background;
+  color: vars.$textPrimary;
+}
+
+a {
+  color: vars.$mint;
+}
+
+:focus-visible {
+  outline: vars.$focusOutline;
+  outline-offset: vars.$focusOutlineOffset;
+}

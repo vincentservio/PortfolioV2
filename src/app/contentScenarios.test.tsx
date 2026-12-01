@@ -1,0 +1,405 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  getCommonCopy,
+  getContactCopy,
+  getDemosCopy,
+  getOverviewCopy,
+  getProjectsCopy,
+  getResumeCopy,
+  getWritingCopy,
+} from "@/lib/content/loadContent";
+
+import {
+  createCompletedContent,
+  createFocusedLaunchContent,
+  PRIVATE_EVIDENCE_NOTE,
+  writeContent,
+  type TestContent,
+} from "../../tests/fixtures/completedContent";
+
+// Controlled scenarios: the real routes, loaders and schemas with synthetic
+// content, so each state (planned or available, missing or configured) is
+// always tested, whatever content/ says today. page.test.tsx and the browser
+// tests check the actual content.
+
+// The interface copy is the repository's own, so labels are read, never hardcoded.
+const { evidence, longForm } = getCommonCopy();
+const overviewCopy = getOverviewCopy();
+const projectsCopy = getProjectsCopy();
+const demosCopy = getDemosCopy();
+const writingCopy = getWritingCopy();
+const resumeCopy = getResumeCopy();
+const contactCopy = getContactCopy();
+
+// Every folder a scenario creates: some scenarios render more than one version.
+let directories: string[] = [];
+
+/**
+ * Writes the content to a temporary folder and makes it the working directory
+ * the loaders see. They read that when they are first imported, so the modules
+ * are reset and each scenario imports its route afterwards.
+ */
+function startScenario(content: TestContent) {
+  const directory = mkdtempSync(path.join(tmpdir(), "portfolio-scenario-"));
+  directories.push(directory);
+  writeContent(directory, content);
+  vi.resetModules();
+  vi.spyOn(process, "cwd").mockReturnValue(directory);
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const directory of directories) rmSync(directory, { recursive: true, force: true });
+  directories = [];
+});
+
+async function renderOverview(content: TestContent) {
+  startScenario(content);
+  const { default: OverviewPage } = await import("./page");
+  return render(<OverviewPage />);
+}
+
+/** Renders a generated page (/demos/<slug>, /writing/<slug>, /projects/<slug>). */
+async function renderDetail(
+  content: TestContent,
+  slug: string,
+  importRoute: () => Promise<{
+    default: (props: { params: Promise<{ slug: string }> }) => Promise<ReactElement>;
+  }>,
+) {
+  startScenario(content);
+  const { default: DetailPage } = await importRoute();
+  return render(await DetailPage({ params: Promise.resolve({ slug }) }));
+}
+
+/** The roles listed in one section, in order. */
+function getRoles(sectionTitle: string) {
+  return within(screen.getByRole("region", { name: sectionTitle }))
+    .getAllByRole("heading", { level: 3 })
+    .map((heading) => heading.textContent);
+}
+
+describe("overview positions", () => {
+  it("shows only the selected positions, while the résumé shows the full history", async () => {
+    const content = createCompletedContent();
+    expect(content.experience.positions).toHaveLength(4);
+
+    const { unmount } = await renderOverview(content);
+    expect(getRoles(overviewCopy.experience.title)).toEqual(["Staff Engineer", "Senior Engineer"]);
+    unmount();
+
+    const { default: ResumePage } = await import("./resume/page");
+    render(<ResumePage />);
+    expect(getRoles(resumeCopy.experienceTitle)).toEqual([
+      "Staff Engineer",
+      "Senior Engineer",
+      "Platform Engineer",
+      "Associate Developer",
+    ]);
+  });
+
+  it("follows the order of the selection", async () => {
+    const content = createCompletedContent();
+    content.experience.overview = ["engineer-role", "staff-role"];
+
+    await renderOverview(content);
+
+    expect(getRoles(overviewCopy.experience.title)).toEqual([
+      "Platform Engineer",
+      "Staff Engineer",
+    ]);
+  });
+});
+
+describe("overview projects", () => {
+  it("shows the featured and selected projects, while the catalog shows every project", async () => {
+    const { unmount } = await renderOverview(createCompletedContent());
+    expect(screen.getByRole("region", { name: "Signal Kit" })).toBeDefined();
+    const cards = screen.getAllByRole("article");
+    expect(cards.map((card) => within(card).getByRole("heading").textContent)).toEqual([
+      "Signal Kit Studio",
+      "Queue Lens",
+    ]);
+    expect(
+      screen
+        .getByRole("link", { name: overviewCopy.moreProjects.action.label })
+        .getAttribute("href"),
+    ).toBe(overviewCopy.moreProjects.action.href);
+    unmount();
+
+    const { default: ProjectsPage } = await import("./projects/page");
+    render(<ProjectsPage />);
+    for (const name of [
+      "Signal Kit",
+      "Signal Kit Studio",
+      "Queue Lens",
+      "Schema Notes",
+      "Build Atlas",
+    ]) {
+      expect(screen.getByRole("heading", { name }), name).toBeDefined();
+    }
+  });
+
+  it.each([
+    ["one", ["queue-lens"]],
+    ["no", []],
+  ])("shows no empty card with %s supporting project", async (_count, overview) => {
+    const content = createCompletedContent();
+    content.projects.overview = overview;
+
+    await renderOverview(content);
+
+    expect(screen.queryAllByRole("article")).toHaveLength(overview.length);
+    expect(screen.getByRole("region", { name: "Signal Kit" })).toBeDefined();
+    expect(
+      screen.getByRole("link", { name: overviewCopy.moreProjects.action.label }),
+    ).toBeDefined();
+  });
+
+  it("renders the focused launch: one project, position and metric", async () => {
+    await renderOverview(createFocusedLaunchContent());
+
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(getRoles(overviewCopy.experience.title)).toEqual(["Staff Engineer"]);
+    const metrics = screen.getByRole("region", { name: overviewCopy.metrics.label });
+    expect(within(metrics).getAllByRole("listitem")).toHaveLength(1);
+  });
+});
+
+describe("overview details", () => {
+  it("shows the photograph when one is configured", async () => {
+    await renderOverview(createCompletedContent());
+
+    expect(
+      screen.getByRole("img", { name: "Synthetic test portrait" }).getAttribute("src"),
+    ).toContain("/images/synthetic-portrait.svg");
+    expect(screen.queryByText(overviewCopy.profile.portraitPlaceholderLabel)).toBeNull();
+  });
+
+  it("shows placeholder content concisely and never as a raw marker or a made-up number", async () => {
+    const content = createCompletedContent();
+    content.profile.headline = "[PLACEHOLDER: Your headline]";
+    content.profile.portrait.src = "[PLACEHOLDER: /images/portrait.jpg]";
+    // One metric of each status. A value that was typed in early stays hidden.
+    content.metrics.metrics = [
+      { id: "a", icon: "tests", value: "999", label: "Unresolved", claimStatus: "placeholder" },
+      { id: "b", icon: "scale", value: "120", label: "Reported", claimStatus: "reported" },
+      {
+        id: "c",
+        icon: "speed",
+        value: "45 ms",
+        label: "Verified",
+        claimStatus: "verified",
+        evidenceNote: PRIVATE_EVIDENCE_NOTE,
+      },
+    ];
+
+    const { container } = await renderOverview(content);
+
+    expect(container.textContent).not.toMatch(/\[\s*PLACEHOLDER/i);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your headline");
+    expect(screen.getByText(overviewCopy.profile.portraitPlaceholderLabel)).toBeDefined();
+    const metrics = within(screen.getByRole("region", { name: overviewCopy.metrics.label }));
+    expect(metrics.getAllByText(evidence.placeholderValue)).toHaveLength(1);
+    expect(metrics.queryByText("999")).toBeNull();
+    expect(metrics.getByText("120")).toBeDefined();
+    expect(metrics.getByText("45 ms")).toBeDefined();
+    expect(metrics.getAllByText(evidence.verifiedLabel)).toHaveLength(1);
+  });
+
+  it("shows the featured project's illustration only when it has one", async () => {
+    const content = createCompletedContent();
+    const { unmount } = await renderOverview(content);
+    expect(screen.queryByRole("figure")).toBeNull();
+    unmount();
+
+    const [featured] = content.projects.projects;
+    if (!featured) throw new Error("The fixture has no project");
+    featured.illustration = {
+      windowTitle: "Example",
+      inputLabel: "Input",
+      input: [{ key: "TOKEN", value: "example" }],
+      outputSummary: "1 value redacted",
+      output: [{ key: "TOKEN", value: "[REDACTED]" }],
+      caption: "Synthetic illustration.",
+    };
+    await renderOverview(content);
+    expect(
+      within(screen.getByRole("region", { name: "Signal Kit" })).getByRole("figure"),
+    ).toBeDefined();
+  });
+
+  it("links to the featured project's demonstration only when it has one", async () => {
+    const content = createCompletedContent();
+    const { unmount } = await renderOverview(content);
+    expect(
+      screen
+        .getByRole("link", { name: projectsCopy.demoActionLabels.available })
+        .getAttribute("href"),
+    ).toBe("/demos/signal-kit-recording");
+    unmount();
+
+    content.demos.demos = content.demos.demos.filter((demo) => demo.project !== "signal-kit");
+    await renderOverview(content);
+    expect(
+      screen.queryByRole("link", { name: projectsCopy.demoActionLabels.available }),
+    ).toBeNull();
+    expect(screen.queryByRole("link", { name: projectsCopy.demoActionLabels.planned })).toBeNull();
+  });
+});
+
+describe("private evidence", () => {
+  it("never reaches the overview or the case study, but the claim stays verified", async () => {
+    const content = createCompletedContent();
+    const overview = await renderOverview(content);
+    expect(overview.container.innerHTML).not.toContain(PRIVATE_EVIDENCE_NOTE);
+    expect(screen.getAllByText(evidence.verifiedLabel).length).toBeGreaterThan(0);
+    overview.unmount();
+
+    const caseStudy = await renderDetail(
+      content,
+      "signal-kit",
+      () => import("./projects/[slug]/page"),
+    );
+    expect(caseStudy.container.innerHTML).not.toContain(PRIVATE_EVIDENCE_NOTE);
+    expect(screen.getAllByText(evidence.verifiedLabel).length).toBeGreaterThan(0);
+  });
+});
+
+describe("résumé page", () => {
+  async function renderResume(content: TestContent) {
+    startScenario(content);
+    const { default: ResumePage } = await import("./resume/page");
+    return render(<ResumePage />);
+  }
+
+  it("offers the configured PDF as a download and hides empty qualification sections", async () => {
+    await renderResume(createCompletedContent());
+
+    const download = screen.getByRole("link", { name: resumeCopy.download.label });
+    expect(download.getAttribute("href")).toBe("/resume/synthetic-resume.pdf");
+    expect(download.hasAttribute("download")).toBe(true);
+    expect(screen.queryByRole("region", { name: resumeCopy.educationTitle })).toBeNull();
+    expect(screen.queryByRole("region", { name: resumeCopy.certificationsTitle })).toBeNull();
+  });
+
+  it("offers no download link without a PDF, and shows the qualifications it has", async () => {
+    const content = createCompletedContent();
+    delete content.profile.resumeFile;
+    content.qualifications.education = [
+      { id: "degree", qualification: "Synthetic Degree", institution: "Example University" },
+    ];
+
+    const { container } = await renderResume(content);
+
+    expect(screen.getByText(resumeCopy.download.unavailable)).toBeDefined();
+    expect(container.querySelector("a[download]")).toBeNull();
+    expect(
+      within(screen.getByRole("region", { name: resumeCopy.educationTitle })).getByText(
+        "Synthetic Degree",
+      ),
+    ).toBeDefined();
+  });
+});
+
+describe("contact page", () => {
+  it("links real destinations, and marks a placeholder one unavailable", async () => {
+    const content = createCompletedContent();
+    content.socials.links.push({
+      id: "linkedin",
+      label: "LinkedIn",
+      href: "[PLACEHOLDER: LinkedIn profile URL]",
+    });
+    startScenario(content);
+    const { default: ContactPage } = await import("./contact/page");
+    render(<ContactPage />);
+
+    const methods = within(screen.getByRole("region", { name: contactCopy.methodsTitle }));
+    expect(methods.getAllByRole("listitem")).toHaveLength(3);
+    expect(methods.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "https://github.com/example",
+      "mailto:alex@example.com",
+    ]);
+    expect(methods.getByText(contactCopy.unavailableMethod)).toBeDefined();
+  });
+});
+
+describe("demonstration page", () => {
+  const importRoute = () => import("./demos/[slug]/page");
+
+  it("plays an available recording, with its captions, before its details and walkthrough", async () => {
+    const { container } = await renderDetail(
+      createCompletedContent(),
+      "signal-kit-recording",
+      importRoute,
+    );
+
+    const video = container.querySelector("video");
+    const details = container.querySelector("dl");
+    if (!video || !details) throw new Error("The recording or its details are missing");
+    expect(video.hasAttribute("controls")).toBe(true);
+    expect(video.hasAttribute("autoplay")).toBe(false);
+    expect(video.querySelector("source")?.getAttribute("src")).toBe(
+      "/videos/synthetic-recording.webm",
+    );
+    expect(video.querySelector('track[kind="captions"]')?.getAttribute("src")).toBe(
+      "/videos/synthetic-recording.vtt",
+    );
+    expect(screen.getByText(demosCopy.availabilityLabels.available)).toBeDefined();
+    expect(screen.getByText("0:02")).toBeDefined();
+    expect(screen.queryByText(demosCopy.media.unavailable)).toBeNull();
+    // With a walkthrough, the media comes first and the details follow beside it.
+    expect(video.compareDocumentPosition(details)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByRole("region", { name: demosCopy.detail.walkthroughTitle })).toBeDefined();
+  });
+
+  it("shows no player for a planned recording, and one column without a walkthrough", async () => {
+    const { container } = await renderDetail(
+      createCompletedContent(),
+      "queue-lens-recording",
+      importRoute,
+    );
+
+    const details = container.querySelector("dl");
+    if (!details) throw new Error("The details are missing");
+    const message = screen.getByText(demosCopy.media.unavailable);
+    expect(screen.getByText(demosCopy.availabilityLabels.planned)).toBeDefined();
+    expect(container.querySelector("video, audio, button")).toBeNull();
+    expect(details.compareDocumentPosition(message)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole("region", { name: demosCopy.detail.walkthroughTitle })).toBeNull();
+  });
+});
+
+describe("article page", () => {
+  const importRoute = () => import("./writing/[slug]/page");
+
+  it("shows a published article with its date and a focusable code block", async () => {
+    await renderDetail(createCompletedContent(), "synthetic-investigation", importRoute);
+
+    expect(screen.getByText("2026-01-20")).toBeDefined();
+    expect(screen.queryByText(writingCopy.statusLabels.draft, { exact: true })).toBeNull();
+    const codeBlock = screen.getByRole("region", { name: longForm.codeBlockLabel });
+    expect(codeBlock.tabIndex).toBe(0);
+    expect(codeBlock.textContent).toContain("(0, 4)");
+  });
+
+  it("labels a draft and says its findings are not confirmed", async () => {
+    const content = createCompletedContent();
+    const [article] = content.articles.articles;
+    if (!article) throw new Error("The fixture has no article");
+    article.status = "draft";
+    delete article.publishedOn;
+
+    await renderDetail(content, "synthetic-investigation", importRoute);
+
+    expect(screen.getByText(writingCopy.statusLabels.draft, { exact: true })).toBeDefined();
+    expect(screen.getByText(writingCopy.article.draftNotice)).toBeDefined();
+  });
+});

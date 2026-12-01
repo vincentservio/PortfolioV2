@@ -1,0 +1,33 @@
+@use "@/styles/vars" as vars;
+
+// Builds on Tag; only the text color and the indicator differ.
+.statusBadge {
+  color: vars.$textPrimary;
+}
+
+.indicator {
+  flex-shrink: 0;
+  width: vars.$spacingSm;
+  height: vars.$spacingSm;
+  border-radius: vars.$radiusFull;
+}
+
+.success {
+  background: vars.$success;
+}
+
+.info {
+  background: vars.$info;
+}
+
+.warning {
+  background: vars.$warning;
+}
+
+.error {
+  background: vars.$error;
+}
+
+.neutral {
+  background: vars.$textMuted;
+}

@@ -1,0 +1,10 @@
+.next/
+out/
+node_modules/
+pnpm-lock.yaml
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Verbatim source snapshots for review. Formatting would change the copied bytes.
+docs/reviews/

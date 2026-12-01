@@ -1,0 +1,20 @@
+@use "@/styles/vars" as vars;
+
+.tag {
+  display: inline-flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  padding: vars.$spacingXs vars.$spacingSm;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusFull;
+  background: vars.$surface;
+  color: vars.$textSecondary;
+  font-family: vars.$fontFamilyMono;
+  font-size: vars.$fontSizeXs;
+  line-height: vars.$lineHeightNormal;
+
+  // In a wrapping list, short labels move to the next line whole. A label longer
+  // than its container (such as a placeholder) breaks instead of overflowing.
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
