@@ -92,7 +92,8 @@ export const overviewCopySchema = z.strictObject({
   profile: z.strictObject({
     portraitPlaceholderLabel: requiredText,
     primaryAction: linkAction,
-    githubActionLabel: requiredText,
+    // The second hero action (V2: "View résumé").
+    secondaryAction: linkAction,
   }),
   metrics: z.strictObject({
     label: requiredText,
@@ -101,11 +102,6 @@ export const overviewCopySchema = z.strictObject({
   experience: sectionCopy,
   featuredProject: z.strictObject({
     eyebrow: requiredText,
-  }),
-  moreProjects: z.strictObject({
-    title: requiredText,
-    description: requiredText,
-    action: linkAction,
   }),
   philosophy: sectionCopy,
 });
@@ -174,32 +170,45 @@ const portraitSourceOrPlaceholder = z
     "must be a path inside public/ such as /images/portrait.jpg, or a [PLACEHOLDER: …] marker",
   );
 
-export const profileSchema = z.strictObject({
-  name: requiredText,
-  professionalTitle: requiredText,
-  headline: requiredText,
-  introduction: requiredText,
-  availability: z.strictObject({
-    isOpenToOpportunities: z.boolean(),
-    label: requiredText,
-  }),
-  portrait: z.strictObject({
-    src: portraitSourceOrPlaceholder,
-    alt: requiredText,
-  }),
-  engineeringPhilosophy: requiredText,
-  // Optional: the kinds of roles you want, shown on the contact page.
-  rolePreferences: uniqueTextList.optional(),
-  // Optional: your résumé PDF in public/resume/. The download action appears only
-  // when this is set, and the build fails if the file is missing.
-  resumeFile: z
-    .string()
-    .regex(
-      /^\/resume\/[a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/,
-      "must be a kebab-case .pdf file in public/resume/, for example /resume/your-name-resume.pdf",
-    )
-    .optional(),
-});
+export const profileSchema = z
+  .strictObject({
+    name: requiredText,
+    professionalTitle: requiredText,
+    headline: requiredText,
+    // Optional: a few words of the headline shown in the accent color. Plain
+    // text, never HTML; it must appear in the headline exactly as written there.
+    headlineHighlight: requiredText.optional(),
+    introduction: requiredText,
+    availability: z.strictObject({
+      isOpenToOpportunities: z.boolean(),
+      label: requiredText,
+    }),
+    portrait: z.strictObject({
+      src: portraitSourceOrPlaceholder,
+      alt: requiredText,
+    }),
+    engineeringPhilosophy: requiredText,
+    // Optional: the kinds of roles you want, shown on the contact page.
+    rolePreferences: uniqueTextList.optional(),
+    // Optional: your résumé PDF in public/resume/. The download action appears only
+    // when this is set, and the build fails if the file is missing.
+    resumeFile: z
+      .string()
+      .regex(
+        /^\/resume\/[a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/,
+        "must be a kebab-case .pdf file in public/resume/, for example /resume/your-name-resume.pdf",
+      )
+      .optional(),
+  })
+  .superRefine(({ headline, headlineHighlight }, context) => {
+    if (headlineHighlight !== undefined && !headline.includes(headlineHighlight)) {
+      context.addIssue({
+        code: "custom",
+        path: ["headlineHighlight"],
+        message: `"${headlineHighlight}" does not appear in the headline (copy it exactly, including capitals)`,
+      });
+    }
+  });
 
 export const socialsSchema = z.strictObject({
   links: z.array(

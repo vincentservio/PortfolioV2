@@ -56,6 +56,20 @@ const exampleLine = z.strictObject({
 
 export const PROJECT_STATUSES = ["planned", "inDevelopment", "completed"] as const;
 
+// An optional icon beside a supporting project's name on the overview, chosen by
+// name; the drawing belongs to presentation (ProjectCard), like metric icons.
+export const PROJECT_ICONS = [
+  "shield",
+  "layers",
+  "laptop",
+  "gauge",
+  "workflow",
+  "document",
+  "terminal",
+  "database",
+  "assistant",
+] as const;
+
 // A before-and-after illustration drawn from text (RedactionPreview), never a screenshot.
 const illustrationSchema = z.strictObject({
   windowTitle: requiredText,
@@ -83,6 +97,7 @@ const projectSchema = z
     name: requiredText,
     summary: requiredText,
     status: z.enum(PROJECT_STATUSES),
+    icon: z.enum(PROJECT_ICONS).optional(),
     technologies: uniqueTextList,
     // Category ids from the categories list in the same file.
     categories: z.array(identifier).min(1),
@@ -168,6 +183,7 @@ export type ProjectsCopy = z.infer<typeof projectsCopySchema>;
 type StoredProject = z.output<typeof projectsSchema>["projects"][number];
 export type Project = Omit<StoredProject, "evidenceNote">;
 export type ProjectStatus = Project["status"];
+export type ProjectIcon = (typeof PROJECT_ICONS)[number];
 export type ProjectCategory = z.output<typeof projectsSchema>["categories"][number];
 export type ProjectIllustration = NonNullable<Project["illustration"]>;
 export type ProjectArchitecture = NonNullable<Project["architecture"]>;

@@ -1,14 +1,16 @@
 @use "@/styles/vars" as vars;
 
+// A page may adjust one area's headings with custom properties, as the overview
+// dashboard does:
+//   --section-heading-spacing     space below the heading (default $spacingLg)
+//   --section-heading-size        title size (default $fontSizeXl)
+//   --section-heading-icon-color  icon color (default cyan; violet on the philosophy card)
 .sectionHeading {
   display: flex;
   flex-wrap: wrap;
-  gap: vars.$spacingMd;
-  align-items: flex-end;
+  gap: vars.$spacingXs vars.$spacingMd;
+  align-items: center;
   justify-content: space-between;
-
-  // A page may tighten this spacing for one area with --section-heading-spacing
-  // (the overview dashboard does, in short desktop windows).
   margin-bottom: var(--section-heading-spacing, #{vars.$spacingLg});
 }
 
@@ -25,11 +27,11 @@
 
 .icon {
   flex-shrink: 0;
-  color: vars.$emerald;
+  color: var(--section-heading-icon-color, #{vars.$cyan});
 }
 
 .title {
-  font-size: vars.$fontSizeXl;
+  font-size: var(--section-heading-size, #{vars.$fontSizeXl});
 }
 
 .description {

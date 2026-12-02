@@ -34,7 +34,9 @@
 
   // min-height: 0 lets the grid row shrink below the content height, so the
   // content scrolls inside main instead of stretching the window. The stable
-  // gutter keeps the layout from shifting between pages with and without a scrollbar.
+  // gutter keeps the layout from shifting between pages with and without a scrollbar;
+  // reserving it on both edges keeps main's content centered, so it lines up
+  // with the header and footer (REVAMP_02.1).
   // scroll-padding matches the padding: when Next.js scrolls a new page into view
   // after navigation, or the browser scrolls a focused element into view, they
   // stop at the padding instead of tucking content under the header or footer.
@@ -44,6 +46,6 @@
     padding-block: vars.$spacingSm;
     overflow-y: auto;
     scroll-padding-block: vars.$spacingSm;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: stable both-edges;
   }
 }

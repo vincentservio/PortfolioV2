@@ -4,13 +4,14 @@ import { joinClassNames } from "@/lib/joinClassNames";
 
 import styles from "./Card.module.scss";
 
-export type CardVariant = "default" | "elevated" | "featured";
+export type CardVariant = "default" | "elevated" | "featured" | "tinted";
 
 // The default look is the base .card class, so "default" adds no modifier.
 const VARIANT_CLASS_NAMES: Record<CardVariant, string | undefined> = {
   default: undefined,
   elevated: styles.elevated,
   featured: styles.featured,
+  tinted: styles.tinted,
 };
 
 interface CardProps {

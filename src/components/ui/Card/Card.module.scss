@@ -1,6 +1,6 @@
 @use "@/styles/vars" as vars;
 
-// .card is the default variant; .elevated and .featured adjust it.
+// .card is the default variant; .elevated, .featured and .tinted adjust it.
 // A page may tighten the vertical padding of the cards inside one area by
 // setting --card-padding-block on a parent (the overview dashboard does, in
 // short desktop windows). Everywhere else the default padding applies.
@@ -18,17 +18,26 @@
 
 .elevated {
   border-color: vars.$border;
-  background: vars.$surfaceGradient;
+  background: vars.$surfaceElevated;
   box-shadow: vars.$shadowMedium;
 }
 
 // Gradient border: a gradient is not a valid border-color, so the border is
-// transparent and two background layers show through. The padding-box layer
-// paints the interior; the border-box layer shows only in the 1px border.
+// transparent and the background layers show through. The padding-box layers
+// paint the interior (the tint over an opaque surface, so the border gradient
+// never shows through it); the border-box layer shows only in the 1px border.
 .featured {
   border-color: transparent;
   border-radius: vars.$radiusLarge;
   background:
     vars.$featuredGradient padding-box,
+    linear-gradient(vars.$surface, vars.$surface) padding-box,
     vars.$borderGradient border-box;
+}
+
+// A quiet violet tint for a reflective statement (the engineering philosophy),
+// so it reads differently from the interactive project cards beside it.
+.tinted {
+  border-color: vars.$tintedBorder;
+  background: vars.$tintedGradient, vars.$surface;
 }
