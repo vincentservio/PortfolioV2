@@ -12,9 +12,10 @@ $cyanHover: #7ff2f1;
 $violet: #ad89e8;
 $offWhite: #f1f3f5;
 $shadowBase: #020509;
+$dark : #000000;
 
 // Backgrounds
-$background: $navy;
+$background: $dark;
 $surface: #141e29;
 $surfaceElevated: #1d2834;
 
@@ -192,6 +193,9 @@ $transitionSlow: 350ms;
 $transitionEase: ease-in-out;
 
 // Layering
+// Below all page content: the decorative particles canvas. It shows through
+// because body is transparent (globals.scss) and html paints the page background.
+$zIndexBackdrop: -1;
 $zIndexNavigation: 100;
 $zIndexOverlay: 200;
 $zIndexDialog: 300;

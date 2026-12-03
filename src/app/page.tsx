@@ -29,6 +29,7 @@ import { formatContentForDisplay, formatMetricsForDisplay } from "@/lib/content/
 import { getDemoPath, getProjectPath } from "@/lib/content/schemas";
 
 import styles from "./page.module.scss";
+import ParticlesBackground from "./ParticlesBackground";
 
 // A supporting project card on the overview lists only its first technologies;
 // the case study lists them all.
@@ -61,6 +62,7 @@ export default function OverviewPage() {
 
   return (
     <div className={styles.overview}>
+      <ParticlesBackground />
       <ProfileHero
         className={styles.hero}
         headline={profile.headline}
