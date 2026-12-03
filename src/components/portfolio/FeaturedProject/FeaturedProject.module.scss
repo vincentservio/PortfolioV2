@@ -1,14 +1,16 @@
 @use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
-// Text and preview stack on small screens and sit side by side once the card is wide.
+// Text and preview stack on small screens and sit side by side once the card is
+// wide, in roughly balanced columns (the reference gives the preview a little more).
 .layout {
   display: grid;
   gap: vars.$spacingLg;
   height: 100%;
 
   @media (min-width: vars.$desktop) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    gap: vars.$spacingXl;
     align-items: center;
   }
 }
@@ -16,13 +18,17 @@
 .text {
   display: grid;
   gap: vars.$spacingMd;
+  align-content: center;
+  min-width: 0;
 
   @media (min-width: vars.$desktopLarge) {
     gap: vars.$spacingSm;
   }
 
-  align-content: start;
-  min-width: 0;
+  // Short desktop windows: tighter stack (spacing only; REVAMP_02.1).
+  @media #{vars.$compactDashboard} {
+    gap: vars.$spacingXs;
+  }
 }
 
 .eyebrow {
@@ -31,16 +37,20 @@
   display: flex;
   gap: vars.$spacingSm;
   align-items: center;
-  color: vars.$textSecondary;
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightSemibold;
 }
 
 .eyebrowIcon {
   flex-shrink: 0;
-  color: vars.$emerald;
+  color: vars.$cyan;
+  fill: currentcolor;
 }
 
 .name {
   font-size: vars.$fontSize2xl;
+  font-weight: vars.$fontWeightBold;
+  letter-spacing: vars.$letterSpacingTight;
   overflow-wrap: anywhere;
 }
 
@@ -48,10 +58,6 @@
   max-width: 52ch;
   color: vars.$textSecondary;
   overflow-wrap: anywhere;
-
-  @media (min-width: vars.$desktopLarge) {
-    font-size: vars.$fontSizeSm;
-  }
 }
 
 .technologies {
@@ -65,13 +71,8 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: vars.$spacingMd;
+  gap: vars.$spacingSm vars.$spacingMd;
   margin-top: vars.$spacingXs;
-
-  // A smaller gap keeps both actions on one line in the narrower compact card.
-  @media #{vars.$compactDashboard} {
-    gap: vars.$spacingSm;
-  }
 }
 
 .preview {

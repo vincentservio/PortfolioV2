@@ -92,14 +92,14 @@ $windowDotSize: 10px;
   padding: vars.$spacingSm;
   border: 1px solid vars.$border;
   border-radius: vars.$radiusButton;
-  background: vars.$emeraldOverlay;
+  background: vars.$cyanOverlay;
 }
 
 .outputSummary {
   display: flex;
   gap: vars.$spacingSm;
   align-items: center;
-  color: vars.$mint;
+  color: vars.$success;
   font-size: vars.$fontSizeSm;
 }
 

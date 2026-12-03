@@ -1,4 +1,4 @@
-import { closeSync, openSync, readSync } from "node:fs";
+import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import path from "node:path";
 
 import { CONTENT_FILES, isPublicFile, PUBLIC_DIRECTORY, readContentFile } from "./contentFiles";
@@ -116,6 +116,72 @@ export function getProjectMetrics(slug: string): Metric[] {
 /** The short skills selection shown on the overview. */
 export function getTechnologies(): string[] {
   return readContentFile(CONTENT_FILES.skills).overview;
+}
+
+/** A skill on the overview, with the public path of its logo, or null for text only. */
+export interface OverviewSkill {
+  name: string;
+  logoSrc: string | null;
+}
+
+/** Technology logos live here, as public/images/technologies/<logo>.svg. */
+export const TECHNOLOGY_LOGO_DIRECTORY = "/images/technologies";
+const MAX_LOGO_BYTES = 32 * 1024;
+
+// A logo must be a plain drawing. Anything that can run code, load another file
+// or reach the network is rejected, even though browsers do not run scripts in
+// an SVG shown with <img>: the file is also served on its own, where they would.
+const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
+  [/<script/i, "a <script> element"],
+  [/<foreignObject/i, "a <foreignObject> element"],
+  [/<(?:iframe|embed|object|image|audio|video|a)\b/i, "an embedded or linked element"],
+  [/\son[a-z]+\s*=/i, "an event handler attribute (on…=)"],
+  [/(?:href|src)\s*=\s*["']?(?!#)/i, "a reference to another file or URL"],
+  [/url\(\s*["']?(?!#)/i, "a url() reference to another file or URL"],
+  [/@import/i, "an @import rule"],
+  [/javascript:/i, "a javascript: URL"],
+  [/<!(?:DOCTYPE|ENTITY)/i, "a DOCTYPE or ENTITY declaration"],
+];
+
+/** Why an SVG source is not a safe, static logo, or null when it is. */
+export function findUnsafeSvgContent(source: string): string | null {
+  if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg[\s>]/.test(source)) {
+    return "it does not start with an <svg> element";
+  }
+  for (const [pattern, description] of UNSAFE_SVG_PATTERNS) {
+    if (pattern.test(source)) return `it contains ${description}`;
+  }
+  return null;
+}
+
+/**
+ * The public path of a configured technology logo. A logo that is missing,
+ * too large or not a safe, static SVG fails the build with the reason.
+ */
+export function checkTechnologyLogo(skill: string, logo: string): string {
+  const logoSrc = `${TECHNOLOGY_LOGO_DIRECTORY}/${logo}.svg`;
+  const source = `content/${CONTENT_FILES.skills.path}: logos["${skill}"] "${logo}"`;
+  if (!isPublicFile(logoSrc)) {
+    throw new ContentError(`${source}: public${logoSrc} does not exist (add the SVG file first)`);
+  }
+  const svg = readFileSync(path.join(PUBLIC_DIRECTORY, logoSrc), "utf8");
+  if (Buffer.byteLength(svg) > MAX_LOGO_BYTES) {
+    throw new ContentError(`${source}: public${logoSrc} is larger than 32 KB`);
+  }
+  const problem = findUnsafeSvgContent(svg);
+  if (problem) {
+    throw new ContentError(`${source}: public${logoSrc} is not a safe static SVG (${problem})`);
+  }
+  return logoSrc;
+}
+
+/** The overview's skills selection, each with its logo when one is configured. */
+export function getOverviewSkills(): OverviewSkill[] {
+  const { overview, logos = {} } = readContentFile(CONTENT_FILES.skills);
+  return overview.map((name) => {
+    const logo = logos[name];
+    return { name, logoSrc: logo ? checkTechnologyLogo(name, logo) : null };
+  });
 }
 
 /** Every skill, in its groups, for the résumé. */

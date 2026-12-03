@@ -1,10 +1,16 @@
-# Technical skills: the one source for the overview "Tech Stack" card and the
+# Technical skills: the one source for the overview "Core Skills" card and the
 # résumé. List only technologies you use in real work; no levels, percentages or
 # years. Each skill name appears once, in one group. During development each
 # placeholder is shown as its short description.
 #
 # groups:   shown on the résumé, in order. Add, rename or remove groups freely.
 # overview: the short selection for the overview card; each name must also be in a group.
+# logos:    optional. A technology logo beside a skill name on the overview, keyed
+#           by the exact skill name, for example:
+#             logos:
+#               TypeScript: typescript   # public/images/technologies/typescript.svg
+#           Add a logo only for a real (non-placeholder) skill, after checking the
+#           brand's logo rules. See docs/OWNER_CONTENT_GUIDE.md, "Technology logos".
 
 groups:
   - id: languages

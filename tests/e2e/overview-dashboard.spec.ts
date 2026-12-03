@@ -28,7 +28,6 @@ const SECTION_NAMES = [
   copy.techStack.title,
   copy.experience.title,
   featuredProject.name,
-  copy.moreProjects.title,
   copy.philosophy.title,
 ];
 
@@ -271,6 +270,7 @@ test("in a short window, evidence links keep their touch target without growing 
   const { evidence } = getCommonCopy();
   const evidenceClass = await getModuleClass(page, "evidence");
   const verifiedClass = await getModuleClass(page, "verified");
+  const verifiedTextClass = await getModuleClass(page, "verifiedText");
 
   const result = await page
     .getByRole("main")
@@ -290,7 +290,14 @@ test("in a short window, evidence links keep their touch target without growing 
           const link = document.createElement("a");
           link.href = "#evidence";
           link.className = fixture.evidenceClass;
-          link.textContent = fixture.label;
+          // The same markup as ProjectMetrics: a check icon and the label as hidden text.
+          const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          icon.setAttribute("width", "18");
+          icon.setAttribute("height", "18");
+          const text = document.createElement("span");
+          text.className = fixture.verifiedTextClass;
+          text.textContent = fixture.label;
+          link.append(icon, text);
           tile.append(link);
           return link;
         });
@@ -299,7 +306,7 @@ test("in a short window, evidence links keep their touch target without growing 
           linkHeights: links.map((link) => link.getBoundingClientRect().height),
         };
       },
-      { evidenceClass, verifiedClass, label: evidence.verifiedLabel },
+      { evidenceClass, verifiedClass, verifiedTextClass, label: evidence.verifiedLabel },
     );
 
   expect(result.linkHeights.length).toBeGreaterThan(0);
@@ -308,63 +315,130 @@ test("in a short window, evidence links keep their touch target without growing 
   expect(result.growth).toBeLessThanOrEqual(8);
 });
 
-// Controlled: the last row with zero, one or two supporting projects, using
-// copies of a real card in the test browser only, whatever the selection is today.
+// Controlled: the lower row with zero, one or two supporting projects, using
+// copies of a real card in the test browser only, whatever the selection is
+// today. The row sits in the main column beside the sidebar (V2), and every
+// visual row of cards spans the whole lower row: no empty cell, no gap.
 for (const count of [0, 1, 2]) {
-  test(`with ${count} supporting projects the last row has no gaps`, async ({ page }) => {
+  test(`with ${count} supporting projects the lower row has no gaps`, async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     const classes = {
-      grid: await getModuleClass(page, "dashboard"),
-      more: await getModuleClass(page, "moreProjectsArea"),
-      project: await getModuleClass(page, "projectArea"),
-      none: await getModuleClass(page, "withoutSupportingProjects"),
-      one: await getModuleClass(page, "withOneSupportingProject"),
+      row: await getModuleClass(page, "lowerRow"),
+      main: await getModuleClass(page, "primaryColumn"),
     };
     await page.evaluate(
       ({ cardCount, names }) => {
-        const grid = document.querySelector(`.${names.grid}`);
-        const more = document.querySelector(`.${names.more}`);
-        if (!grid || !more) throw new Error("The last row is not rendered");
-        for (const card of grid.querySelectorAll(`.${names.project}`)) card.remove();
+        const row = document.querySelector(`.${names.row}`);
+        const philosophy = row?.lastElementChild;
+        if (!row || !philosophy) throw new Error("The lower row is not rendered");
+        for (const card of row.querySelectorAll(":scope > article")) card.remove();
         for (let index = 0; index < cardCount; index += 1) {
-          const card = more.cloneNode(true) as Element;
-          card.classList.replace(names.more, names.project);
-          more.after(card);
+          // A stand-in card: the philosophy card's markup without its id.
+          const card = philosophy.cloneNode(true) as Element;
+          for (const element of [card, ...card.querySelectorAll("[id]")])
+            element.removeAttribute("id");
+          card.removeAttribute("aria-labelledby");
+          philosophy.before(card);
         }
-        grid.classList.toggle(names.none, cardCount === 0);
-        grid.classList.toggle(names.one, cardCount === 1);
       },
       { cardCount: count, names: classes },
     );
 
     for (const width of [768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      const { left, right, rows } = await page.evaluate((names) => {
-        const grid = document.querySelector(`.${names.grid}`);
-        if (!grid) throw new Error("The dashboard is not rendered");
-        const gridBox = grid.getBoundingClientRect();
-        const cards = [...grid.children];
-        const firstCard = cards.findIndex((card) => card.classList.contains(names.more));
+      const { row, main, rows } = await page.evaluate((names) => {
+        const rowElement = document.querySelector(`.${names.row}`);
+        const mainElement = document.querySelector(`.${names.main}`);
+        if (!rowElement || !mainElement) throw new Error("The overview is not rendered");
+        const box = (element: Element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return { left, right };
+        };
         // The left and right edges of each visual row, by its top position.
         const edges = new Map<number, { left: number; right: number }>();
-        for (const card of cards.slice(firstCard)) {
-          const box = card.getBoundingClientRect();
-          const row = edges.get(Math.round(box.top));
-          edges.set(Math.round(box.top), {
-            left: Math.min(row?.left ?? box.left, box.left),
-            right: Math.max(row?.right ?? box.right, box.right),
+        for (const card of rowElement.children) {
+          const cardBox = card.getBoundingClientRect();
+          const key = Math.round(cardBox.top);
+          const current = edges.get(key);
+          edges.set(key, {
+            left: Math.min(current?.left ?? cardBox.left, cardBox.left),
+            right: Math.max(current?.right ?? cardBox.right, cardBox.right),
           });
         }
-        return { left: gridBox.left, right: gridBox.right, rows: [...edges.values()] };
+        return { row: box(rowElement), main: box(mainElement), rows: [...edges.values()] };
       }, classes);
 
-      // From 1024px it is one row; on a tablet it may be two. Every row fills the grid.
-      if (width >= 1024) expect(rows).toHaveLength(1);
-      for (const row of rows) {
-        expect(row.left, `at ${width}px`).toBeCloseTo(left, 0);
-        expect(row.right, `at ${width}px`).toBeCloseTo(right, 0);
+      // The lower row belongs to the main column.
+      expect(row.left, `at ${width}px`).toBeCloseTo(main.left, 0);
+      expect(row.right, `at ${width}px`).toBeCloseTo(main.right, 0);
+      // From 1280px it is one row; below, rows of two. Every row fills the lower row.
+      if (width >= 1280) expect(rows).toHaveLength(1);
+      for (const visualRow of rows) {
+        expect(visualRow.left, `at ${width}px`).toBeCloseTo(row.left, 0);
+        expect(visualRow.right, `at ${width}px`).toBeCloseTo(row.right, 0);
       }
     }
   });
 }
+
+// REVAMP_02.1: the verified badge is an icon; its label must reach sighted
+// keyboard users too, not only mouse users through the title tooltip. Uses a
+// badge built with the real classes, whatever the content's claim statuses are.
+test("a verified-evidence badge shows its label on keyboard focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const { evidence } = getCommonCopy();
+  const classes = {
+    evidence: await getModuleClass(page, "evidence"),
+    text: await getModuleClass(page, "verifiedText"),
+  };
+  await page
+    .getByRole("main")
+    .getByRole("region", { name: copy.metrics.label, exact: true })
+    .getByRole("listitem")
+    .first()
+    .evaluate(
+      (tile, fixture) => {
+        const link = document.createElement("a");
+        link.href = "#evidence";
+        link.id = "evidence-fixture";
+        link.className = fixture.evidence;
+        link.title = fixture.label;
+        const text = document.createElement("span");
+        text.className = fixture.text;
+        text.textContent = fixture.label;
+        link.append(text);
+        tile.append(link);
+      },
+      { ...classes, label: evidence.verifiedLabel },
+    );
+  const link = page.locator("#evidence-fixture");
+  await expect(link).toHaveAccessibleName(evidence.verifiedLabel);
+
+  // Hidden until focused (it takes no space in the grid).
+  const hiddenBox = await link.locator("span").boundingBox();
+  expect(hiddenBox?.width ?? 0).toBeLessThanOrEqual(1);
+
+  // Keyboard focus: a key press first, so the browser treats focus as keyboard focus.
+  await page.keyboard.press("Shift");
+  await link.focus();
+  const state = await link.evaluate((element) => {
+    const label = element.querySelector("span");
+    const labelBox = label?.getBoundingClientRect();
+    const linkBox = element.getBoundingClientRect();
+    return {
+      focusVisible: element.matches(":focus-visible"),
+      outline: getComputedStyle(element).outlineStyle,
+      labelWidth: labelBox?.width ?? 0,
+      linkHeight: linkBox.height,
+      linkWidth: linkBox.width,
+    };
+  });
+  expect(state.focusVisible).toBe(true);
+  expect(state.outline).not.toBe("none");
+  expect(state.labelWidth).toBeGreaterThan(40);
+  expect(state.linkHeight).toBeGreaterThanOrEqual(44);
+  expect(state.linkWidth).toBeGreaterThanOrEqual(44);
+});

@@ -1,11 +1,14 @@
 @use "@/styles/vars" as vars;
 
+$markSize: 36px;
+
 .header {
   border-bottom: 1px solid vars.$subBorder;
 }
 
-// Below $desktop the navigation is a fixed bottom bar (out of the flow), so
-// the header holds only the identity and the contact action.
+// Phones and tablets: identity and contact action (the navigation is the bottom
+// tab bar). Desktop: identity, centered navigation and contact action, as three
+// columns whose outer two share the remaining width equally.
 .inner {
   display: flex;
   gap: vars.$spacingMd;
@@ -14,32 +17,69 @@
   min-height: vars.$mobileNavigationHeight;
 
   @media (min-width: vars.$desktop) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     min-height: vars.$navigationHeight;
   }
 }
 
 .identity {
-  display: grid;
+  display: flex;
+  gap: vars.$spacingMd;
+  align-items: center;
   min-width: 0;
   color: vars.$textPrimary;
   text-decoration: none;
 }
 
-.name {
-  font-weight: vars.$fontWeightSemibold;
-  overflow-wrap: anywhere;
+// The initials mark: typographic, derived from the configured name.
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: $markSize;
+  height: $markSize;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusButton;
+  background: vars.$surfaceElevated;
+  color: vars.$cyan;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightBold;
+  letter-spacing: vars.$letterSpacingEyebrow;
 }
 
-.contactAction {
-  flex-shrink: 0;
+// A hairline divider between the mark and the name, as in the reference.
+.nameGroup {
+  display: grid;
+  min-width: 0;
+
+  @media (min-width: vars.$tablet) {
+    padding-left: vars.$spacingMd;
+    border-left: 1px solid vars.$border;
+  }
+}
+
+.name {
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+  overflow-wrap: anywhere;
 }
 
 .professionalTitle {
   display: none;
-  color: vars.$textMuted;
+  color: vars.$textSecondary;
   font-size: vars.$fontSizeXs;
 
   @media (min-width: vars.$tablet) {
     display: block;
+  }
+}
+
+.contactAction {
+  flex-shrink: 0;
+
+  @media (min-width: vars.$desktop) {
+    justify-self: end;
   }
 }

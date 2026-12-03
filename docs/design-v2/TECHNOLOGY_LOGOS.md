@@ -1,0 +1,60 @@
+# Technology logos: sources, licenses and brand rules
+
+**Status (REVAMP_02, 2026-12-02):** the Core Skills logo feature is implemented, but **no logo file is committed to
+`public/`**. The owner's skills are still placeholders, and several brands below do not grant logo use without
+permission or require an attribution statement. Logos were demonstrated only in temporary synthetic-content builds
+(screenshots in `docs/screenshots/revamp-02/`), which were removed afterwards.
+
+This is a record of what was checked, not legal advice. Brand rules change; re-read them before publishing a logo.
+
+## How the feature works
+
+- `content/data/skills.yaml` → optional `logos`, keyed by exact skill name, value = file name in
+  `public/images/technologies/<name>.svg`. Not allowed for placeholder skills.
+- The loader (`checkTechnologyLogo` in `src/lib/content/loadContent.ts`) fails the build and `pnpm content:validate`
+  if the file is missing, larger than 32 KB, or not a static SVG: it rejects `<script>`, `<foreignObject>`,
+  embedded or linked elements (`<image>`, `<a>`, `<iframe>`, …), `on…=` handlers, `href`/`src` other than `#…`,
+  external `url()`, `@import`, `javascript:` and DOCTYPE/ENTITY declarations.
+- `TechStack` renders it as an ordinary local `<img alt="">` (decorative; the adjacent name is announced). No
+  runtime request leaves the site; no new dependency.
+
+## Source used for the demonstration
+
+[Simple Icons](https://simpleicons.org/) **16.39.0**, fetched from `https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/`.
+The project is released under **CC0 1.0**, but its `DISCLAIMER.md` states that this "doesn't mean to imply that all
+icons within the project are also CC0", that per-icon licenses are in the data file, and that users must "seek the
+correct permissions" from brands. Each downloaded file was inspected: one `<svg>`, one `<title>`, one `<path>`, no
+scripts, links, styles or external references.
+
+| Technology | Simple Icons file | SHA-256 (downloaded, before adding `fill`) | Icon license (Simple Icons data) | Brand color used            | Brand guidelines                                                                                                 |
+| ---------- | ----------------- | ------------------------------------------ | -------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| TypeScript | `typescript.svg`  | `7f023e8d1e76…`                            | not stated (project CC0)         | `#3178C6`                   | <https://www.typescriptlang.org/branding>                                                                        |
+| React      | `react.svg`       | `ab9136a1a4a8…`                            | not stated (project CC0)         | `#61DAFB`                   | Meta open source trademark policy: <https://opensource.fb.com/legal/trademark/>                                  |
+| Next.js    | `nextdotjs.svg`   | `593e14da3ddb…`                            | not stated (project CC0)         | white (brand black on dark) | <https://vercel.com/design/brands#next-js>                                                                       |
+| Python     | `python.svg`      | `a90c00fd4414…`                            | not stated (project CC0)         | `#3776AB`                   | <https://www.python.org/community/logos/>, <https://www.python.org/psf/trademarks/>                              |
+| Node.js    | `nodedotjs.svg`   | `021851b758cd…`                            | not stated (project CC0)         | `#5FA04E`                   | <https://nodejs.org/en/about/branding> → OpenJS trademark policy                                                 |
+| PostgreSQL | `postgresql.svg`  | `c8ccadbd88c9…`                            | not stated (project CC0)         | `#4169E1`                   | <https://www.postgresql.org/about/policies/trademarks/>                                                          |
+| Rust       | `rust.svg`        | `95a291d88876…`                            | **CC BY-SA 4.0**                 | white (brand black on dark) | <https://www.rust-lang.org/policies/media-guide> (redirects to the Rust Foundation)                              |
+| Docker     | `docker.svg`      | `e91474e8e2ee…`                            | not stated (project CC0)         | `#6172FF`                   | <https://www.docker.com/company/newsroom/media-resources/>, <https://www.docker.com/legal/trademark-guidelines/> |
+
+## Brand rules found (pages read on 2026-12-02)
+
+| Technology | Logo use to name the technology                                                                                                                                                                  | Recolor / dark background                                                                                                                       | Attribution or notice                                                                                                                                                                                                                      | Verdict for publishing                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| TypeScript | Page allows the logo for "general marketing for yourself"; forbids using it as your product's logo, modifying its shape or implying endorsement                                                  | A single-color variant ("TS" cut out) is provided                                                                                               | None stated                                                                                                                                                                                                                                | Likely acceptable; use the official asset or single-color variant                                                |
+| React      | Meta's policy allows the **name** under nominative fair use, "but not the stylized wording or the logo"; other uses need written permission (opensource@fb.com)                                  | Not addressed                                                                                                                                   | Not stated                                                                                                                                                                                                                                 | **Do not publish the logo** without written permission; show "React" as text                                     |
+| Next.js    | Vercel marks may be used to "truthfully describe" its technologies; other uses need permission (brand@vercel.com)                                                                                | White variant for dark backgrounds provided; "Do not modify"                                                                                    | **Required:** "Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries."                                           | Acceptable with the official white variant **and** the attribution statement                                     |
+| Python     | Stating that software uses Python with "the unaltered logos" is allowed without approval                                                                                                         | **Recoloring requires PSF permission**; a single-color version is a recolor                                                                     | ™ symbol must accompany the logo; suggested statement "'Python' and the Python logos are trademarks or registered trademarks of the Python Software Foundation, used by ___ with permission from the Foundation." (may be on a legal page) | Use only the official two-color logo with ™ and the statement, or text only                                      |
+| Node.js    | Defers to the OpenJS Foundation trademark policy (not read in this phase)                                                                                                                        | Official "Dark" and "Light" variants provided                                                                                                   | Node.js® is registered; "Use of them does not imply any affiliation with or endorsement by them."                                                                                                                                          | Read the OpenJS policy before publishing; use an official light variant                                          |
+| PostgreSQL | Fair use to refer to the software is allowed if no affiliation is implied                                                                                                                        | Marks "should not be modified in any way"; color or black-and-white elephant only; **"should not be presented with other trademarks or logos"** | "Postgres, PostgreSQL and the Slonik Logo are trademarks or registered trademarks of the PostgreSQL Community Association of Canada, and used with their permission."                                                                      | A logo grid of several brands conflicts with the "other logos" rule: **text only** unless permission is obtained |
+| Rust       | Policy page not read (cross-host redirect to the Rust Foundation)                                                                                                                                | Unknown                                                                                                                                         | The Simple Icons file is CC BY-SA 4.0: attribution and share-alike apply to the artwork                                                                                                                                                    | Read the Rust Foundation logo policy first                                                                       |
+| Docker     | Word marks may name the technology; the educational carve-out excludes "logo marks or other graphic depictions"; logos "may be taken only from Docker's product sheet … following authorization" | Five approved colorways only, "exactly as provided"                                                                                             | **Required:** "Docker and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States and/or other countries."                                                                                            | **Do not publish** the Simple Icons copy; text only unless Docker authorizes use                                 |
+
+Pages not read: the OpenJS trademark policy, the Rust Foundation logo policy, and react.dev (HTTP 404 at the time).
+
+## Before publishing a logo
+
+1. Re-read the brand's page; prefer its official asset over a third-party copy.
+2. Add the file and the `logos` entry (`docs/OWNER_CONTENT_GUIDE.md`, "Technology logos").
+3. Add any required attribution or trademark notice to the site.
+4. Record the source URL, version or date, license and SHA-256 here.

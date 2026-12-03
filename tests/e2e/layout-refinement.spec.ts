@@ -307,13 +307,16 @@ test("contact details and availability share the window evenly", async ({ page }
   const availability = await main
     .getByRole("region", { name: contactCopy.availabilityTitle })
     .boundingBox();
-  const header = await page.locator("body > header").boundingBox();
-  if (!methods || !availability || !header) throw new Error("The contact page is not rendered");
+  // The header's content box (its Container), whose edges main's content shares.
+  const headerContent = await page.locator("body > header > div").boundingBox();
+  if (!methods || !availability || !headerContent) {
+    throw new Error("The contact page is not rendered");
+  }
 
   expect(Math.abs(methods.width - availability.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(methods.height - availability.height)).toBeLessThanOrEqual(1);
   // The right card ends where the header content ends, not short of it.
-  expect(availability.x + availability.width).toBeGreaterThan(header.width - 64);
+  expect(availability.x + availability.width).toBeCloseTo(headerContent.x + headerContent.width, 0);
 });
 
 test.describe("mobile tab bar", () => {

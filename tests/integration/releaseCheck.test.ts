@@ -152,6 +152,73 @@ describe("unfinished content", () => {
 describe("broken content", () => {
   it.each([
     [
+      "an unknown project icon",
+      change(({ projects }) => {
+        const [project] = projects.projects;
+        if (project) (project as { icon?: string }).icon = "rocket";
+      }),
+      'projects.0.icon: Invalid option: expected one of "shield"',
+    ],
+    [
+      "a technology logo that is not in public/",
+      change(({ files }) => {
+        delete files["public/images/technologies/react.svg"];
+      }),
+      'logos["React"] "react": public/images/technologies/react.svg does not exist',
+    ],
+    [
+      "a technology logo with a script",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+      }),
+      "is not a safe static SVG (it contains a <script> element)",
+    ],
+    [
+      "a technology logo that loads another file",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/logo.png"/></svg>';
+      }),
+      "is not a safe static SVG (it contains an embedded or linked element)",
+    ],
+    [
+      "a technology logo that is not an SVG",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] = "<html><body>not a logo</body></html>";
+      }),
+      "is not a safe static SVG (it does not start with an <svg> element)",
+    ],
+    [
+      "a logo for a skill that is not in any group",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, Kotlin: "react" };
+      }),
+      '"Kotlin" is not in any group (logos are keyed by the exact skill name)',
+    ],
+    [
+      "a logo for a placeholder skill",
+      change(({ skills }) => {
+        skills.groups.push({ id: "pending", label: "Pending", skills: ["[PLACEHOLDER: Cloud]"] });
+        skills.logos = { ...skills.logos, "[PLACEHOLDER: Cloud]": "docker" };
+      }),
+      "is still a placeholder; add a logo only once the skill is real",
+    ],
+    [
+      "a logo name that is not a file name",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, React: "../react" };
+      }),
+      "must use lowercase letters, numbers and hyphens",
+    ],
+    [
+      "a headline highlight that is not in the headline",
+      change(({ profile }) => {
+        profile.headlineHighlight = "reliable";
+      }),
+      '"reliable" does not appear in the headline',
+    ],
+    [
       "a portrait that is not in public/",
       change(({ files }) => {
         delete files["public/images/synthetic-portrait.svg"];

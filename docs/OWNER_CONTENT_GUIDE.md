@@ -90,19 +90,19 @@ labels and order in `content/copy/navigation.yaml`, but you cannot remove an ite
 
 | Information                              | Source             | Shown on                                                                                     |
 | ---------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
-| Name                                     | `profile.yaml`     | Header, footer, résumé                                                                       |
+| Name                                     | `profile.yaml`     | Header, footer, résumé, and the header's initials mark                                       |
 | Professional title                       | `profile.yaml`     | Header                                                                                       |
 | Headline, portrait, philosophy           | `profile.yaml`     | Overview                                                                                     |
 | Introduction                             | `profile.yaml`     | Overview, résumé                                                                             |
 | Availability                             | `profile.yaml`     | Overview, résumé, contact                                                                    |
 | Role preferences                         | `profile.yaml`     | Contact                                                                                      |
 | Résumé PDF                               | `profile.yaml`     | Résumé, contact                                                                              |
-| Contact links                            | `socials.yaml`     | Footer, contact; `id: github` also adds an Overview button                                   |
+| Contact links                            | `socials.yaml`     | Footer, contact                                                                              |
 | Job title, employer, dates               | `experience.yaml`  | Résumé; Overview if listed in `overview`                                                     |
 | Job summary                              | `experience.yaml`  | Overview only, if listed in `overview`                                                       |
 | Total experience                         | `experience.yaml`  | Overview only                                                                                |
 | Job description, achievements and others | `experience.yaml`  | Résumé only                                                                                  |
-| Skills                                   | `skills.yaml`      | Résumé (`groups`), Overview (`overview`)                                                     |
+| Skills                                   | `skills.yaml`      | Résumé (`groups`), Overview Core Skills (`overview`, `logos`)                                |
 | Project name and summary                 | `projects.yaml`    | Case studies, résumé; Overview if featured or listed in `overview`; demos also show the name |
 | Metrics                                  | `metrics.yaml`     | Overview; also the case study named in `project`                                             |
 | Name in browser tabs                     | `copy/common.yaml` | Browser tabs and search results; **edit this separately**                                    |
@@ -117,11 +117,13 @@ and 1440×900. There are no character limits, because what fits depends on all t
 These fields take up space on the Overview:
 
 - **Header:** `name` and `professionalTitle`.
-- **Profile:** `headline`, `introduction` and `availability.label`. A GitHub link adds a button.
+- **Profile:** `headline`, `introduction` and `availability.label`. The two hero buttons ("Explore my
+  work" and "View résumé") come from `content/copy/overview.yaml`; GitHub appears in the footer and on the
+  contact page.
 - **Experience:** each selected job's `role`, `organization`, dates and `summary`, plus
   `totalExperience`.
 - **Metrics:** each metric's `value`, `label` and verified label.
-- **Tech stack:** the number and length of skills in `overview`.
+- **Core Skills:** the number and length of skills in `overview` (logos do not add height; long lists add rows).
 - **Projects:** the featured and selected projects' names, summaries and technologies, plus the
   featured `illustration`.
 - **Philosophy:** `engineeringPhilosophy`.
@@ -135,9 +137,10 @@ To keep it compact:
 - Put only your most important skills in `overview`. List the rest in `groups`.
 - Keep project summaries short. Put detail in the case study.
 
-A tall portrait photo is cropped to fit, so it does not make the Overview taller. In short desktop
-windows, the verified label sits beside the metric's icon to save space. Long text can still make the
-Overview too tall. If so, its tests fail: shorten the text, not the tests.
+A portrait photo is cropped to the frame (a landscape shape on desktop), so it never makes the Overview taller.
+A verified metric shows a small check badge beside its value; the "Verified evidence" label is its tooltip and
+its screen-reader name. Long text can still make the Overview too tall. If so, its tests fail: shorten the
+text, not the tests.
 
 **Choose the jobs:** the `overview` list in `experience.yaml` holds one or two job ids. They appear in
 the order you list them. The résumé always shows every job, so adding an earlier one does not change
@@ -150,11 +153,13 @@ in the case studies catalog, which the Overview links to.
 Both lists must name existing records, with no repeats. Do not copy a record to show it on the
 Overview. The bottom row always fills its width:
 
-| Projects in `overview` | Bottom row on desktop                                     |
-| ---------------------- | --------------------------------------------------------- |
-| 2                      | Four equal cards (the current layout)                     |
-| 1                      | Three equal cards                                         |
-| 0 (`overview: []`)     | Two equal cards: the link to all projects, and philosophy |
+| Projects in `overview` | Row under the featured project on desktop      |
+| ---------------------- | ---------------------------------------------- |
+| 2                      | Three equal cards: two projects and philosophy |
+| 1                      | Two equal cards: the project and philosophy    |
+| 0 (`overview: []`)     | The philosophy card across the full width      |
+
+The "Explore my work" button and the Case Studies menu item lead to every project.
 
 ## 1. Professional identity and profile
 
@@ -165,6 +170,7 @@ Overview. The bottom row always fills its width:
 | `name`                               | Yes       | Text                                                                |
 | `professionalTitle`                  | Yes       | Text; a title you can truthfully use                                |
 | `headline`                           | Yes       | Text, ideally one sentence                                          |
+| `headlineHighlight`                  | No        | A few words copied exactly from `headline`, shown in cyan           |
 | `introduction`                       | Yes       | Text                                                                |
 | `availability.isOpenToOpportunities` | Yes       | `true` or `false`; controls the status color. Already set to `true` |
 | `availability.label`                 | Yes       | Text; must agree with the setting above                             |
@@ -175,9 +181,17 @@ Overview. The bottom row always fills its width:
 
 The current `isOpenToOpportunities: true` is not marked as a placeholder. Confirm that it is correct.
 
+**Headline highlight (optional).** `headlineHighlight` shows a few words of your headline in the accent color,
+as in the approved design. Copy the words exactly from `headline`, including capital letters; plain text only,
+never HTML. If they do not appear in the headline, `pnpm content:validate` names the problem. Leave it out to
+show the headline in one color. Screen readers always read the whole sentence. Add it only once the headline is
+real.
+
 Illustrative example:
 
 ```yaml
+headline: I build dependable software that stays understandable as it grows.
+headlineHighlight: understandable
 availability:
   isOpenToOpportunities: false
   label: Not currently looking
@@ -308,7 +322,38 @@ positions:
   exactly, including capital letters, with no repeats.
 
 There are no optional fields inside a group, but you can add, rename, reorder or remove whole groups.
-When you rename or remove a skill, update both lists. Only list technologies you really use.
+When you rename or remove a skill, update both lists (and `logos`, if you use it). Only list technologies you
+really use.
+
+### Technology logos (optional)
+
+The Overview's Core Skills card can show a technology's logo beside its name. A skill without a logo is shown as
+text, which is always fine. No logo files are included yet, because the skills are still placeholders and each
+brand has its own rules (below).
+
+1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Read the
+   brand's guideline page, linked for common technologies in
+   [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md), and follow it: some require an
+   attribution statement on the site, some forbid recoloring, and some (React, Docker) do not grant logo use
+   without permission. If in doubt, leave the skill text-only.
+2. **Get the SVG from a trusted source**: the brand's own media kit, or [Simple Icons](https://simpleicons.org/)
+   (CC0, but check each icon's license in its data; Rust's is CC BY-SA 4.0). Never use a website favicon.
+3. **Make it readable on the dark background**: use the brand's light or dark-background variant, or the brand
+   color as `fill` on the `<svg>` element (white for a black mark) if the brand allows it.
+4. **Save it** as `public/images/technologies/<name>.svg`, with a lowercase, hyphenated name such as
+   `typescript.svg`. It must be a plain, static SVG under 32 KB: no scripts, event handlers, embedded images,
+   links or references to other files. The check rejects anything else and says why.
+5. **Add it in `content/data/skills.yaml`**, keyed by the exact skill name:
+
+   ```yaml
+   logos:
+     TypeScript: typescript
+   ```
+
+6. **Record it** in `docs/design-v2/TECHNOLOGY_LOGOS.md` (source URL, license, required attribution), and add any
+   required attribution statement to the site before release.
+
+The logo is decorative: the skill name beside it is what screen readers announce.
 
 Illustrative example:
 
@@ -361,19 +406,20 @@ The names, summaries, statuses, technologies, categories and illustration came f
 reference. **You have not confirmed them yet**, even though most are not marked as placeholders.
 Check every field, not just the placeholders.
 
-| Field                         | Required? | Format                                                                          |
-| ----------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `slug`                        | Yes       | Unique; lowercase letters, numbers and hyphens. Used in the page address        |
-| `name`, `summary`             | Yes       | Text                                                                            |
-| `status`                      | Yes       | `planned`, `inDevelopment` or `completed`                                       |
-| `technologies`                | Yes       | List of text with no repeats; use `[]` to show none                             |
-| `categories`                  | Yes       | At least one `id` from the `categories` list at the top of the file             |
-| `claimStatus`                 | Yes       | See [Engineering metrics and evidence](#8-engineering-metrics-and-evidence)     |
-| `isFeatured`                  | No        | `true` on exactly one project; leave it out of the others                       |
-| `repositoryUrl`               | No        | A public `https://` repository                                                  |
-| `illustration`                | No        | If used, every field is required; see below                                     |
-| `architecture`                | No        | If used, a `caption` and at least two stages with unique names and descriptions |
-| `evidenceUrl`, `evidenceNote` | No        | Supporting evidence; one is required for `verified`                             |
+| Field                         | Required? | Format                                                                                                                                           |
+| ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                        | Yes       | Unique; lowercase letters, numbers and hyphens. Used in the page address                                                                         |
+| `name`, `summary`             | Yes       | Text                                                                                                                                             |
+| `status`                      | Yes       | `planned`, `inDevelopment` or `completed`                                                                                                        |
+| `icon`                        | No        | Shown beside the name on the Overview card: `shield`, `layers`, `laptop`, `gauge`, `workflow`, `document`, `terminal`, `database` or `assistant` |
+| `technologies`                | Yes       | List of text with no repeats; use `[]` to show none                                                                                              |
+| `categories`                  | Yes       | At least one `id` from the `categories` list at the top of the file                                                                              |
+| `claimStatus`                 | Yes       | See [Engineering metrics and evidence](#8-engineering-metrics-and-evidence)                                                                      |
+| `isFeatured`                  | No        | `true` on exactly one project; leave it out of the others                                                                                        |
+| `repositoryUrl`               | No        | A public `https://` repository                                                                                                                   |
+| `illustration`                | No        | If used, every field is required; see below                                                                                                      |
+| `architecture`                | No        | If used, a `caption` and at least two stages with unique names and descriptions                                                                  |
+| `evidenceUrl`, `evidenceNote` | No        | Supporting evidence; one is required for `verified`                                                                                              |
 
 - **Categories:** each entry at the top of the file needs a unique `id` and a `label`. Add a category
   there before using it. Only categories in use appear as filters.

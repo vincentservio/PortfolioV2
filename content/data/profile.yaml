@@ -6,10 +6,13 @@ name: "[PLACEHOLDER: Your Name]"
 professionalTitle: "[PLACEHOLDER: Full-Stack Software Engineer]"
 # The homepage's main heading: one sentence that says what you do and how you work.
 headline: "[PLACEHOLDER: Your one-sentence headline about the software you build.]"
+# Optional: a few words of the headline to show in the accent color, copied
+# exactly from the headline (plain text, no HTML). Add it once the headline is real.
+# headlineHighlight: dependable
 introduction: "[PLACEHOLDER: A short introduction: your focus, the problems you enjoy solving and the value you bring.]"
 
 availability:
-  # true shows an emerald status dot; false shows a neutral one. The label always carries the meaning.
+  # true shows a green status dot; false shows a neutral one. The label always carries the meaning.
   isOpenToOpportunities: true
   # For example: Open to Software Engineer II roles
   label: "[PLACEHOLDER: Availability status]"

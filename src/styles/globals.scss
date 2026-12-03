@@ -8,13 +8,15 @@ html {
   background: vars.$background;
 }
 
+// body stays transparent so the fixed particles backdrop (z-index below 0)
+// shows between html's background and the page content.
 body {
-  background: vars.$background;
+  background: transparent;
   color: vars.$textPrimary;
 }
 
 a {
-  color: vars.$mint;
+  color: vars.$cyan;
 }
 
 :focus-visible {

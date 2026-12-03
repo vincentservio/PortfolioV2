@@ -2,58 +2,79 @@
 // Component stylesheets import this file with: @use "@/styles/vars" as vars;
 // Colors may only be written as literals in this file (enforced by Stylelint).
 
+// V2 palette (REVAMP_02): dark navy, restrained cyan, a little violet.
+// Contrast ratios for every text pairing are in docs/DESIGN_SYSTEM.md#contrast.
+
 // Base colors
-$emerald: #48d597;
-$mint: #a3f2ce;
-$forest: #174233;
-$charcoal: #090e0d;
-$white: #f1f5f3;
+$navy: #0b121c;
+$cyan: #2be9e8;
+$cyanHover: #7ff2f1;
+$violet: #ad89e8;
+$offWhite: #f1f3f5;
+$shadowBase: #020509;
+$dark: #000;
 
 // Backgrounds
-$background: $charcoal;
-$surface: #111917;
-$surfaceElevated: #192320;
+$background: $dark;
+$surface: #141e29;
+$surfaceElevated: #1d2834;
 
 // Borders
-$border: #2b3d36;
-$subBorder: #1e2e28;
-$borderHover: #477961;
-$borderActive: $emerald;
+$border: #344350;
+$subBorder: #243240;
+$borderHover: #4a5d6e;
+$borderActive: $cyan;
 
 // Typography colors
-$textPrimary: $white;
-$textSecondary: #a8b8b0;
-$textMuted: #879a91;
-$textOnPrimary: #09251a;
+$textPrimary: $offWhite;
+$textSecondary: #b8c4d0;
+$textMuted: #8898a8;
+$textOnPrimary: #06222a;
 
-// Semantic colors
-$success: $emerald;
+// Cyan marks interaction and identity. Violet is used in three places only: the
+// featured eyebrow, the featured border's far end and the philosophy card.
+
+// Semantic colors: each its own hue, never the accent, always with text.
+$success: #5ed48a;
 $error: #f28b8b;
 $warning: #ebc27a;
 $info: #8db8f4;
 
 // Transparent colors
-$emeraldOverlay: rgba($emerald, 0.08);
-$emeraldGlow: rgba($emerald, 0.15);
-$surfaceOverlay: rgba($surface, 0.85);
-$shadowColor: rgba($charcoal, 0.45);
-$shadowColorStrong: rgba($charcoal, 0.7);
+$cyanOverlay: rgba($cyan, 0.08);
+$violetOverlay: rgba($violet, 0.12);
+$surfaceOverlay: rgba($surface, 0.88);
+$shadowColor: rgba($shadowBase, 0.45);
+$shadowColorStrong: rgba($shadowBase, 0.7);
 
-// Gradients
-$primaryGradient: linear-gradient(135deg, $mint 0%, $emerald 100%);
-$surfaceGradient: linear-gradient(145deg, $surfaceElevated 0%, $surface 100%);
-$featuredGradient: linear-gradient(135deg, $forest 0%, $surface 65%, $background 100%);
+// Gradients: one restrained family. Only the featured card has a gradient edge,
+// and only the philosophy card has a violet tint.
+// Featured card (REVAMP_02.1): a dark surface with faint cyan-to-navy depth, laid over an
+// opaque $surface layer so the border gradient never shows through.
+$featuredGradient: linear-gradient(
+  160deg,
+  rgba($cyan, 0.05) 0%,
+  transparent 40%,
+  rgba($navy, 0.45) 100%
+);
+$tintedGradient: linear-gradient(135deg, rgba($violet, 0.05) 0%, rgba($violet, 0.16) 100%);
 
 // Used as the border-box layer of a two-layer background, because a gradient is
 // not a valid border-color (see docs/DESIGN_SYSTEM.md#gradient-borders).
-$borderGradient: linear-gradient(135deg, rgba($emerald, 0.5) 0%, $border 45%, $subBorder 100%);
+$borderGradient: linear-gradient(
+  135deg,
+  rgba($cyan, 0.32) 0%,
+  $border 30%,
+  $border 70%,
+  rgba($violet, 0.3) 100%
+);
+$tintedBorder: rgba($violet, 0.35);
 
-// Shadows (use sparingly)
+// Shadows (use sparingly: only the illustration window and raised cards have one)
 $shadowSmall: 0 1px 2px $shadowColor;
 $shadowMedium: 0 4px 16px $shadowColor;
 $shadowElevated: 0 12px 40px $shadowColorStrong;
 $shadowOverlay: 0 24px 64px $shadowColorStrong;
-$shadowEmeraldGlow: 0 0 24px $emeraldGlow;
 
 // Print (BUILD_ORDER_07): dark text on white paper, whatever the screen colors.
 // Used only by src/styles/_print.scss.
@@ -63,7 +84,7 @@ $printMuted: #555;
 $printBorder: #bbb;
 
 // Focus indicator. Outlines stay visible in Windows forced-colors mode; box-shadows do not.
-$focusOutline: 2px solid $emerald;
+$focusOutline: 2px solid $cyan;
 $focusOutlineOffset: 2px;
 
 // Spacing
@@ -75,11 +96,11 @@ $spacingXl: 32px;
 $spacing2xl: 48px;
 $spacing3xl: 64px;
 
-// Radii
+// Radii (V2: 14 px cards, 16 px for the featured card, pill-shaped buttons)
 $radiusSmall: 6px;
 $radiusButton: 10px;
-$radiusCard: 16px;
-$radiusLarge: 24px;
+$radiusCard: 14px;
+$radiusLarge: 16px;
 $radiusFull: 999px;
 
 // Typography
@@ -97,6 +118,10 @@ $fontSize2xl: 2rem;
 $fontSize3xl: 2.5rem;
 $fontSize4xl: 3rem;
 
+// The overview headline: between 2xl and 3xl, so a one-sentence headline takes
+// two lines beside the portrait (desktop reference).
+$fontSizeHeadline: 2.25rem;
+
 // Font weights
 $fontWeightRegular: 400;
 $fontWeightMedium: 500;
@@ -104,12 +129,19 @@ $fontWeightSemibold: 600;
 $fontWeightBold: 700;
 
 // Line heights
+$lineHeightDisplay: 1.12;
 $lineHeightTight: 1.2;
 $lineHeightNormal: 1.5;
 $lineHeightRelaxed: 1.7;
 
 // Small uppercase labels (eyebrows, document and section labels): see mixins.eyebrow.
 $letterSpacingEyebrow: 0.08em;
+
+// Large headings only: Geist reads slightly loose at display sizes.
+$letterSpacingTight: -0.02em;
+
+// Technology logos beside skill names (Core Skills).
+$technologyLogoSize: 20px;
 
 // Breakpoints (mobile-first: use with min-width media queries)
 $mobile: 640px;
@@ -118,7 +150,10 @@ $desktop: 1024px;
 $desktopLarge: 1280px;
 
 // Layout
-$containerMaxWidth: 1480px;
+// Desktop content width (REVAMP_02.1): a fluid gutter keeps the content at about 91 %
+// of the window, as in the V2 reference, up to $containerMaxWidth on large monitors.
+$containerMaxWidth: 1640px;
+$desktopGutter: max(#{$spacingXl}, 4.5vw);
 $navigationHeight: 64px;
 $mobileNavigationHeight: 64px;
 $cardGap: 16px;
@@ -140,6 +175,17 @@ $compactDashboard: "#{$applicationWindow} and (min-width: #{$desktopLarge}) and 
 $compactCardPaddingBlock: 12px;
 $compactCardGap: 12px;
 
+// Spacious overview dashboard (REVAMP_02): desktop windows taller than the
+// compact tier (1920 × 1080, 2560 × 1440). Spacing relaxes and the composition
+// is centered in the space between header and footer, instead of leaving it
+// all below. $shellChromeHeight is the header and footer with their 1 px rules
+// plus main's padding; the extra 4 px keeps rounding from ever causing a scroll.
+$spaciousDashboardMinHeight: $compactDashboardMaxHeight + 1px;
+$spaciousDashboard: "#{$applicationWindow} and (min-width: #{$desktopLarge}) and (min-height: #{$spaciousDashboardMinHeight})";
+$shellChromeHeight: calc(
+  #{$navigationHeight} + #{$minimumTouchTarget} + 2 * #{$spacingSm} + 2px + 4px
+);
+
 // Transitions
 $transitionFast: 150ms;
 $transitionNormal: 250ms;
@@ -147,6 +193,9 @@ $transitionSlow: 350ms;
 $transitionEase: ease-in-out;
 
 // Layering
+// Below all page content: the decorative particles canvas. It shows through
+// because body is transparent (globals.scss) and html paints the page background.
+$zIndexBackdrop: -1;
 $zIndexNavigation: 100;
 $zIndexOverlay: 200;
 $zIndexDialog: 300;
