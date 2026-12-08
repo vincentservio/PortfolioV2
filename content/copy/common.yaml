@@ -4,10 +4,10 @@
 # `pnpm content:release-check` reports every remaining placeholder.
 
 metadata:
-  title: "[PLACEHOLDER: Your Name] — [PLACEHOLDER: Professional Title]"
+  title: Vincent Servio — Full-Stack Software Engineer
   # Page titles on secondary pages; "%s" is replaced by the page title.
-  titleTemplate: "%s — [PLACEHOLDER: Your Name]"
-  description: "[PLACEHOLDER: One-sentence site description for search results and link previews]"
+  titleTemplate: "%s — Vincent Servio"
+  description: Portfolio of Vincent Servio, a full-stack software engineer building React, TypeScript and Python applications at scale.
 
 skipLinkLabel: Skip to main content
 

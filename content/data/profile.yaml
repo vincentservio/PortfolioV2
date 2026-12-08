@@ -2,33 +2,34 @@
 # During development the site shows only the text after "PLACEHOLDER:", so keep
 # each description short and readable as a sample (for example "Your Name").
 
-name: "[PLACEHOLDER: Your Name]"
-professionalTitle: "[PLACEHOLDER: Full-Stack Software Engineer]"
+name: Vincent Servio
+professionalTitle: Full-Stack Software Engineer
 # The homepage's main heading: one sentence that says what you do and how you work.
-headline: "[PLACEHOLDER: Your one-sentence headline about the software you build.]"
+headline: I turn technical requirements into scalable software through thoughtful design, collaboration and continuous learning.
 # Optional: a few words of the headline to show in the accent color, copied
-# exactly from the headline (plain text, no HTML). Add it once the headline is real.
-# headlineHighlight: dependable
-introduction: "[PLACEHOLDER: A short introduction: your focus, the problems you enjoy solving and the value you bring.]"
+# exactly from the headline (plain text, no HTML).
+headlineHighlight: scalable software
+introduction: Full-stack engineer specializing in frontend architecture. I build intuitive applications with React, TypeScript, Python and modern APIs, diagnose production issues, and improve performance and code quality, with a growing focus on applied AI.
 
 availability:
   # true shows a green status dot; false shows a neutral one. The label always carries the meaning.
   isOpenToOpportunities: true
-  # For example: Open to Software Engineer II roles
-  label: "[PLACEHOLDER: Availability status]"
+  label: Open to full-stack engineering roles
 
 portrait:
   # A real photograph of you, saved in public/ (for example public/images/portrait.jpg
   # becomes /images/portrait.jpg). Until then a labeled placeholder frame is shown.
   # Never use a generated portrait.
-  src: "[PLACEHOLDER: /images/portrait.jpg]"
-  alt: "[PLACEHOLDER: Portrait description, e.g. Your Name smiling, outdoors]"
+  src: /images/portrait.webp
+  alt: Illustrated avatar of Vincent Servio with braided hair, round glasses and a beard
 
-engineeringPhilosophy: "[PLACEHOLDER: Two or three sentences on how you approach engineering work.]"
+engineeringPhilosophy: I trace problems to their root cause, fix them where they start, and instrument the result so the team can see it worked. Reusable components, accessible defaults and solid test coverage are what let a product stay consistent as more teams build on it.
 
 # Optional: the roles you are looking for, shown on the contact page. Delete if not wanted.
 rolePreferences:
-  - "[PLACEHOLDER: Preferred role]"
+  - Full-Stack Software Engineer
+  - Frontend Engineer
+  - Applied AI engineering
 
 # Optional: your résumé as a PDF. Put the file in public/resume/ (for example
 # public/resume/your-name-resume.pdf) and set resumeFile: /resume/your-name-resume.pdf.
