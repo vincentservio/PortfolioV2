@@ -1,7 +1,10 @@
 @use "@/styles/vars" as vars;
 
 // The link sits at the bottom, so cards of different heights in one row line up.
+// The heading icon is violet, matching the card's tint.
 .layout {
+  --section-heading-icon-color: #{vars.$violet};
+
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -10,15 +13,8 @@
 .description {
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
   overflow-wrap: anywhere;
-
-  @media (min-width: vars.$tablet) {
-    font-size: vars.$fontSizeMd;
-  }
-
-  @media (min-width: vars.$desktopLarge) {
-    font-size: vars.$fontSizeSm;
-  }
 }
 
 .action {

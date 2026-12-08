@@ -1,106 +1,133 @@
+@use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
+// The open variant (overview hero): from $desktopLarge it sits beside the
+// introduction, separated from it by a vertical rule.
+.open {
+  @media (min-width: vars.$desktopLarge) {
+    display: flex;
+    align-items: center;
+    padding-left: vars.$spacingLg;
+    border-left: 1px solid vars.$subBorder;
+  }
+}
+
+// Two columns separated by thin rules, with no tile backgrounds. Four metrics
+// form the reference 2 × 2; one to three leave no empty framed cell.
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: vars.$spacingSm;
-  height: 100%;
+  width: 100%;
   padding: 0;
   list-style: none;
-
-  @media (min-width: vars.$tablet) {
-    gap: vars.$spacingMd;
-  }
-
-  @media #{vars.$compactDashboard} {
-    gap: vars.$spacingSm;
-  }
 }
 
 .tile {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  align-content: start;
+  grid-template-areas:
+    "icon value badge"
+    "icon label label";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px vars.$spacingSm;
+  align-content: center;
+  align-items: center;
   min-width: 0;
-  padding: vars.$spacingMd;
-  border: 1px solid vars.$subBorder;
-  border-radius: vars.$radiusCard;
-  background: vars.$surfaceGradient;
 
-  @media (min-width: vars.$desktopLarge) {
-    padding: vars.$spacingSm vars.$spacingMd;
+  // Tighter on phones, so the project content is reached sooner.
+  padding: vars.$spacingSm vars.$spacingMd;
+
+  @media (min-width: vars.$tablet) {
+    padding: vars.$spacingMd;
   }
 
-  // The verified label moves beside the icon, so it does not make the tile taller.
+  // The rule between the two columns, only when a tile has a neighbor.
+  &:nth-child(odd):not(:last-child) {
+    border-right: 1px solid vars.$subBorder;
+  }
+
+  // The rule between the rows.
+  &:nth-child(n + 3) {
+    border-top: 1px solid vars.$subBorder;
+  }
+
   @media #{vars.$compactDashboard} {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: vars.$spacingSm;
+    padding-block: vars.$spacingSm;
   }
 }
 
 .icon {
-  margin-bottom: vars.$spacingSm;
-  color: vars.$emerald;
-
-  @media #{vars.$compactDashboard} {
-    margin-bottom: vars.$spacingXs;
-  }
+  grid-area: icon;
+  align-self: center;
+  color: vars.$cyan;
 }
 
 // Placeholder values have no spaces to break at, so long words may wrap anywhere.
 .value {
-  grid-column: 1 / -1;
-  align-self: end;
-  font-size: vars.$fontSizeLg;
-  font-weight: vars.$fontWeightSemibold;
+  grid-area: value;
+  font-size: vars.$fontSizeXl;
+  font-weight: vars.$fontWeightBold;
+  font-variant-numeric: tabular-nums;
   line-height: vars.$lineHeightTight;
   overflow-wrap: anywhere;
-
-  @media (min-width: vars.$tablet) {
-    font-size: vars.$fontSizeXl;
-  }
 }
 
 .label {
-  grid-column: 1 / -1;
-  margin-top: vars.$spacingXs;
+  grid-area: label;
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightTight;
   overflow-wrap: anywhere;
 }
 
-.evidence {
-  display: inline-flex;
-  gap: vars.$spacingXs;
-  align-items: center;
-  min-height: vars.$minimumTouchTarget;
-  font-size: vars.$fontSizeXs;
-
-  // The full touch target, overlapping only the tile's padding and its text.
-  @media #{vars.$compactDashboard} {
-    margin-block: -#{vars.$spacingSm};
-  }
-}
-
-// A verified metric whose evidence is private: the same label, as text.
-.verified {
-  display: inline-flex;
-  gap: vars.$spacingXs;
-  align-items: center;
-  color: vars.$mint;
-  font-size: vars.$fontSizeXs;
-}
-
+// The check badge beside the value. The link keeps its 44 px touch target; the
+// negative block margin lets it overlap the tile's padding instead of making the
+// value row taller.
 .evidence,
 .verified {
-  // The check mark keeps its size when the label wraps.
+  position: relative;
+  display: inline-flex;
+  grid-area: badge;
+  align-items: center;
+  justify-content: center;
+  color: vars.$success;
+
   svg {
     flex-shrink: 0;
   }
+}
 
-  @media #{vars.$compactDashboard} {
-    grid-area: 1 / 2;
-    justify-self: end;
-    line-height: vars.$lineHeightTight;
+.evidence {
+  min-width: vars.$minimumTouchTarget;
+  min-height: vars.$minimumTouchTarget;
+  margin-block: calc(-1 * #{vars.$spacingSm});
+  margin-inline: calc(-1 * #{vars.$spacingSm});
+
+  &:hover {
+    color: vars.$textPrimary;
   }
+}
+
+.verifiedText {
+  @include mixins.visually-hidden;
+}
+
+// The label is also shown visibly while the badge has keyboard focus or the
+// pointer is over it (REVAMP_02.1), so sighted keyboard users get the same
+// information as the title tooltip gives mouse users.
+.evidence:focus-visible .verifiedText,
+.evidence:hover .verifiedText,
+.verified:hover .verifiedText {
+  right: 0;
+  bottom: calc(100% + #{vars.$spacingXs});
+  z-index: vars.$zIndexTooltip;
+  width: auto;
+  height: auto;
+  padding: 2px vars.$spacingSm;
+  overflow: visible;
+  clip-path: none;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusSmall;
+  background: vars.$surfaceElevated;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeXs;
 }

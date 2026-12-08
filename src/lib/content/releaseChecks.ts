@@ -3,6 +3,7 @@ import {
   findMissingDemoMedia,
   getArticles,
   getMetrics,
+  getOverviewSkills,
   getPortrait,
   getProjects,
   getResumeFile,
@@ -89,7 +90,11 @@ export function findContentReferenceErrors(): string[] {
     ),
   );
 
-  errors.push(...findLoadErrors(getPortrait), ...findLoadErrors(getResumeFile));
+  errors.push(
+    ...findLoadErrors(getPortrait),
+    ...findLoadErrors(getResumeFile),
+    ...findLoadErrors(getOverviewSkills),
+  );
 
   getMetrics().forEach((metric, index) => {
     if (metric.project && !slugs.includes(metric.project)) {

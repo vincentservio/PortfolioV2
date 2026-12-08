@@ -28,10 +28,13 @@ Advanced visual or interactive features must never interfere with ordinary navig
 
 ## Visual direction
 
-The approved direction is a premium, dark emerald-and-charcoal modern bento grid. It combines the professionalism
-of Linear, the hierarchy of Apple, the technical presentation of Raycast and the accessibility
-of a well-organized recruiter-facing portfolio. The desktop and mobile references in
-`docs/references/` are the visual source of truth. See `DESIGN_SYSTEM.md` for the design rules.
+**V2 (approved by the owner for REVAMP_02, 2026-12-02)** replaces the original emerald direction. It is a dark
+navy product interface with restrained cyan for actions and identity, a little violet for supporting emphasis,
+an open hero, an integrated metrics grid and a clear hierarchy of cards, art-directed rather than templated.
+`docs/references/v2/desktop/overview.png` is the authoritative reference; the other images in
+`docs/references/v2/` are approved directions (see that folder's README). The V1 images in
+`docs/references/desktop/`, `mobile/` and `supplementary/` are kept as history only. See `DESIGN_SYSTEM.md`
+for the design rules and `docs/design-v2/` for the revamp plan.
 
 Approved screens must not be redesigned without explicit authorization.
 

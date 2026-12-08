@@ -1,9 +1,12 @@
 @use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
-// Mobile: portrait beside the text, actions full width underneath.
-// Desktop: the actions move under the text, next to the portrait.
-.layout {
+$eyebrowRuleWidth: 40px;
+
+// Open hero (V2): no card, on the page background.
+// Phones and tablets: portrait beside the text, actions full width underneath.
+// Desktop: a landscape portrait beside the text, with the actions under the text.
+.hero {
   display: grid;
   grid-template-areas:
     "portrait text"
@@ -20,12 +23,8 @@
     grid-template-areas:
       "portrait text"
       "portrait actions";
-    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
-  }
-
-  // A narrower portrait gives the headline room to wrap onto fewer lines.
-  @media (min-width: vars.$desktopLarge) {
-    grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: vars.$spacingMd vars.$spacingXl;
   }
 }
 
@@ -33,18 +32,21 @@
   position: relative;
   grid-area: portrait;
   overflow: hidden;
-  aspect-ratio: 5 / 6;
+
+  // Square on phones and tablets: shorter than a portrait-format frame, so the
+  // hero takes less height before the rest of the page (REVAMP_02.1).
+  aspect-ratio: 1;
   border: 1px solid vars.$border;
   border-radius: vars.$radiusCard;
-  background: vars.$surfaceGradient;
+  background: vars.$surfaceElevated;
 
-  // On desktop the frame stretches to the text beside it instead of setting
-  // the row height itself. Stretching only here matters: with the mobile
-  // aspect ratio, a stretched frame would grow wider than its column.
+  // Desktop: the frame stretches to the height of the text beside it, which,
+  // at a third of the hero's width, gives the reference's landscape shape. It
+  // never sets the row height itself, so a tall photograph is cropped instead.
   @media (min-width: vars.$desktop) {
     align-self: stretch;
     aspect-ratio: auto;
-    min-height: 140px;
+    min-height: 160px;
   }
 }
 
@@ -74,26 +76,36 @@
   display: grid;
   grid-area: text;
   gap: vars.$spacingSm;
+  align-content: center;
   min-width: 0;
 
   @media (min-width: vars.$tablet) {
     gap: vars.$spacingMd;
   }
 
-  // The reference layout is dense: every card shares one viewport-height dashboard.
-  @media (min-width: vars.$desktopLarge) {
+  @media (min-width: vars.$desktop) {
     gap: vars.$spacingSm;
   }
 }
 
+// The eyebrow: availability, followed by a short rule as in the reference.
 .availability {
   @include mixins.eyebrow;
 
   display: flex;
   gap: vars.$spacingSm;
-  align-items: baseline;
-  color: vars.$mint;
+  align-items: center;
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightSemibold;
   overflow-wrap: anywhere;
+
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    width: $eyebrowRuleWidth;
+    height: 1px;
+    background: vars.$border;
+  }
 }
 
 .availabilityDot {
@@ -111,14 +123,26 @@
 // Placeholder text has no spaces to break at, so long words may wrap anywhere.
 .headline {
   font-size: vars.$fontSizeXl;
+  font-weight: vars.$fontWeightBold;
+  line-height: vars.$lineHeightDisplay;
+  letter-spacing: vars.$letterSpacingTight;
   overflow-wrap: anywhere;
 
   @media (min-width: vars.$tablet) {
     font-size: vars.$fontSize2xl;
   }
+
+  @media (min-width: vars.$desktopLarge) {
+    font-size: vars.$fontSizeHeadline;
+  }
+}
+
+.highlight {
+  color: vars.$cyan;
 }
 
 .introduction {
+  max-width: 60ch;
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
   line-height: vars.$lineHeightNormal;
@@ -127,21 +151,30 @@
   @media (min-width: vars.$tablet) {
     font-size: vars.$fontSizeMd;
   }
-
-  @media (min-width: vars.$desktopLarge) {
-    font-size: vars.$fontSizeSm;
-  }
 }
 
 .actions {
   display: grid;
   grid-area: actions;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: vars.$spacingMd;
+
+  // Two actions share a row when both labels fit on one line (a 390 px phone),
+  // otherwise they stack (320 px). On phones the buttons use narrower side
+  // padding so they fit; their height and touch target are unchanged.
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: vars.$spacingSm;
+
+  > * {
+    padding-inline: vars.$spacingMd;
+  }
 
   @media (min-width: vars.$desktop) {
     display: flex;
     flex-wrap: wrap;
-    align-self: end;
+    align-self: start;
+    gap: vars.$spacingMd;
+
+    > * {
+      padding-inline: vars.$spacingLg;
+    }
   }
 }

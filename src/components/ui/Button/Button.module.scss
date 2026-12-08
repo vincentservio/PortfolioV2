@@ -1,24 +1,25 @@
 // Shared by Button, ButtonLink and IconButton.
 @use "@/styles/vars" as vars;
 
+// V2: pill-shaped actions. Solid cyan for the one primary action, outlines for
+// everything else, and no glow.
 .button {
   display: inline-flex;
   gap: vars.$spacingSm;
   align-items: center;
   justify-content: center;
   min-height: vars.$minimumTouchTarget;
-  padding: vars.$spacingSm vars.$spacingMd;
+  padding: vars.$spacingSm vars.$spacingLg;
   border: 1px solid transparent;
-  border-radius: vars.$radiusButton;
+  border-radius: vars.$radiusFull;
   font-size: vars.$fontSizeSm;
-  font-weight: vars.$fontWeightMedium;
+  font-weight: vars.$fontWeightSemibold;
   line-height: vars.$lineHeightTight;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color vars.$transitionFast vars.$transitionEase,
     border-color vars.$transitionFast vars.$transitionEase,
-    box-shadow vars.$transitionFast vars.$transitionEase,
     color vars.$transitionFast vars.$transitionEase;
 
   &:disabled {
@@ -28,22 +29,36 @@
 }
 
 .primary {
-  background: vars.$primaryGradient;
+  background: vars.$cyan;
   color: vars.$textOnPrimary;
 
   &:hover:not(:disabled) {
-    box-shadow: vars.$shadowEmeraldGlow;
+    background: vars.$cyanHover;
   }
 }
 
+// A neutral outline ("View résumé").
 .secondary {
-  border-color: vars.$border;
-  background: vars.$surface;
+  border-color: vars.$textMuted;
+  background: transparent;
   color: vars.$textPrimary;
 
   &:hover:not(:disabled) {
-    border-color: vars.$borderHover;
+    border-color: vars.$textSecondary;
     background: vars.$surfaceElevated;
+  }
+}
+
+// A cyan outline: the header's contact action, which must stand out without
+// competing with the page's one solid primary action.
+.accent {
+  border-color: vars.$cyan;
+  background: transparent;
+  color: vars.$cyan;
+
+  &:hover:not(:disabled) {
+    background: vars.$cyanOverlay;
+    color: vars.$textPrimary;
   }
 }
 
@@ -52,7 +67,7 @@
   color: vars.$textSecondary;
 
   &:hover:not(:disabled) {
-    background: vars.$emeraldOverlay;
+    background: vars.$cyanOverlay;
     color: vars.$textPrimary;
   }
 }
@@ -61,7 +76,8 @@
 .link {
   padding-inline: 0;
   background: transparent;
-  color: vars.$mint;
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightMedium;
 
   &:hover:not(:disabled) {
     color: vars.$textPrimary;

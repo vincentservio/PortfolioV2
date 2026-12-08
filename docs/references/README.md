@@ -3,6 +3,10 @@
 The approved designs are the visual source of truth (see `PRODUCT_REQUIREMENTS.md`, Visual direction).
 Keep them here, not in `public/`: they are documentation and are not served by the site.
 
+**Status (REVAMP_02, 2026-12-02): V2 is the approved direction.** Its references are in [`v2/`](v2/README.md);
+`v2/desktop/overview.png` is authoritative. The V1 images described below are kept unchanged as the record of
+the MVP design and are no longer the source of truth.
+
 **Status (BUILD_ORDER_03, 2026-11-25): the overview references are present.**
 
 **The images are not in Git (LOCAL_CHECKPOINT_01).** They stay on the owner's computer, so a fresh clone contains

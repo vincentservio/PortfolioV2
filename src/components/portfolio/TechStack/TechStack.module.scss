@@ -1,17 +1,50 @@
 @use "@/styles/vars" as vars;
 
+// An aligned grid of logo + name pairs (REVAMP_02.1): no pill per skill. Columns
+// are at least 7rem wide, so the sidebar shows two at 1440 px, three where it
+// is wider, and one on the narrowest phones. A long name wraps inside its cell.
 .list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: vars.$spacingSm;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  gap: vars.$spacingSm vars.$spacingMd;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  max-width: 100%;
+.skill {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  min-width: 0;
+  min-height: vars.$technologyLogoSize;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightTight;
 }
 
-.action {
-  margin-top: vars.$spacingXs;
+// The logo keeps its own brand colors; only its box is set here.
+.logo {
+  flex-shrink: 0;
+  width: vars.$technologyLogoSize;
+  height: vars.$technologyLogoSize;
+  object-fit: contain;
+}
+
+// A skill without a logo gets a small dot centered in the logo's 20 px slot, so
+// names line up in the same column whether or not they have a logo.
+$markerSize: 6px;
+
+.skill:not(:has(> .logo))::before {
+  content: "";
+  flex-shrink: 0;
+  width: $markerSize;
+  height: $markerSize;
+  margin-inline: calc((#{vars.$technologyLogoSize} - #{$markerSize}) / 2);
+  border-radius: vars.$radiusFull;
+  background: vars.$borderHover;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: break-word;
 }

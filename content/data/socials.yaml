@@ -1,15 +1,14 @@
 # Professional links shown in the footer.
-# `href` must be a full https:// or mailto: URL. Until a real URL is known, keep the
-# placeholder: the link then renders as "not yet available" instead of a dead link.
-# Delete an entry entirely if you do not want that link.
+# `href` must be a full https:// or mailto: URL. Delete an entry entirely if you
+# do not want that link.
 
 links:
   - id: github
     label: GitHub
-    href: "[PLACEHOLDER: GitHub profile URL, https://github.com/...]"
+    href: https://github.com/vincentservio
   - id: linkedin
     label: LinkedIn
-    href: "[PLACEHOLDER: LinkedIn profile URL, https://www.linkedin.com/in/...]"
+    href: https://www.linkedin.com/in/vincentservio
   - id: email
     label: Email
-    href: "[PLACEHOLDER: Professional email as mailto:name@example.com]"
+    href: mailto:vincentservio@gmail.com

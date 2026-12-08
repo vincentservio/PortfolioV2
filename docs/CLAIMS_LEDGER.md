@@ -80,6 +80,9 @@ shown as an accessible placeholder state.
 
 Record each published claim here when it is introduced (BUILD_ORDER_03 onward).
 
-| Claim                                    | File | Status | Evidence | Date verified |
-| ---------------------------------------- | ---- | ------ | -------- | ------------- |
-| _(none yet: all content is placeholder)_ |      |        |          |               |
+| Claim                                          | File                                       | Status   | Evidence                 | Date verified |
+| ---------------------------------------------- | ------------------------------------------ | -------- | ------------------------ | ------------- |
+| 1.5M+ daily users on the platform              | `data/metrics.yaml` (`daily-users`)        | reported | Owner's résumé (FanDuel) | —             |
+| ~70% of FanDuel's app portfolio contributed to | `data/metrics.yaml` (`portfolio-reach`)    | reported | Owner's résumé (FanDuel) | —             |
+| 85%+ unit test coverage with Jest              | `data/metrics.yaml` (`unit-test-coverage`) | reported | Owner's résumé (FanDuel) | —             |
+| Fewer than 15 rewards transfer errors per day  | `data/metrics.yaml` (`rewards-errors`)     | reported | Owner's résumé (FanDuel) | —             |

@@ -9,6 +9,8 @@
 # content/case-studies/<slug>.md. The page /projects/<slug> is generated at build time.
 #
 # status:        planned | inDevelopment | completed
+# icon:          optional; shown beside the name on the overview card: shield | layers |
+#                laptop | gauge | workflow | document | terminal | database | assistant
 # categories:    ids from the categories list below
 # isFeatured:    exactly one project; it gets the large card on the overview and the catalog
 # repositoryUrl: optional; only a real, public https:// repository
@@ -44,6 +46,7 @@ overview:
 projects:
   - slug: clipboard-security-sanitizer
     name: Clipboard Security Sanitizer
+    icon: shield
     summary: >-
       A privacy-first tool that detects and redacts sensitive information in your
       clipboard before it reaches AI tools, websites or other applications.
@@ -92,6 +95,7 @@ projects:
 
   - slug: ai-resume-workspace
     name: AI Resume Workspace
+    icon: laptop
     summary: >-
       An AI-assisted résumé management system with controlled editing, version
       history and human approval.
@@ -107,6 +111,7 @@ projects:
 
   - slug: response-lab
     name: ResponseLab
+    icon: layers
     summary: >-
       An API response stress lab for testing frontend resilience against failures,
       delays and edge cases.

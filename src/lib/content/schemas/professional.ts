@@ -45,8 +45,22 @@ export const skillsSchema = z
       .array(z.strictObject({ id: identifier, label: requiredText, skills: uniqueTextList.min(1) }))
       .min(1),
     overview: uniqueTextList.min(1),
+    // Optional: a technology logo beside a skill name on the overview, by skill
+    // name. The value names public/images/technologies/<logo>.svg; the loader
+    // checks that the file exists and is a safe, static SVG. A skill without an
+    // entry is shown as text only.
+    logos: z.record(requiredText, identifier).optional(),
   })
-  .superRefine(({ groups, overview }, context) => {
+  .superRefine(({ groups, overview, logos = {} }, context) => {
+    for (const skill of Object.keys(logos)) {
+      if (containsPlaceholder(skill)) {
+        context.addIssue({
+          code: "custom",
+          path: ["logos", skill],
+          message: `"${skill}" is still a placeholder; add a logo only once the skill is real`,
+        });
+      }
+    }
     const allSkills = groups.flatMap((group) => group.skills);
     for (const skill of findDuplicates(allSkills)) {
       context.addIssue({
@@ -67,6 +81,15 @@ export const skillsSchema = z
         });
       }
     });
+    for (const skill of Object.keys(logos)) {
+      if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
+        context.addIssue({
+          code: "custom",
+          path: ["logos", skill],
+          message: `"${skill}" is not in any group (logos are keyed by the exact skill name)`,
+        });
+      }
+    }
   });
 
 // A month as YYYY-MM, or a [PLACEHOLDER: …] marker until the real date is known.
