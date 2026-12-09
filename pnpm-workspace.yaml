@@ -9,6 +9,8 @@ saveExact: true
 
 # Dependency install scripts are denied unless explicitly needed. These two ship
 # prebuilt platform binaries as optional dependencies, so their scripts are unnecessary.
+# @tsparticles/engine's script only prints a welcome message and wrapper suggestions.
 allowBuilds:
   "@parcel/watcher": false
+  "@tsparticles/engine": false
   esbuild: false

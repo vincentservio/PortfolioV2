@@ -125,10 +125,13 @@ export const demosCopySchema = z.strictObject({
   durationLabel: requiredText,
   recordedOnLabel: requiredText,
   catalog: z.strictObject({
+    eyebrow: requiredText,
     title: requiredText,
     description: requiredText,
   }),
   detail: z.strictObject({
+    eyebrow: requiredText,
+    detailsTitle: requiredText,
     backAction: linkAction,
     walkthroughTitle: requiredText,
     plannedWalkthroughNote: requiredText,

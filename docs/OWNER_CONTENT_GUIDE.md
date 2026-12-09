@@ -12,7 +12,9 @@ numbers or claims into your content.
 
 ## Current state
 
-`pnpm content:release-check`, run on 2026-12-01, found **119 placeholders and 3 draft articles**. It
+`pnpm content:release-check`, run on 2026-12-09, found **59 placeholders and 3 draft articles**. The
+inventory and the class counts below were recorded on 2026-12-01 (119 placeholders), before your later
+content edits; only the ScriptBoard case study section is current. Run the command for an exact list. It
 exits with code 1, which is expected until the content is finished.
 
 | Class        | Count | Meaning                                                                                                                                                                      |
@@ -90,19 +92,19 @@ labels and order in `content/copy/navigation.yaml`, but you cannot remove an ite
 
 | Information                              | Source             | Shown on                                                                                     |
 | ---------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
-| Name                                     | `profile.yaml`     | Header, footer, résumé                                                                       |
+| Name                                     | `profile.yaml`     | Header, footer, résumé, and the header's initials mark                                       |
 | Professional title                       | `profile.yaml`     | Header                                                                                       |
 | Headline, portrait, philosophy           | `profile.yaml`     | Overview                                                                                     |
 | Introduction                             | `profile.yaml`     | Overview, résumé                                                                             |
 | Availability                             | `profile.yaml`     | Overview, résumé, contact                                                                    |
 | Role preferences                         | `profile.yaml`     | Contact                                                                                      |
 | Résumé PDF                               | `profile.yaml`     | Résumé, contact                                                                              |
-| Contact links                            | `socials.yaml`     | Footer, contact; `id: github` also adds an Overview button                                   |
+| Contact links                            | `socials.yaml`     | Footer, contact                                                                              |
 | Job title, employer, dates               | `experience.yaml`  | Résumé; Overview if listed in `overview`                                                     |
 | Job summary                              | `experience.yaml`  | Overview only, if listed in `overview`                                                       |
 | Total experience                         | `experience.yaml`  | Overview only                                                                                |
 | Job description, achievements and others | `experience.yaml`  | Résumé only                                                                                  |
-| Skills                                   | `skills.yaml`      | Résumé (`groups`), Overview (`overview`)                                                     |
+| Skills                                   | `skills.yaml`      | Résumé (`groups`), Overview Core Skills (`overview`, `logos`)                                |
 | Project name and summary                 | `projects.yaml`    | Case studies, résumé; Overview if featured or listed in `overview`; demos also show the name |
 | Metrics                                  | `metrics.yaml`     | Overview; also the case study named in `project`                                             |
 | Name in browser tabs                     | `copy/common.yaml` | Browser tabs and search results; **edit this separately**                                    |
@@ -117,11 +119,13 @@ and 1440×900. There are no character limits, because what fits depends on all t
 These fields take up space on the Overview:
 
 - **Header:** `name` and `professionalTitle`.
-- **Profile:** `headline`, `introduction` and `availability.label`. A GitHub link adds a button.
+- **Profile:** `headline`, `introduction` and `availability.label`. The two hero buttons ("Explore my
+  work" and "View résumé") come from `content/copy/overview.yaml`; GitHub appears in the footer and on the
+  contact page.
 - **Experience:** each selected job's `role`, `organization`, dates and `summary`, plus
   `totalExperience`.
 - **Metrics:** each metric's `value`, `label` and verified label.
-- **Tech stack:** the number and length of skills in `overview`.
+- **Core Skills:** the number and length of skills in `overview` (logos do not add height; long lists add rows).
 - **Projects:** the featured and selected projects' names, summaries and technologies, plus the
   featured `illustration`.
 - **Philosophy:** `engineeringPhilosophy`.
@@ -135,9 +139,10 @@ To keep it compact:
 - Put only your most important skills in `overview`. List the rest in `groups`.
 - Keep project summaries short. Put detail in the case study.
 
-A tall portrait photo is cropped to fit, so it does not make the Overview taller. In short desktop
-windows, the verified label sits beside the metric's icon to save space. Long text can still make the
-Overview too tall. If so, its tests fail: shorten the text, not the tests.
+A portrait photo is cropped to the frame (a landscape shape on desktop), so it never makes the Overview taller.
+A verified metric shows a small check badge beside its value; the "Verified evidence" label is its tooltip and
+its screen-reader name. Long text can still make the Overview too tall. If so, its tests fail: shorten the
+text, not the tests.
 
 **Choose the jobs:** the `overview` list in `experience.yaml` holds one or two job ids. They appear in
 the order you list them. The résumé always shows every job, so adding an earlier one does not change
@@ -150,11 +155,13 @@ in the case studies catalog, which the Overview links to.
 Both lists must name existing records, with no repeats. Do not copy a record to show it on the
 Overview. The bottom row always fills its width:
 
-| Projects in `overview` | Bottom row on desktop                                     |
-| ---------------------- | --------------------------------------------------------- |
-| 2                      | Four equal cards (the current layout)                     |
-| 1                      | Three equal cards                                         |
-| 0 (`overview: []`)     | Two equal cards: the link to all projects, and philosophy |
+| Projects in `overview` | Row under the featured project on desktop      |
+| ---------------------- | ---------------------------------------------- |
+| 2                      | Three equal cards: two projects and philosophy |
+| 1                      | Two equal cards: the project and philosophy    |
+| 0 (`overview: []`)     | The philosophy card across the full width      |
+
+The "Explore my work" button and the Case Studies menu item lead to every project.
 
 ## 1. Professional identity and profile
 
@@ -165,6 +172,7 @@ Overview. The bottom row always fills its width:
 | `name`                               | Yes       | Text                                                                |
 | `professionalTitle`                  | Yes       | Text; a title you can truthfully use                                |
 | `headline`                           | Yes       | Text, ideally one sentence                                          |
+| `headlineHighlight`                  | No        | A few words copied exactly from `headline`, shown in cyan           |
 | `introduction`                       | Yes       | Text                                                                |
 | `availability.isOpenToOpportunities` | Yes       | `true` or `false`; controls the status color. Already set to `true` |
 | `availability.label`                 | Yes       | Text; must agree with the setting above                             |
@@ -175,9 +183,17 @@ Overview. The bottom row always fills its width:
 
 The current `isOpenToOpportunities: true` is not marked as a placeholder. Confirm that it is correct.
 
+**Headline highlight (optional).** `headlineHighlight` shows a few words of your headline in the accent color,
+as in the approved design. Copy the words exactly from `headline`, including capital letters; plain text only,
+never HTML. If they do not appear in the headline, `pnpm content:validate` names the problem. Leave it out to
+show the headline in one color. Screen readers always read the whole sentence. Add it only once the headline is
+real.
+
 Illustrative example:
 
 ```yaml
+headline: I build dependable software that stays understandable as it grows.
+headlineHighlight: understandable
 availability:
   isOpenToOpportunities: false
   label: Not currently looking
@@ -222,6 +238,10 @@ published. Check these in particular:
   `illustration`, even when that project has a recording. It mentions only screenshots.
 - `writing.yaml`, `catalog.description`: describes what the articles cover.
 - `overview.yaml`, `philosophy.action`: promises more about your approach and links to Writing.
+- The small section labels above each page title (REVAMP_03): `projects.yaml` `catalog.eyebrow` and
+  `caseStudy.eyebrow`, `demos.yaml` `catalog.eyebrow` and `detail.eyebrow`, `writing.yaml` `catalog.eyebrow` and
+  `article.eyebrow`, `contact.yaml` `eyebrow`; the résumé uses its `title`. The side panels are titled by
+  `caseStudy.detailsTitle`, `detail.detailsTitle` and `article.detailsTitle`.
 
 ## 3. Contact destinations
 
@@ -308,7 +328,38 @@ positions:
   exactly, including capital letters, with no repeats.
 
 There are no optional fields inside a group, but you can add, rename, reorder or remove whole groups.
-When you rename or remove a skill, update both lists. Only list technologies you really use.
+When you rename or remove a skill, update both lists (and `logos`, if you use it). Only list technologies you
+really use.
+
+### Technology logos (optional)
+
+The Overview's Core Skills card can show a technology's logo beside its name. A skill without a logo is shown as
+text, which is always fine. No logo files are included yet, because the skills are still placeholders and each
+brand has its own rules (below).
+
+1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Read the
+   brand's guideline page, linked for common technologies in
+   [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md), and follow it: some require an
+   attribution statement on the site, some forbid recoloring, and some (React, Docker) do not grant logo use
+   without permission. If in doubt, leave the skill text-only.
+2. **Get the SVG from a trusted source**: the brand's own media kit, or [Simple Icons](https://simpleicons.org/)
+   (CC0, but check each icon's license in its data; Rust's is CC BY-SA 4.0). Never use a website favicon.
+3. **Make it readable on the dark background**: use the brand's light or dark-background variant, or the brand
+   color as `fill` on the `<svg>` element (white for a black mark) if the brand allows it.
+4. **Save it** as `public/images/technologies/<name>.svg`, with a lowercase, hyphenated name such as
+   `typescript.svg`. It must be a plain, static SVG under 32 KB: no scripts, event handlers, embedded images,
+   links or references to other files. The check rejects anything else and says why.
+5. **Add it in `content/data/skills.yaml`**, keyed by the exact skill name:
+
+   ```yaml
+   logos:
+     TypeScript: typescript
+   ```
+
+6. **Record it** in `docs/design-v2/TECHNOLOGY_LOGOS.md` (source URL, license, required attribution), and add any
+   required attribution statement to the site before release.
+
+The logo is decorative: the skill name beside it is what screen readers announce.
 
 Illustrative example:
 
@@ -361,19 +412,21 @@ The names, summaries, statuses, technologies, categories and illustration came f
 reference. **You have not confirmed them yet**, even though most are not marked as placeholders.
 Check every field, not just the placeholders.
 
-| Field                         | Required? | Format                                                                          |
-| ----------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `slug`                        | Yes       | Unique; lowercase letters, numbers and hyphens. Used in the page address        |
-| `name`, `summary`             | Yes       | Text                                                                            |
-| `status`                      | Yes       | `planned`, `inDevelopment` or `completed`                                       |
-| `technologies`                | Yes       | List of text with no repeats; use `[]` to show none                             |
-| `categories`                  | Yes       | At least one `id` from the `categories` list at the top of the file             |
-| `claimStatus`                 | Yes       | See [Engineering metrics and evidence](#8-engineering-metrics-and-evidence)     |
-| `isFeatured`                  | No        | `true` on exactly one project; leave it out of the others                       |
-| `repositoryUrl`               | No        | A public `https://` repository                                                  |
-| `illustration`                | No        | If used, every field is required; see below                                     |
-| `architecture`                | No        | If used, a `caption` and at least two stages with unique names and descriptions |
-| `evidenceUrl`, `evidenceNote` | No        | Supporting evidence; one is required for `verified`                             |
+| Field                         | Required? | Format                                                                                                                                           |
+| ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                        | Yes       | Unique; lowercase letters, numbers and hyphens. Used in the page address                                                                         |
+| `name`, `summary`             | Yes       | Text                                                                                                                                             |
+| `status`                      | Yes       | `planned`, `inDevelopment` or `completed`                                                                                                        |
+| `icon`                        | No        | Shown beside the name on the Overview card: `shield`, `layers`, `laptop`, `gauge`, `workflow`, `document`, `terminal`, `database` or `assistant` |
+| `technologies`                | Yes       | List of text with no repeats; use `[]` to show none                                                                                              |
+| `categories`                  | Yes       | At least one `id` from the `categories` list at the top of the file                                                                              |
+| `claimStatus`                 | Yes       | See [Engineering metrics and evidence](#8-engineering-metrics-and-evidence)                                                                      |
+| `isFeatured`                  | No        | `true` on exactly one project; leave it out of the others                                                                                        |
+| `repositoryUrl`               | No        | A public `https://` repository                                                                                                                   |
+| `illustration`                | No        | If used, every field is required; see below                                                                                                      |
+| `showcase`                    | No        | Up to four feature previews on the featured card; see [Feature previews](#feature-previews-showcase)                                             |
+| `architecture`                | No        | If used, a `caption` and at least two stages with unique names and descriptions                                                                  |
+| `evidenceUrl`, `evidenceNote` | No        | Supporting evidence; one is required for `verified`                                                                                              |
 
 - **Categories:** each entry at the top of the file needs a unique `id` and a `label`. Add a category
   there before using it. Only categories in use appear as filters.
@@ -404,6 +457,97 @@ architecture:
     - name: Example stage two
       description: What this stage does.
 ```
+
+### Feature previews (`showcase`)
+
+The featured project's card can show a row of feature previews beside its text: one screenshot and a
+one-line description at a time, chosen with small tabs. You configure them in `projects.yaml`; you
+never edit React code. Any project can have a `showcase`, but only the featured project's card shows it.
+
+Each entry in `showcase` is one preview:
+
+| Field          | Required? | Format                                                                                                    |
+| -------------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| `id`           | Yes       | Unique within the project; lowercase letters, numbers and hyphens                                         |
+| `label`        | Yes       | The tab's text, at most 16 characters, such as `App UI` or `Sanitizer`                                    |
+| `description`  | Yes       | One short sentence shown under the screenshot, at most 120 characters                                     |
+| `availability` | Yes       | `confirmed` or `unconfirmed` (see below)                                                                  |
+| `image`        | No        | `src` and `alt`; see [Screenshots](#screenshots)                                                          |
+| `demo`         | No        | The `slug` of a demonstration of **this** project in `demos.yaml`; once it is `available`, a link appears |
+
+A project can have **up to four** previews. With two or more confirmed previews the card shows tabs. With
+one, it shows that preview without tabs. With none, the card shows the project's `illustration` if it has
+one, or no visual.
+
+**Availability is your confirmation, not a status label.**
+
+- `confirmed`: you have checked that this feature exists and works in the application today. Only
+  confirmed previews are published.
+- `unconfirmed`: the preview is configured but held back. It never appears on any page, so you can prepare
+  it before the feature is finished. The description is still validated.
+
+Before you set `confirmed`, open the application and use the feature end to end. A screenshot alone does
+not confirm a feature, and neither do documentation or plans.
+
+Illustrative example:
+
+```yaml
+showcase:
+  - id: example-feature
+    label: Example
+    description: One sentence on what the screenshot shows.
+    availability: confirmed
+    image:
+      src: /images/projects/example-project/example-feature.webp
+      alt: What the screenshot shows, in words
+    demo: example-project-walkthrough
+```
+
+**To add a preview**, add an entry. **To remove one**, delete its entry (and its screenshot from `public/`
+if nothing else uses it). **To reorder**, move the entries: the first confirmed preview is selected when
+the page opens.
+
+#### Screenshots
+
+Put each project's screenshots in its own folder: `public/images/projects/<folder>/<file>`. The folder and
+file names are lowercase words joined by single hyphens; the extension is `.webp`, `.png`, `.jpg` or
+`.jpeg`. In YAML, leave `public` out: `/images/projects/<folder>/<file>`.
+
+| Recommendation | Value                                                                             |
+| -------------- | --------------------------------------------------------------------------------- |
+| Format         | WebP (smallest); PNG if text looks soft                                           |
+| Shape          | 16:9                                                                              |
+| Size           | 1600 × 900 pixels; at least 1280 × 720                                            |
+| File size      | Under 300 KB where possible                                                       |
+| Content        | The real application window only, no desktop, no added frames, shadows or effects |
+
+Other shapes are shown whole, never cropped or stretched, with dark space around them. The frame's size
+depends on the window size, not on the image, so the card never changes height.
+
+Before adding a screenshot, check every pixel for real credentials, personal data, private clipboard
+entries, notifications and unrelated apps. Use synthetic content only. See
+[Optional public assets](#13-optional-public-assets) for what publishing a file means.
+
+`alt` describes what the screenshot shows (for example, the window and the state it is in), not the file.
+
+A configured screenshot shows a small **View larger** label (`showcase.expandLabel` in `copy/projects.yaml`).
+Choosing the screenshot, with the mouse or Enter, opens it in a large window over the page, uncropped; Escape
+or the close button returns to it. The frame on the card stays small, so capture screenshots whose text is
+readable at full size. A preview without a screenshot never offers this.
+
+Until `image` is set, the preview shows a frame with the text from `showcase.mediaPlaceholder` in
+`copy/projects.yaml`. **To replace a placeholder**, add the file, then add `image` with its `src` and `alt`.
+
+Validation fails, and so does the build, when a configured `src` does not exist in `public/`, a path breaks
+the folder or name rules, or `demo` names an unknown demonstration or one of another project.
+
+#### Recordings
+
+A preview can point at a demonstration with `demo`. The recording itself is configured in `demos.yaml`
+([section 11](#11-demonstration-records)). The preview links to it only once that demonstration is
+`available`; a planned one shows no link.
+
+**Check:** `pnpm content:validate`, then `pnpm build`, then open the Overview and choose every tab.
 
 ### Choose an honest status
 
@@ -721,7 +865,7 @@ If you keep only one article, feature it and delete its `relatedArticles`.
 **Only the portrait is required.** The résumé PDF, recordings, posters and GIFs are optional. Captions
 are required for some videos.
 
-The `public/` folder does not exist yet. Create it in the project's main folder, next to `content/`.
+The `public/` folder is in the project's main folder, next to `content/`; it already holds the portrait.
 In YAML, leave `public` out of the path: `public/images/example.jpg` becomes `/images/example.jpg`.
 
 **Everything in `public/` can be downloaded by anyone who has or guesses its address**, even if no
@@ -735,21 +879,23 @@ page links to it. This includes unused files and files hidden in subfolders. Bef
 Only publish real assets. Never use a generated portrait or present a mock-up as a real recording.
 Deleting a file later does not remove copies that other people have saved, or versions in Git history.
 
-| Asset     | Location         | Accepted formats                 | Set in                           |
-| --------- | ---------------- | -------------------------------- | -------------------------------- |
-| Portrait  | `public/images/` | JPEG, PNG or WebP recommended    | `portrait` in `profile.yaml`     |
-| Résumé    | `public/resume/` | `.pdf`                           | `resumeFile` in `profile.yaml`   |
-| Video     | `public/videos/` | `.mp4`, `.webm`                  | `media.sources` in `demos.yaml`  |
-| Poster    | `public/images/` | `.jpg`, `.jpeg`, `.png`, `.webp` | `media.poster` in `demos.yaml`   |
-| Captions  | `public/videos/` | `.vtt`                           | `media.captions` in `demos.yaml` |
-| GIF       | `public/images/` | `.gif`                           | `media.src` in `demos.yaml`      |
-| GIF still | `public/images/` | `.png`, `.jpg`, `.jpeg`, `.webp` | `media.still` in `demos.yaml`    |
+| Asset              | Location                           | Accepted formats                 | Set in                                    |
+| ------------------ | ---------------------------------- | -------------------------------- | ----------------------------------------- |
+| Portrait           | `public/images/`                   | JPEG, PNG or WebP recommended    | `portrait` in `profile.yaml`              |
+| Résumé             | `public/resume/`                   | `.pdf`                           | `resumeFile` in `profile.yaml`            |
+| Video              | `public/videos/`                   | `.mp4`, `.webm`                  | `media.sources` in `demos.yaml`           |
+| Poster             | `public/images/`                   | `.jpg`, `.jpeg`, `.png`, `.webp` | `media.poster` in `demos.yaml`            |
+| Captions           | `public/videos/`                   | `.vtt`                           | `media.captions` in `demos.yaml`          |
+| GIF                | `public/images/`                   | `.gif`                           | `media.src` in `demos.yaml`               |
+| GIF still          | `public/images/`                   | `.png`, `.jpg`, `.jpeg`, `.webp` | `media.still` in `demos.yaml`             |
+| Project screenshot | `public/images/projects/<folder>/` | `.webp`, `.png`, `.jpg`, `.jpeg` | `showcase[].image.src` in `projects.yaml` |
 
 Use lowercase file names with single hyphens between words and lowercase extensions. This is required
 for everything except the portrait, and recommended for that too. The case must match exactly: a
-mismatch can work on Windows but fail on Linux. Subfolders are not allowed, except for the portrait.
+mismatch can work on Windows but fail on Linux. Subfolders are not allowed, except for the portrait and project screenshots (one folder per project, in
+`public/images/projects/`).
 
-Validation checks that portrait, résumé and demonstration files exist inside `public/`. Except for the first few
+Validation checks that portrait, résumé, demonstration and project screenshot files exist inside `public/`. Except for the first few
 bytes of the PDF, it does not check file contents, sizes or playback.
 
 ### Portrait
@@ -789,9 +935,22 @@ PDF public.
 
 ### Project media
 
-Projects do not have a screenshot or image field. A project can have a text `illustration`, and a
-linked demonstration with a video or GIF. Case studies and articles cannot include images. Adding
-project screenshots would need an application change.
+A project can have feature previews with screenshots (`showcase`, see
+[Feature previews](#feature-previews-showcase)), a text `illustration`, and a linked demonstration with a
+video or GIF. Case studies and articles cannot include images.
+
+For ScriptBoard, the suggested screenshot files are (none of them exists yet):
+
+```text
+public/images/projects/scriptboard/
+  app-overview.webp
+  smart-paste.webp
+  smart-favorites.webp
+  sanitizer.webp
+```
+
+Add each one to the matching preview in `projects.yaml`, for example
+`image: { src: /images/projects/scriptboard/app-overview.webp, alt: … }`.
 
 ### Video
 
@@ -1151,21 +1310,21 @@ article page and where the article is listed as related. At least one article mu
 | `education[0].institution`   | `[PLACEHOLDER: Institution]`             | Where you earned it     | Text; or set `education: []`                               | Optional | Résumé   |
 | `education[0].completed`     | `[PLACEHOLDER: Year]`                    | When you finished       | `YYYY-MM`, or a quoted year (`"YYYY"`); or delete the line | Optional | Résumé   |
 
-### `content/case-studies/clipboard-security-sanitizer.md` (11)
+### `content/case-studies/clipboard-security-sanitizer.md` (9)
 
-| Field or section                       | Current value                                                                                            | What to supply                | Format and rules                                                              | Class    | Shown on   |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
-| `## Overview (line 16)`                | `[PLACEHOLDER: Two or three sentences on what the tool does today and who it is for.]`                   | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Problem (line 20)`                 | `[PLACEHOLDER: The problem this project solves: what leaks, where, and why existing tools fall short.]`  | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Requirements (line 24)`            | `[PLACEHOLDER: The functional and non-functional requirements you designed against, as a short list.]`   | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## System architecture (line 28)`     | `[PLACEHOLDER: How the components fit together. Expand on the outline above with real component names.]` | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Implementation approach (line 32)` | `[PLACEHOLDER: The key implementation decisions and why you made them.]`                                 | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Technical challenges (line 36)`    | `[PLACEHOLDER: One or two hard problems you hit and how you debugged and solved them.]`                  | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Engineering trade-offs (line 40)`  | `[PLACEHOLDER: The alternatives you considered and what you gave up with the option you chose.]`         | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Testing strategy (line 44)`        | `[PLACEHOLDER: How the detection rules and the application are tested, and what the tests cover.]`       | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Results (line 48)`                 | `[PLACEHOLDER: Measured outcomes only. Link each number to its evidence or leave it out.]`               | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Known limitations (line 52)`       | `[PLACEHOLDER: What the tool does not handle yet, stated plainly.]`                                      | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Future improvements (line 56)`     | `[PLACEHOLDER: Planned work, clearly labeled as planned.]`                                               | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+Restructured for the ScriptBoard presentation in REVAMP_02.2 (it replaced 11 earlier placeholder sections).
+
+| Field or section                                   | What to supply                                                        | Format and rules                                                              | Class    | Shown on   |
+| -------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
+| `## Product overview (line 19)`                    | What ScriptBoard is, who it is for and which problems it solves today | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Application interface (line 23)`               | The main window and how it is organized                               | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Smart Paste (line 27)`                         | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Smart Favorites & Command History (line 31)`   | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Security Sanitizer (line 35)`                  | What it detects and redacts, how it is triggered                      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Technical architecture (line 39)`              | How the shell, interface and native side fit together                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Engineering challenges (line 43)`              | Hard problems and how you solved them                                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Testing and performance (line 47)`             | How it is tested and what was measured, with evidence                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Technical decisions and limitations (line 51)` | Alternatives, trade-offs and what it does not handle yet              | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
 
 ### `content/case-studies/ai-resume-workspace.md` (5)
 

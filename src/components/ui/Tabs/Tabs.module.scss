@@ -1,0 +1,64 @@
+@use "@/styles/vars" as vars;
+
+// The tab row above the panels. The panels track takes any height the parent
+// gives it, so a parent can size the component and the tabs stay on top.
+.tabs {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: vars.$spacingSm;
+  min-width: 0;
+}
+
+// A restrained text-tab row on a hairline, not a row of buttons.
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid vars.$subBorder;
+}
+
+.tab {
+  min-height: vars.$minimumTouchTarget;
+  margin-bottom: -1px;
+  padding: vars.$spacingXs vars.$spacingMd;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+  cursor: pointer;
+  transition:
+    border-color vars.$transitionFast vars.$transitionEase,
+    color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    color: vars.$textPrimary;
+  }
+}
+
+// aria-selected tells screen readers; sighted users get the underline and the
+// brighter text, so color is never the only signal.
+.isSelected {
+  border-bottom-color: vars.$borderActive;
+  color: vars.$textPrimary;
+}
+
+// Every panel sits in the same cell; the stack is as tall as the tallest, so the
+// height never changes when another tab is chosen.
+.panels {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+// A grid, so the panel's content can fill the height the stack gives it.
+.panel {
+  display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.isHidden {
+  visibility: hidden;
+}

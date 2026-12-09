@@ -1,26 +1,29 @@
 # Interface copy for the overview homepage (src/app/page.tsx).
 # Facts about you live in content/data/ (profile, metrics, skills, experience, projects).
 # Link destinations must be internal paths. Each project links to its own case
-# study at /projects/<slug>.
+# study at /projects/<slug>; the hero's primary action and the Case Studies
+# navigation item lead to the full catalog.
 
 profile:
   portraitPlaceholderLabel: Portrait coming soon
   primaryAction:
     label: Explore my work
     href: /projects
-  # Shown only when content/data/socials.yaml has a real GitHub URL.
-  githubActionLabel: View on GitHub
+  secondaryAction:
+    label: View résumé
+    href: /resume
 
 metrics:
-  # The accessible name of the metrics card, which has no visible heading.
+  # The accessible name of the metrics grid, which has no visible heading.
   # The verified label and the placeholder value are shared: copy/common.yaml → evidence.
   label: Engineering metrics
 
+# The skills selection and its optional logos are in data/skills.yaml.
 techStack:
-  title: Tech Stack
+  title: Core Skills
   action:
-    label: See how I use them
-    href: /projects
+    label: View all skills
+    href: /resume
 
 experience:
   title: Experience
@@ -29,16 +32,10 @@ experience:
     href: /resume
 
 # Project labels (status, technologies, actions) are shared with the case study
-# pages in copy/projects.yaml; the illustration belongs to the project in data/projects.yaml.
+# pages in copy/projects.yaml; the feature previews (showcase) and the illustration
+# belong to the project in data/projects.yaml.
 featuredProject:
   eyebrow: Featured project
-
-moreProjects:
-  title: More Projects
-  description: Additional engineering work and experiments.
-  action:
-    label: Browse all projects
-    href: /projects
 
 philosophy:
   title: Engineering Philosophy

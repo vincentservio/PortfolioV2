@@ -41,7 +41,11 @@ export default function WritingPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title={copy.catalog.title} description={copy.catalog.description} />
+      <PageHeader
+        sectionLabel={copy.catalog.eyebrow}
+        title={copy.catalog.title}
+        description={copy.catalog.description}
+      />
 
       <ArticleCard
         {...getCardProps(featuredArticle)}

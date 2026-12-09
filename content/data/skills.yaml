@@ -1,38 +1,70 @@
-# Technical skills: the one source for the overview "Tech Stack" card and the
+# Technical skills: the one source for the overview "Core Skills" card and the
 # résumé. List only technologies you use in real work; no levels, percentages or
-# years. Each skill name appears once, in one group. During development each
-# placeholder is shown as its short description.
+# years. Each skill name appears once, in one group.
 #
 # groups:   shown on the résumé, in order. Add, rename or remove groups freely.
 # overview: the short selection for the overview card; each name must also be in a group.
+# logos:    optional. A technology logo beside a skill name on the overview, keyed
+#           by the exact skill name, for example:
+#             logos:
+#               TypeScript: typescript   # public/images/technologies/typescript.svg
+#           Add a logo only after checking the brand's logo rules.
+#           See docs/OWNER_CONTENT_GUIDE.md, "Technology logos".
 
 groups:
   - id: languages
     label: Programming languages
     skills:
-      - "[PLACEHOLDER: Language]"
+      - JavaScript (ES6+)
+      - TypeScript
+      - Python
+      - SQL
+      - HTML5
+      - CSS
   - id: frontend
-    label: Frontend development
+    label: Frontend technologies
     skills:
-      - "[PLACEHOLDER: Framework]"
-  - id: databases
-    label: Databases
+      - React
+      - Next.js
+      - Redux
+      - Tailwind CSS
+      - GraphQL
+      - Storybook
+  - id: backend
+    label: Backend and API development
     skills:
-      - "[PLACEHOLDER: Database]"
-  - id: testing
-    label: Testing and quality
-    skills:
-      - "[PLACEHOLDER: Testing]"
+      - Node.js
+      - Ruby on Rails
+      - FastAPI
+      - LLM APIs
+      - REST APIs
+      - PostgreSQL
+      - OAuth 2.0
   - id: infrastructure
-    label: Infrastructure
+    label: Cloud and development tools
     skills:
-      - "[PLACEHOLDER: Cloud]"
-      - "[PLACEHOLDER: CI/CD]"
+      - AWS (S3, EC2, Lambda)
+      - Docker
+      - Infrastructure as Code (IaC)
+      - Buildkite
+      - Git
+      - GitHub Actions
+  - id: testing
+    label: Testing, analytics and observability
+    skills:
+      - Jest
+      - React Testing Library
+      - Cypress
+      - Postman
+      - Datadog
+      - Amplitude
+      - Web Vitals
+      - WCAG
 
 overview:
-  - "[PLACEHOLDER: Language]"
-  - "[PLACEHOLDER: Framework]"
-  - "[PLACEHOLDER: Database]"
-  - "[PLACEHOLDER: Testing]"
-  - "[PLACEHOLDER: Cloud]"
-  - "[PLACEHOLDER: CI/CD]"
+  - TypeScript
+  - React
+  - Next.js
+  - Node.js
+  - Python
+  - GraphQL

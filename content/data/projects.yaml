@@ -9,10 +9,14 @@
 # content/case-studies/<slug>.md. The page /projects/<slug> is generated at build time.
 #
 # status:        planned | inDevelopment | completed
+# icon:          optional; shown beside the name on the overview card: shield | layers |
+#                laptop | gauge | workflow | document | terminal | database | assistant
 # categories:    ids from the categories list below
 # isFeatured:    exactly one project; it gets the large card on the overview and the catalog
 # repositoryUrl: optional; only a real, public https:// repository
 # illustration:  optional before-and-after example drawn from text (never a screenshot)
+# showcase:      optional feature previews on the featured card (up to 4); see the owner
+#                content guide, "Feature previews". Only availability: confirmed is shown.
 # architecture:  optional outline shown as a simple diagram on the case study page
 #
 # Each project is a claim (docs/CLAIMS_LEDGER.md). The names, summaries and
@@ -28,6 +32,10 @@ categories:
     label: Security
   - id: developer-tools
     label: Developer Tools
+  - id: productivity
+    label: Developer Productivity
+  - id: desktop
+    label: Desktop Applications
   - id: full-stack
     label: Full-Stack
   - id: testing
@@ -42,11 +50,14 @@ overview:
   - response-lab
 
 projects:
+  # The slug keeps the existing addresses (/projects/clipboard-security-sanitizer) and
+  # the links from demos.yaml and articles.yaml; the product is presented as ScriptBoard.
   - slug: clipboard-security-sanitizer
-    name: Clipboard Security Sanitizer
+    name: ScriptBoard
+    icon: terminal
     summary: >-
-      A privacy-first tool that detects and redacts sensitive information in your
-      clipboard before it reaches AI tools, websites or other applications.
+      A developer-focused clipboard workspace to streamline repetitive workflows,
+      transform copied content, organize snippets and protect sensitive information.
     status: inDevelopment
     technologies:
       - Rust
@@ -54,10 +65,38 @@ projects:
       - Security
       - Testing
     categories:
+      - productivity
+      - desktop
       - security
-      - developer-tools
     isFeatured: true
     claimStatus: placeholder
+    # Feature previews beside the card's text. Only availability: confirmed is ever
+    # shown; set it only after using the feature in the application yourself.
+    # Add a screenshot with image: { src: /images/projects/scriptboard/<file>.webp, alt: … }
+    # once the file is in public/; until then the preview shows a placeholder.
+    showcase:
+      - id: app-ui
+        label: App UI
+        description: >-
+          The clipboard history window: typed, formatted clips with search, content-type
+          filters and pins.
+        availability: confirmed
+      - id: smart-paste
+        label: Smart Paste
+        description: Copying a structured object and converting it into a TypeScript type.
+        availability: unconfirmed
+      - id: smart-favorites
+        label: Favorites
+        description: >-
+          Frequently copied content and developer commands, ranked by use, with search and
+          filters.
+        availability: unconfirmed
+      - id: sanitizer
+        label: Sanitizer
+        description: >-
+          Secrets and personal data in copied text replaced with labelled markers before
+          pasting.
+        availability: confirmed
     illustration:
       windowTitle: Clipboard Sanitizer
       inputLabel: Clipboard input
@@ -92,6 +131,7 @@ projects:
 
   - slug: ai-resume-workspace
     name: AI Resume Workspace
+    icon: laptop
     summary: >-
       An AI-assisted résumé management system with controlled editing, version
       history and human approval.
@@ -107,6 +147,7 @@ projects:
 
   - slug: response-lab
     name: ResponseLab
+    icon: layers
     summary: >-
       An API response stress lab for testing frontend resilience against failures,
       delays and edge cases.

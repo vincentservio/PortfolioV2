@@ -25,6 +25,7 @@ import styles from "./page.module.scss";
 const WALKTHROUGH_HEADING_ID = "demo-walkthrough";
 const TRANSCRIPT_HEADING_ID = "demo-transcript";
 const RELATED_HEADING_ID = "demo-related";
+const DETAILS_HEADING_ID = "demo-details";
 
 interface DemoPageProps {
   params: Promise<{ slug: string }>;
@@ -116,6 +117,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
   return (
     <div className={styles.page}>
       <PageHeader
+        sectionLabel={copy.detail.eyebrow}
         title={demo.title}
         description={demo.summary}
         backAction={copy.detail.backAction}
@@ -125,7 +127,10 @@ export default async function DemoPage({ params }: DemoPageProps) {
         <div className={styles.workspace}>
           {media}
           <div className={styles.sidebar}>
-            <Card className={styles.details}>
+            <Card as="section" aria-labelledby={DETAILS_HEADING_ID} className={styles.details}>
+              <h2 id={DETAILS_HEADING_ID} className={styles.detailsTitle}>
+                {copy.detail.detailsTitle}
+              </h2>
               {details}
               {caseStudyAction}
             </Card>

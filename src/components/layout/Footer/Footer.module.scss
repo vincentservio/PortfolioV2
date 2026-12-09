@@ -26,7 +26,8 @@
 }
 
 .name {
-  color: vars.$textSecondary;
+  color: vars.$textPrimary;
   font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightSemibold;
   overflow-wrap: anywhere;
 }

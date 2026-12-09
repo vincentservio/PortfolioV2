@@ -1,6 +1,8 @@
 @use "@/styles/vars" as vars;
 
-$tableOfContentsWidth: 240px;
+// The rail beside the reading column: the table of contents and, on case studies and
+// articles (REVAMP_03), a details card above it.
+$tableOfContentsWidth: 288px;
 
 // Mobile and tablet: the introduction, then the table of contents, then the content.
 // From $desktopLarge the table of contents is a sticky column on the right that

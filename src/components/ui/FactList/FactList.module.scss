@@ -34,8 +34,12 @@
   gap: vars.$spacingMd;
 }
 
+// The name on its own line, its values wrapping beside each other below it (REVAMP_03:
+// several tags fit a narrow rail without one per line).
 .stacked .fact {
-  display: grid;
-  gap: vars.$spacingXs;
-  justify-items: start;
+  gap: vars.$spacingXs vars.$spacingSm;
+}
+
+.stacked .term {
+  flex-basis: 100%;
 }

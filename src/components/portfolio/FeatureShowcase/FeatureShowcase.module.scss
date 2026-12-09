@@ -1,0 +1,66 @@
+@use "@/styles/vars" as vars;
+
+// Below $desktop the preview sits under the text and each frame is 16:9.
+// From $desktop it sits beside the text and fills the height the card already has
+// (FeaturedProject stretches its preview slot): contain: size keeps the showcase
+// from adding height of its own, so switching previews, or adding screenshots of
+// any shape, never makes the card taller.
+.showcase {
+  display: grid;
+  min-width: 0;
+
+  @media (min-width: vars.$desktop) {
+    flex: 1;
+    min-height: 0;
+    contain: size;
+  }
+}
+
+.figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: vars.$spacingSm;
+  min-width: 0;
+  min-height: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$background;
+  box-shadow: vars.$shadowElevated;
+
+  @media (min-width: vars.$desktop) {
+    aspect-ratio: auto;
+  }
+}
+
+// The placeholder fills the frame instead of keeping its own 16:9 shape.
+.frame .placeholder {
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs vars.$spacingMd;
+  align-items: center;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeXs;
+  line-height: vars.$lineHeightNormal;
+}
+
+.recording {
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightMedium;
+}

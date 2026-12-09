@@ -8,7 +8,9 @@ alwaysApply: true
 - Authoritative docs: `docs/PRODUCT_REQUIREMENTS.md`, `docs/ENGINEERING_STANDARDS.md`, `docs/BUILD_ORDER.md`.
 - Implement only the currently authorized phase in `docs/BUILD_ORDER.md`. Never start the next phase or a
   post-MVP feature (`docs/POST_MVP_ROADMAP.md`) without explicit authorization.
-- Do not redesign approved screens (`docs/references/`).
+- Do not redesign approved screens. V2 (`docs/references/v2/`, desktop `overview.png` authoritative) is the
+  active direction; the V1 images elsewhere in `docs/references/` are history. The revamp runs in phases
+  (`docs/design-v2/REVAMP_BUILD_ORDER.md`); implement only the authorized one.
 - Keep it simple: no speculative abstractions, layers, empty directories, barrel files or generic `utils`.
 
 ## Dependencies

@@ -21,6 +21,12 @@
   }
 }
 
+.methods {
+  display: grid;
+  gap: vars.$spacingSm;
+  align-content: start;
+}
+
 .subheading {
   margin-top: vars.$spacingLg;
   margin-bottom: vars.$spacingSm;

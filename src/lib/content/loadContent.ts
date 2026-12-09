@@ -1,4 +1,4 @@
-import { closeSync, openSync, readSync } from "node:fs";
+import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import path from "node:path";
 
 import { CONTENT_FILES, isPublicFile, PUBLIC_DIRECTORY, readContentFile } from "./contentFiles";
@@ -25,9 +25,11 @@ import {
   type ContactCopy,
   type Qualifications,
   type ResumeCopy,
+  type ShowcasePreview,
   type Skills,
   type SocialLink,
   type WritingCopy,
+  getDemoPath,
 } from "./schemas";
 
 // Server-only module: it reads the filesystem at build time. Import it from
@@ -116,6 +118,72 @@ export function getProjectMetrics(slug: string): Metric[] {
 /** The short skills selection shown on the overview. */
 export function getTechnologies(): string[] {
   return readContentFile(CONTENT_FILES.skills).overview;
+}
+
+/** A skill on the overview, with the public path of its logo, or null for text only. */
+export interface OverviewSkill {
+  name: string;
+  logoSrc: string | null;
+}
+
+/** Technology logos live here, as public/images/technologies/<logo>.svg. */
+export const TECHNOLOGY_LOGO_DIRECTORY = "/images/technologies";
+const MAX_LOGO_BYTES = 32 * 1024;
+
+// A logo must be a plain drawing. Anything that can run code, load another file
+// or reach the network is rejected, even though browsers do not run scripts in
+// an SVG shown with <img>: the file is also served on its own, where they would.
+const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
+  [/<script/i, "a <script> element"],
+  [/<foreignObject/i, "a <foreignObject> element"],
+  [/<(?:iframe|embed|object|image|audio|video|a)\b/i, "an embedded or linked element"],
+  [/\son[a-z]+\s*=/i, "an event handler attribute (on…=)"],
+  [/(?:href|src)\s*=\s*["']?(?!#)/i, "a reference to another file or URL"],
+  [/url\(\s*["']?(?!#)/i, "a url() reference to another file or URL"],
+  [/@import/i, "an @import rule"],
+  [/javascript:/i, "a javascript: URL"],
+  [/<!(?:DOCTYPE|ENTITY)/i, "a DOCTYPE or ENTITY declaration"],
+];
+
+/** Why an SVG source is not a safe, static logo, or null when it is. */
+export function findUnsafeSvgContent(source: string): string | null {
+  if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg[\s>]/.test(source)) {
+    return "it does not start with an <svg> element";
+  }
+  for (const [pattern, description] of UNSAFE_SVG_PATTERNS) {
+    if (pattern.test(source)) return `it contains ${description}`;
+  }
+  return null;
+}
+
+/**
+ * The public path of a configured technology logo. A logo that is missing,
+ * too large or not a safe, static SVG fails the build with the reason.
+ */
+export function checkTechnologyLogo(skill: string, logo: string): string {
+  const logoSrc = `${TECHNOLOGY_LOGO_DIRECTORY}/${logo}.svg`;
+  const source = `content/${CONTENT_FILES.skills.path}: logos["${skill}"] "${logo}"`;
+  if (!isPublicFile(logoSrc)) {
+    throw new ContentError(`${source}: public${logoSrc} does not exist (add the SVG file first)`);
+  }
+  const svg = readFileSync(path.join(PUBLIC_DIRECTORY, logoSrc), "utf8");
+  if (Buffer.byteLength(svg) > MAX_LOGO_BYTES) {
+    throw new ContentError(`${source}: public${logoSrc} is larger than 32 KB`);
+  }
+  const problem = findUnsafeSvgContent(svg);
+  if (problem) {
+    throw new ContentError(`${source}: public${logoSrc} is not a safe static SVG (${problem})`);
+  }
+  return logoSrc;
+}
+
+/** The overview's skills selection, each with its logo when one is configured. */
+export function getOverviewSkills(): OverviewSkill[] {
+  const { overview, logos = {} } = readContentFile(CONTENT_FILES.skills);
+  return overview.map((name) => {
+    const logo = logos[name];
+    return { name, logoSrc: logo ? checkTechnologyLogo(name, logo) : null };
+  });
 }
 
 /** Every skill, in its groups, for the résumé. */
@@ -221,6 +289,61 @@ export function getDemo(slug: string): Demo | undefined {
 /** The first demonstration of a project, used for the project's "demo" link. */
 export function getDemoForProject(projectSlug: string): Demo | undefined {
   return getDemos().find((demo) => demo.project === projectSlug);
+}
+
+/**
+ * One message per broken reference in a project's feature previews: a screenshot
+ * that is not in public/, or a demo that is unknown or shows another project.
+ * Unconfirmed previews are checked too, so they are ready when confirmed.
+ */
+export function findShowcaseReferenceErrors(project: Project, demos: Demo[]): string[] {
+  const source = `content/${CONTENT_FILES.projects.path}: "${project.slug}" showcase`;
+  return (project.showcase ?? []).flatMap((feature) => {
+    const errors: string[] = [];
+    if (feature.image && !isPublicFile(feature.image.src)) {
+      errors.push(
+        `${source} "${feature.id}" refers to "${feature.image.src}", which is not in public/`,
+      );
+    }
+    if (feature.demo) {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      if (!demo) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" is not a demonstration slug`,
+        );
+      } else if (demo.project !== project.slug) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" shows the project "${demo.project}"`,
+        );
+      }
+    }
+    return errors;
+  });
+}
+
+/**
+ * The feature previews a project's card may show: only those the owner has
+ * confirmed, in content order, each with its recording's address once that
+ * recording is available. A broken screenshot or demo reference fails the build,
+ * so a broken image or link is never published.
+ */
+export function getShowcasePreviews(project: Project): ShowcasePreview[] {
+  const demos = getDemos();
+  const errors = findShowcaseReferenceErrors(project, demos);
+  if (errors.length > 0) throw new ContentError(errors.join("\n"));
+
+  return (project.showcase ?? [])
+    .filter((feature) => feature.availability === "confirmed")
+    .map((feature) => {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      return {
+        id: feature.id,
+        label: feature.label,
+        description: feature.description,
+        image: feature.image ?? null,
+        recordingHref: demo?.availability === "available" ? getDemoPath(demo.slug) : null,
+      };
+    });
 }
 
 export function getWritingCopy(): WritingCopy {

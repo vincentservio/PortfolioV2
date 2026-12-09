@@ -70,6 +70,14 @@ readable as sample text.
 The three project records (names, summaries, technologies, status) come from the approved design reference
 and are **not yet confirmed by the owner**, so each is `claimStatus: placeholder` and blocks release.
 
+**Feature previews (REVAMP_02.2).** The featured record is presented as ScriptBoard, with the owner-supplied
+name and summary (shortened so the card keeps its height). Each `showcase` entry carries its own
+`availability`: only `confirmed` previews are published. App UI and Sanitizer are `confirmed`: both were
+checked in the ScriptBoard repository (commit `6a4183a`) during the SCRIPTBOARD_SHOWCASE_01 audit. Smart
+Paste and Smart Favorites are `unconfirmed`, because no implementation was found in that repository; they
+stay off every page until the owner confirms them in the running application. No screenshot exists yet;
+each confirmed preview shows a labelled placeholder.
+
 ## Media
 
 Never present generated portraits, generated screenshots or nonexistent recordings as real.
@@ -80,6 +88,9 @@ shown as an accessible placeholder state.
 
 Record each published claim here when it is introduced (BUILD_ORDER_03 onward).
 
-| Claim                                    | File | Status | Evidence | Date verified |
-| ---------------------------------------- | ---- | ------ | -------- | ------------- |
-| _(none yet: all content is placeholder)_ |      |        |          |               |
+| Claim                                          | File                                       | Status   | Evidence                 | Date verified |
+| ---------------------------------------------- | ------------------------------------------ | -------- | ------------------------ | ------------- |
+| 1.5M+ daily users on the platform              | `data/metrics.yaml` (`daily-users`)        | reported | Owner's résumé (FanDuel) | —             |
+| ~70% of FanDuel's app portfolio contributed to | `data/metrics.yaml` (`portfolio-reach`)    | reported | Owner's résumé (FanDuel) | —             |
+| 85%+ unit test coverage with Jest              | `data/metrics.yaml` (`unit-test-coverage`) | reported | Owner's résumé (FanDuel) | —             |
+| Fewer than 15 rewards transfer errors per day  | `data/metrics.yaml` (`rewards-errors`)     | reported | Owner's résumé (FanDuel) | —             |

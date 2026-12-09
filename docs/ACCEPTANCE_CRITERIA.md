@@ -272,6 +272,39 @@ real Safari and devices, compression, release check in the deployment workflow).
 | Layout defects corrected  | With finished content, a tall photograph and public evidence links made the overview too tall at three of the six sizes; regression tests fail on the old styles                        |
 | Content guidance          | `demos.yaml` comments, neutral demonstration and case study copy, and the required portrait                                                                                             |
 
+## REVAMP_02 — V2 design system, application shell and Overview
+
+**Status:** implemented on `design/portfolio-v2`, awaiting review (2026-12-02). Not committed. Report:
+`docs/reviews/REVAMP_02_IMPLEMENTATION_REPORT.md`.
+
+| Criterion            | Evidence                                                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gate 0               | All 19 V2 images present and inspected; measurements in `design-v2/DESIGN_SPEC.md` (section 1)                                                                                            |
+| V2 tokens            | `_vars.scss` palette, radii, headline size, retired emerald tokens removed; every text pairing AA (`DESIGN_SYSTEM.md`, Contrast)                                                          |
+| Shell                | Initials mark, centered links with cyan current underline, outlined contact action, five destinations, footer separators; window behavior unchanged (`application-window.spec.ts`)        |
+| Overview composition | Open hero + open 2 × 2 metrics; sidebar (Core Skills, Experience) beside featured project and lower row; More Projects removed; catalog reachable (`page.test.tsx`, `responsive.spec.ts`) |
+| Containment          | Six targets fit with placeholder, completed and focused-launch content (`overview-dashboard.spec.ts` run against each); 1366 × 768 scrolls inside main                                    |
+| Lower row            | 0, 1 and 2 supporting projects leave no gap (browser test) and no empty card (scenario tests)                                                                                             |
+| Headline highlight   | Optional `headlineHighlight`, validated against the headline; h1 name unchanged (scenario and release-check tests)                                                                        |
+| Technology logos     | Optional `skills.yaml` `logos`; missing, unsafe, non-SVG, unknown-skill, placeholder-skill and invalid-name logos rejected with actionable messages; text fallback; local only            |
+| Logo licensing       | Sources, licenses and brand rules in `design-v2/TECHNOLOGY_LOGOS.md`; no logo committed                                                                                                   |
+| Regression           | `pnpm check` exit 0 (424 Vitest, 189 Playwright); release check unchanged (119 placeholders, 3 drafts); `pnpm audit` unchanged (1 critical, cross-spawn)                                  |
+| Content restored     | All 25 content files match their checksums after the fixture builds; `public/` absent; export contains no fixture                                                                         |
+
+## REVAMP_02.1 — Targeted Overview visual refinement
+
+**Status:** implemented, awaiting review (2026-12-02). Report: `docs/reviews/REVAMP_02_1_REPORT.md`.
+
+| Criterion        | Evidence                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Content width    | 91.0 % from 1280 to 1680 px, 1640 px cap (85.4 % at 1920); header, main and footer edges identical at every size (measured) |
+| Featured surface | Opaque surface under a faint tint; the border gradient no longer shows through                                              |
+| Core Skills      | Aligned logo + name grid (2 columns at 1440, 3 where wider), no pills; validation, fallback and licensing unchanged         |
+| Project icons    | Optional `icon` per project (fixed set), decorative inside the h3; catalog unchanged; invalid icon rejected                 |
+| Evidence badge   | Accessible name, visible focus, 44 px target, label shown on keyboard focus and hover (browser test)                        |
+| Containment      | Six targets fit with placeholder, completed and focused-launch content                                                      |
+| Regression       | `pnpm check` exit 0; release check and audit unchanged; content restored by checksum                                        |
+
 ## Later phases
 
 Each phase adds its own section when it is authorized. The criteria that apply to every screen:
@@ -282,3 +315,17 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 - All copy comes from YAML or Markdown, and all styling comes from SCSS that uses the tokens.
 - Has a shareable URL and is generated statically.
 - Lighthouse mobile performance is at least 95, measured on the production export with the configuration recorded (BUILD_ORDER_09).
+
+## REVAMP_03 — Secondary screens (V2)
+
+**Status:** implemented, awaiting review (2026-12-09). Report: `docs/reviews/REVAMP_03_REPORT.md`.
+
+| Criterion                   | Evidence                                                                                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared introduction         | Every secondary page shows its section label from content above the h1 (`PageHeader sectionLabel`)                                                                         |
+| Case study media            | Confirmed previews, else illustration, else placeholder; unconfirmed previews never shown (`contentScenarios.test.tsx`)                                                    |
+| Case study and article rail | Facts card above the table of contents, beside the reading column at 1440 px, contents in the first window; facts before contents on a phone (`layout-refinement.spec.ts`) |
+| Demonstration workspace     | Media first and about two thirds beside the details from 1280 px; stacked on a phone (`layout-refinement.spec.ts`)                                                         |
+| No horizontal overflow      | Every route at 390 and 320 px (`responsive.spec.ts`, screenshot review)                                                                                                    |
+| Overview unchanged          | Revised containment (four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll) passes; Overview pixels unchanged                                                        |
+| Content integrity           | Owner YAML/Markdown byte-identical apart from new interface labels; no invented facts or assets                                                                            |

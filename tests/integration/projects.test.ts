@@ -4,12 +4,14 @@ import {
   getCaseStudy,
   getMetrics,
   getProject,
+  findShowcaseReferenceErrors,
   getProjects,
+  getShowcasePreviews,
   withoutPrivateEvidence,
 } from "@/lib/content/loadContent";
 import { ContentError, parseContent } from "@/lib/content/parseContent";
 import { findContentReferenceErrors } from "@/lib/content/releaseChecks";
-import { metricsSchema, projectsSchema } from "@/lib/content/schemas";
+import { metricsSchema, projectsSchema, type Demo, type Project } from "@/lib/content/schemas";
 
 // The real project content, read through the same loaders the pages use. The
 // release rules for it are tested with synthetic content in releaseCheck.test.ts.
@@ -109,5 +111,69 @@ describe("private evidence", () => {
     const loaded = [...getMetrics(), ...getProjects().projects];
 
     for (const record of loaded) expect(record).not.toHaveProperty("evidenceNote");
+  });
+});
+
+// REVAMP_02.2: the references in a project's feature previews, checked against
+// the real public/ folder and synthetic demonstrations.
+describe("feature preview references", () => {
+  const project: Project = {
+    slug: "response-lab",
+    name: "ResponseLab",
+    summary: "An API response stress lab.",
+    status: "planned",
+    technologies: ["TypeScript"],
+    categories: ["testing"],
+    isFeatured: true,
+    claimStatus: "reported",
+    showcase: [
+      {
+        id: "workspace",
+        label: "Workspace",
+        description: "The main window.",
+        availability: "unconfirmed",
+        image: { src: "/images/projects/response-lab/does-not-exist.webp", alt: "Main window" },
+        demo: "other-project-demo",
+      },
+      {
+        id: "export",
+        label: "Export",
+        description: "Exporting a report.",
+        availability: "confirmed",
+        demo: "removed-demo",
+      },
+    ],
+  };
+  const demos: Demo[] = [
+    {
+      slug: "other-project-demo",
+      project: "another-project",
+      title: "Another project",
+      summary: "A synthetic recording.",
+      availability: "planned",
+    },
+  ];
+
+  it("names a missing screenshot, a demo of another project and an unknown demo", () => {
+    const source = 'content/data/projects.yaml: "response-lab" showcase';
+    expect(findShowcaseReferenceErrors(project, demos)).toEqual([
+      `${source} "workspace" refers to "/images/projects/response-lab/does-not-exist.webp", which is not in public/`,
+      `${source} "workspace": demo "other-project-demo" shows the project "another-project"`,
+      `${source} "export": demo "removed-demo" is not a demonstration slug`,
+    ]);
+  });
+
+  it("finds nothing to report for a project without previews", () => {
+    expect(findShowcaseReferenceErrors({ ...project, showcase: undefined }, demos)).toEqual([]);
+  });
+
+  it("publishes only confirmed previews from the real content, each with a real screenshot or none", () => {
+    const { featuredProject } = getProjects();
+    const previews = getShowcasePreviews(featuredProject);
+    const confirmedIds = (featuredProject.showcase ?? [])
+      .filter((feature) => feature.availability === "confirmed")
+      .map((feature) => feature.id);
+
+    expect(previews.map((preview) => preview.id)).toEqual(confirmedIds);
   });
 });

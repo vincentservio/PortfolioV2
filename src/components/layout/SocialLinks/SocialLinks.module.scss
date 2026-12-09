@@ -6,11 +6,22 @@
   gap: vars.$spacingXs vars.$spacingLg;
   padding: 0;
   list-style: none;
+
+  // Desktop: hairline separators between the links, as in the reference footer.
+  @media #{vars.$applicationWindow} {
+    gap: 0;
+
+    > li + li {
+      margin-left: vars.$spacingLg;
+      padding-left: vars.$spacingLg;
+      border-left: 1px solid vars.$border;
+    }
+  }
 }
 
 .link {
   display: inline-flex;
-  gap: vars.$spacingXs;
+  gap: vars.$spacingSm;
   align-items: center;
   min-height: vars.$minimumTouchTarget;
   color: vars.$textSecondary;
@@ -18,7 +29,7 @@
   transition: color vars.$transitionFast vars.$transitionEase;
 
   &:hover {
-    color: vars.$mint;
+    color: vars.$cyan;
   }
 }
 

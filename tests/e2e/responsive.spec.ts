@@ -69,7 +69,7 @@ for (const width of REVIEW_WIDTHS) {
   });
 }
 
-test.describe("overview bento grid", () => {
+test.describe("overview layout", () => {
   // The page shows placeholder markers as their short descriptions.
   const profile = formatContentForDisplay(getProfile());
   const copy = getOverviewCopy();
@@ -84,7 +84,7 @@ test.describe("overview bento grid", () => {
     return box;
   }
 
-  test("matches the reference rows on desktop", async ({ page }) => {
+  test("matches the V2 reference composition on desktop", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
@@ -93,17 +93,26 @@ test.describe("overview bento grid", () => {
     const techStackBox = await getRegionBox(page, copy.techStack.title);
     const experienceBox = await getRegionBox(page, copy.experience.title);
     const featuredBox = await getRegionBox(page, featuredProject.name);
+    const philosophyBox = await getRegionBox(page, copy.philosophy.title);
 
-    // Row 1: profile, metrics and tech stack side by side.
-    expect(metricsBox.y).toBeCloseTo(profileBox.y, 0);
-    expect(techStackBox.y).toBeCloseTo(profileBox.y, 0);
+    // Top: the open hero with the metrics beside it.
     expect(metricsBox.x).toBeGreaterThan(profileBox.x + profileBox.width);
-    expect(techStackBox.x).toBeGreaterThan(metricsBox.x + metricsBox.width);
+    expect(metricsBox.y).toBeLessThan(profileBox.y + profileBox.height);
 
-    // Row 2: experience beside the wider featured project.
-    expect(experienceBox.y).toBeGreaterThan(profileBox.y + profileBox.height);
-    expect(featuredBox.y).toBeCloseTo(experienceBox.y, 0);
-    expect(featuredBox.width).toBeGreaterThan(experienceBox.width * 1.5);
+    // Below: core skills above experience in the sidebar, beside the wider
+    // featured project; the philosophy card sits under the featured project.
+    expect(techStackBox.y).toBeGreaterThan(profileBox.y + profileBox.height);
+    expect(featuredBox.y).toBeCloseTo(techStackBox.y, 0);
+    expect(experienceBox.y).toBeGreaterThan(techStackBox.y + techStackBox.height);
+    expect(experienceBox.x).toBeCloseTo(techStackBox.x, 0);
+    expect(featuredBox.x).toBeGreaterThan(techStackBox.x + techStackBox.width);
+    expect(featuredBox.width).toBeGreaterThan(techStackBox.width * 1.5);
+    expect(philosophyBox.y).toBeGreaterThan(featuredBox.y + featuredBox.height);
+    // Both columns end on one line.
+    expect(experienceBox.y + experienceBox.height).toBeCloseTo(
+      philosophyBox.y + philosophyBox.height,
+      0,
+    );
   });
 
   for (const width of [390, 768]) {

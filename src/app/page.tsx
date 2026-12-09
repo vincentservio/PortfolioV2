@@ -1,8 +1,9 @@
-import { ArrowRight, ArrowUpRight, CodeXml, Sprout } from "lucide-react";
+import { ArrowRight, FileText, Sprout } from "lucide-react";
+import type { ReactNode } from "react";
 
-import { BentoGrid } from "@/components/layout/BentoGrid/BentoGrid";
 import { DemoLink } from "@/components/portfolio/DemoLink/DemoLink";
 import { ExperienceTimeline } from "@/components/portfolio/ExperienceTimeline/ExperienceTimeline";
+import { FeatureShowcase } from "@/components/portfolio/FeatureShowcase/FeatureShowcase";
 import { FeaturedProject } from "@/components/portfolio/FeaturedProject/FeaturedProject";
 import { ProfileHero } from "@/components/portfolio/ProfileHero/ProfileHero";
 import { ProjectCard } from "@/components/portfolio/ProjectCard/ProjectCard";
@@ -19,22 +20,29 @@ import {
   getOverviewCopy,
   getOverviewPositions,
   getOverviewProjects,
+  getOverviewSkills,
   getPortrait,
   getProfile,
   getProjects,
   getProjectsCopy,
-  getSocialLinks,
-  getTechnologies,
+  getShowcasePreviews,
 } from "@/lib/content/loadContent";
 import { formatPeriod } from "@/lib/content/dates";
 import { formatContentForDisplay, formatMetricsForDisplay } from "@/lib/content/placeholders";
 import { getDemoPath, getProjectPath } from "@/lib/content/schemas";
-import { joinClassNames } from "@/lib/joinClassNames";
 
 import styles from "./page.module.scss";
+import ParticlesBackground from "./ParticlesBackground";
 
-// The overview homepage (BUILD_ORDER_03; project links to case studies since BUILD_ORDER_04). It loads every piece of content and
-// composes presentational components; the grid placement lives in page.module.scss.
+// A supporting project card on the overview lists only its first technologies;
+// the case study lists them all.
+const SUPPORTING_PROJECT_TECHNOLOGIES = 2;
+
+// The overview homepage (V2, REVAMP_02). It loads every piece of content and
+// composes presentational components; the layout lives in page.module.scss.
+// DOM order is reading order: hero, metrics, then the sidebar (skills,
+// experience) and the main column (featured project, supporting projects,
+// philosophy).
 export default function OverviewPage() {
   const copy = getOverviewCopy();
   // Placeholder markers stay in the YAML for the release check; the page shows
@@ -44,26 +52,42 @@ export default function OverviewPage() {
   const portrait = getPortrait();
   const { evidence, dates } = getCommonCopy();
   const metrics = formatMetricsForDisplay(getMetrics(), evidence.placeholderValue);
-  const technologies = formatContentForDisplay(getTechnologies());
+  const skills = getOverviewSkills().map((skill) => ({
+    ...skill,
+    name: formatContentForDisplay(skill.name),
+  }));
   const { totalExperience } = formatContentForDisplay(getExperience());
   const positions = formatContentForDisplay(getOverviewPositions());
   const projectsCopy = getProjectsCopy();
   const { featuredProject } = formatContentForDisplay(getProjects());
   const supportingProjects = formatContentForDisplay(getOverviewProjects());
   const featuredDemo = getDemoForProject(featuredProject.slug);
-  const githubUrl = getSocialLinks().find((link) => link.id === "github")?.href ?? null;
+  // The confirmed feature previews take the place of the illustration; with none,
+  // the illustration (or nothing) shows as before.
+  const showcasePreviews = getShowcasePreviews(featuredProject);
+  let featuredPreview: ReactNode = featuredProject.illustration ? (
+    <RedactionPreview {...featuredProject.illustration} />
+  ) : undefined;
+  if (showcasePreviews.length > 0) {
+    featuredPreview = (
+      <FeatureShowcase
+        label={projectsCopy.showcase.label}
+        previews={showcasePreviews}
+        placeholderMessage={projectsCopy.showcase.mediaPlaceholder}
+        recordingLabel={projectsCopy.showcase.recordingLabel}
+        expandLabel={projectsCopy.showcase.expandLabel}
+        closeLabel={projectsCopy.showcase.closeLabel}
+      />
+    );
+  }
 
   return (
-    <BentoGrid
-      className={joinClassNames(
-        styles.dashboard,
-        supportingProjects.length === 0 && styles.withoutSupportingProjects,
-        supportingProjects.length === 1 && styles.withOneSupportingProject,
-      )}
-    >
+    <div className={styles.overview}>
+      <ParticlesBackground />
       <ProfileHero
-        className={styles.profileArea}
+        className={styles.hero}
         headline={profile.headline}
+        headlineHighlight={profile.headlineHighlight}
         introduction={profile.introduction}
         availability={profile.availability}
         portrait={portrait}
@@ -74,101 +98,87 @@ export default function OverviewPage() {
               {copy.profile.primaryAction.label}
               <ArrowRight size={16} />
             </ButtonLink>
-            {githubUrl ? (
-              <ButtonLink href={githubUrl} variant="secondary">
-                {copy.profile.githubActionLabel}
-                <ArrowUpRight size={16} />
-              </ButtonLink>
-            ) : null}
+            <ButtonLink href={copy.profile.secondaryAction.href} variant="secondary">
+              <FileText size={16} />
+              {copy.profile.secondaryAction.label}
+            </ButtonLink>
           </>
         }
       />
 
       <ProjectMetrics
-        className={styles.metricsArea}
+        className={styles.metrics}
         label={copy.metrics.label}
         verifiedLabel={evidence.verifiedLabel}
         metrics={metrics}
+        framed={false}
       />
 
-      <TechStack
-        className={styles.techStackArea}
-        title={copy.techStack.title}
-        technologies={technologies}
-        action={copy.techStack.action}
-      />
-
-      <ExperienceTimeline
-        className={styles.experienceArea}
-        title={copy.experience.title}
-        totalExperience={totalExperience}
-        positions={positions.map((position) => ({
-          ...position,
-          period: formatPeriod(position.start, position.end, dates),
-        }))}
-        action={copy.experience.action}
-      />
-
-      <FeaturedProject
-        className={styles.featuredArea}
-        eyebrow={copy.featuredProject.eyebrow}
-        name={featuredProject.name}
-        summary={featuredProject.summary}
-        technologies={featuredProject.technologies}
-        technologiesLabel={projectsCopy.technologiesLabel}
-        actions={
-          <>
-            <ButtonLink href={getProjectPath(featuredProject.slug)} variant="primary">
-              {projectsCopy.caseStudyLabel}
-              <ArrowRight size={16} />
-            </ButtonLink>
-            {featuredDemo ? (
-              <DemoLink
-                href={getDemoPath(featuredDemo.slug)}
-                availability={featuredDemo.availability}
-                label={projectsCopy.demoActionLabels[featuredDemo.availability]}
-              />
-            ) : null}
-          </>
-        }
-        preview={
-          featuredProject.illustration ? (
-            <RedactionPreview {...featuredProject.illustration} />
-          ) : undefined
-        }
-      />
-
-      <SummaryCard
-        id="more-projects-heading"
-        className={styles.moreProjectsArea}
-        icon={CodeXml}
-        title={copy.moreProjects.title}
-        description={copy.moreProjects.description}
-        action={copy.moreProjects.action}
-      />
-
-      {supportingProjects.map((project) => (
-        <ProjectCard
-          key={project.slug}
-          className={styles.projectArea}
-          name={project.name}
-          summary={project.summary}
-          status={project.status}
-          statusLabel={projectsCopy.statusLabels[project.status]}
-          technologies={project.technologies}
-          technologiesLabel={projectsCopy.technologiesLabel}
-          href={getProjectPath(project.slug)}
+      <div className={styles.sidebar}>
+        <TechStack title={copy.techStack.title} skills={skills} action={copy.techStack.action} />
+        <ExperienceTimeline
+          className={styles.experience}
+          title={copy.experience.title}
+          totalExperience={totalExperience}
+          positions={positions.map((position) => ({
+            ...position,
+            period: formatPeriod(position.start, position.end, dates),
+          }))}
+          action={copy.experience.action}
         />
-      ))}
+      </div>
 
-      <SummaryCard
-        id="philosophy-heading"
-        className={styles.philosophyArea}
-        icon={Sprout}
-        title={copy.philosophy.title}
-        description={profile.engineeringPhilosophy}
-        action={copy.philosophy.action}
-      />
-    </BentoGrid>
+      <div className={styles.primaryColumn}>
+        <FeaturedProject
+          eyebrow={copy.featuredProject.eyebrow}
+          name={featuredProject.name}
+          summary={featuredProject.summary}
+          technologies={featuredProject.technologies}
+          technologiesLabel={projectsCopy.technologiesLabel}
+          actions={
+            <>
+              <ButtonLink href={getProjectPath(featuredProject.slug)} variant="primary">
+                {projectsCopy.caseStudyLabel}
+                <ArrowRight size={16} />
+              </ButtonLink>
+              {featuredDemo ? (
+                <DemoLink
+                  href={getDemoPath(featuredDemo.slug)}
+                  availability={featuredDemo.availability}
+                  label={projectsCopy.demoActionLabels[featuredDemo.availability]}
+                  variant="link"
+                />
+              ) : null}
+            </>
+          }
+          preview={featuredPreview}
+        />
+
+        {/* One equal column per card, so zero, one or two supporting projects
+            never leave an empty cell beside the philosophy card. */}
+        <div className={styles.lowerRow}>
+          {supportingProjects.map((project) => (
+            <ProjectCard
+              key={project.slug}
+              name={project.name}
+              summary={project.summary}
+              status={project.status}
+              statusLabel={projectsCopy.statusLabels[project.status]}
+              technologies={project.technologies.slice(0, SUPPORTING_PROJECT_TECHNOLOGIES)}
+              technologiesLabel={projectsCopy.technologiesLabel}
+              href={getProjectPath(project.slug)}
+              icon={project.icon}
+            />
+          ))}
+          <SummaryCard
+            id="philosophy-heading"
+            icon={Sprout}
+            title={copy.philosophy.title}
+            description={profile.engineeringPhilosophy}
+            action={copy.philosophy.action}
+          />
+        </div>
+      </div>
+    </div>
   );
 }

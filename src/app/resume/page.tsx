@@ -6,6 +6,7 @@ import { QualificationList } from "@/components/portfolio/QualificationList/Qual
 import { ResumeDownload } from "@/components/portfolio/ResumeDownload/ResumeDownload";
 import { SkillGroups } from "@/components/portfolio/SkillGroups/SkillGroups";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
+import { Card } from "@/components/ui/Card/Card";
 import { PageHeader } from "@/components/ui/PageHeader/PageHeader";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge/StatusBadge";
@@ -55,15 +56,13 @@ export default function ResumePage() {
   return (
     <div className={styles.page}>
       <PageHeader
+        sectionLabel={copy.title}
         title={profile.name}
         description={profile.introduction}
         eyebrow={
-          <>
-            <p className={styles.documentTitle}>{copy.title}</p>
-            <StatusBadge tone={profile.availability.isOpenToOpportunities ? "success" : "neutral"}>
-              {profile.availability.label}
-            </StatusBadge>
-          </>
+          <StatusBadge tone={profile.availability.isOpenToOpportunities ? "success" : "neutral"}>
+            {profile.availability.label}
+          </StatusBadge>
         }
       />
 
@@ -79,13 +78,15 @@ export default function ResumePage() {
       </div>
 
       <div className={styles.columns}>
-        <section aria-labelledby={EXPERIENCE_HEADING_ID} className={styles.mainColumn}>
+        {/* The experience reads as one document surface (V2 reference); the side
+            column stays open, so no card sits inside another. */}
+        <Card as="section" aria-labelledby={EXPERIENCE_HEADING_ID} className={styles.mainColumn}>
           <SectionHeading id={EXPERIENCE_HEADING_ID} title={copy.experienceTitle} />
           <ExperienceDetails
             positions={positions}
             labels={{ achievements: copy.achievementsLabel, technologies: copy.technologiesLabel }}
           />
-        </section>
+        </Card>
 
         <div className={styles.sideColumn}>
           <section aria-labelledby={SKILLS_HEADING_ID}>

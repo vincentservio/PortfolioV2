@@ -60,6 +60,26 @@ const ARTICLE = [
   "More synthetic article text.",
 ].join("\n\n");
 
+/** Skill name → logo file name, for the synthetic logos below. */
+export const SYNTHETIC_LOGOS = [
+  ["TypeScript", "typescript"],
+  ["React", "react"],
+  ["Next.js", "nextdotjs"],
+  ["Python", "python"],
+  ["Node.js", "nodedotjs"],
+  ["PostgreSQL", "postgresql"],
+  ["Rust", "rust"],
+  ["Docker", "docker"],
+] as const;
+
+/**
+ * A synthetic stand-in for a technology logo: a plain, static SVG shape. Tests
+ * never need the real brand artwork; it is added only for screenshot reviews.
+ */
+export function createSyntheticLogo(index: number): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="${6 + index}" fill="#4a90d9"/></svg>`;
+}
+
 export function createCompletedContent(): TestContent {
   return {
     profile: {
@@ -68,6 +88,7 @@ export function createCompletedContent(): TestContent {
       // Contains "experience", like a real headline may: the Experience card
       // must still be found by its exact name.
       headline: "I turn engineering experience into dependable tools.",
+      headlineHighlight: "dependable",
       introduction: "Synthetic introduction for tests: focused on reliable, well-tested software.",
       availability: { isOpenToOpportunities: false, label: "Not currently looking" },
       portrait: { src: "/images/synthetic-portrait.svg", alt: "Synthetic test portrait" },
@@ -117,12 +138,27 @@ export function createCompletedContent(): TestContent {
         },
       ],
     },
+    // Representative technologies for testing the logo treatment. They are test
+    // examples, not anyone's skills. Playwright has no logo: the text-only fallback.
     skills: {
       groups: [
-        { id: "languages", label: "Languages", skills: ["Rust", "TypeScript"] },
+        { id: "languages", label: "Languages", skills: ["Rust", "TypeScript", "Python"] },
+        { id: "web", label: "Web", skills: ["React", "Next.js", "Node.js"] },
+        { id: "platform", label: "Platform", skills: ["PostgreSQL", "Docker"] },
         { id: "quality", label: "Quality", skills: ["Playwright"] },
       ],
-      overview: ["TypeScript", "Rust"],
+      overview: [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Python",
+        "Node.js",
+        "PostgreSQL",
+        "Rust",
+        "Docker",
+        "Playwright",
+      ],
+      logos: Object.fromEntries(SYNTHETIC_LOGOS),
     },
     // Four positions and five projects: more than the overview selects.
     experience: {
@@ -189,6 +225,7 @@ export function createCompletedContent(): TestContent {
         {
           slug: "signal-kit-studio",
           name: "Signal Kit Studio",
+          icon: "workflow",
           summary: "A synthetic companion project for tests.",
           status: "inDevelopment",
           technologies: ["TypeScript"],
@@ -198,6 +235,7 @@ export function createCompletedContent(): TestContent {
         {
           slug: "queue-lens",
           name: "Queue Lens",
+          icon: "gauge",
           summary: "A synthetic monitoring project for tests.",
           status: "planned",
           technologies: ["TypeScript"],
@@ -287,6 +325,12 @@ export function createCompletedContent(): TestContent {
       "public/videos/synthetic-recording.vtt":
         "WEBVTT\n\n00:00.000 --> 00:02.000\nSynthetic caption\n",
       "public/resume/synthetic-resume.pdf": "%PDF-1.4\n% synthetic test file\n%%EOF\n",
+      ...Object.fromEntries(
+        SYNTHETIC_LOGOS.map(([, logo], index) => [
+          `public/images/technologies/${logo}.svg`,
+          createSyntheticLogo(index),
+        ]),
+      ),
     },
   };
 }
@@ -316,7 +360,10 @@ export function createFocusedLaunchContent(): TestContent {
   for (const file of Object.keys(content.files)) {
     const isExtraCaseStudy =
       file.startsWith("content/case-studies/") && !file.endsWith("/signal-kit.md");
-    const isRemovedMedia = file.startsWith("public/") && !file.endsWith("-portrait.svg");
+    const isRemovedMedia =
+      file.startsWith("public/") &&
+      !file.endsWith("-portrait.svg") &&
+      !file.startsWith("public/images/technologies/");
     if (isExtraCaseStudy || isRemovedMedia) delete content.files[file];
   }
   return content;
