@@ -1,4 +1,3 @@
-@use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
 // The résumé: experience in a wide main column, skills and qualifications beside
@@ -15,12 +14,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: vars.$spacingLg;
   padding-bottom: vars.$spacing2xl;
-}
-
-.documentTitle {
-  @include mixins.eyebrow;
-
-  color: vars.$textSecondary;
 }
 
 .actions {
@@ -54,6 +47,12 @@
 
 .mainColumn {
   min-width: 0;
+
+  // On paper the document surface is just the page: no frame or inner padding.
+  @media print {
+    padding: 0;
+    border: 0;
+  }
 }
 
 .sideColumn {

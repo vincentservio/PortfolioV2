@@ -11,6 +11,8 @@ updatedOnLabel: Updated
 projectLabel: Project
 
 catalog:
+  # The small label above the page title (REVAMP_03).
+  eyebrow: Writing
   title: Engineering Notes
   description: >-
     Technical investigations, testing approaches and lessons learned from building the projects on this
@@ -19,6 +21,8 @@ catalog:
   moreArticlesTitle: More articles
 
 article:
+  eyebrow: Article
+  detailsTitle: Article details
   backAction:
     label: All articles
     href: /writing

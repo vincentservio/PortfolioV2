@@ -7,6 +7,7 @@ import { ARTICLE_STATUS_TONES, ArticleCard } from "@/components/portfolio/Articl
 import { MarkdownArticle } from "@/components/portfolio/MarkdownArticle/MarkdownArticle";
 import { TableOfContents } from "@/components/portfolio/TableOfContents/TableOfContents";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
+import { Card } from "@/components/ui/Card/Card";
 import { FactItem, FactList } from "@/components/ui/FactList/FactList";
 import { PageHeader } from "@/components/ui/PageHeader/PageHeader";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
@@ -26,6 +27,7 @@ import { getArticlePath, getProjectPath } from "@/lib/content/schemas";
 import styles from "./page.module.scss";
 
 const RELATED_HEADING_ID = "related-articles-heading";
+const DETAILS_HEADING_ID = "article-details";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -70,6 +72,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <div className={styles.page}>
       <PageHeader
+        sectionLabel={copy.article.eyebrow}
         title={article.title}
         description={article.summary}
         backAction={copy.article.backAction}
@@ -80,48 +83,53 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         }
       />
 
-      {/* The facts and the draft notice are the introduction: first on a phone,
-          and from $desktopLarge the top of the reading column, with the table of
-          contents beside them from the top. */}
+      {/* The rail (the article's details above the table of contents) is read before
+          the content on a phone and is a sticky column from $desktopLarge. A draft's
+          notice opens the reading column, so it is never read as finished. */}
       <ArticleLayout
         introduction={
-          <div className={styles.introduction}>
-            <FactList>
-              <FactItem term={copy.topicsLabel}>
-                {article.topics.map((topicId) => (
-                  <dd key={topicId}>
-                    <Tag>{topicLabels.get(topicId) ?? topicId}</Tag>
-                  </dd>
-                ))}
-              </FactItem>
-              {article.publishedOn ? (
-                <FactItem term={copy.publishedOnLabel}>
-                  <dd>
-                    <time dateTime={article.publishedOn}>{article.publishedOn}</time>
-                  </dd>
-                </FactItem>
-              ) : null}
-              {article.updatedOn ? (
-                <FactItem term={copy.updatedOnLabel}>
-                  <dd>
-                    <time dateTime={article.updatedOn}>{article.updatedOn}</time>
-                  </dd>
-                </FactItem>
-              ) : null}
-              {project ? (
-                <FactItem term={copy.projectLabel}>
-                  <dd>{project.name}</dd>
-                </FactItem>
-              ) : null}
-            </FactList>
-            {isDraft ? <p className={styles.draftNotice}>{copy.article.draftNotice}</p> : null}
-          </div>
+          isDraft ? <p className={styles.draftNotice}>{copy.article.draftNotice}</p> : undefined
         }
         tableOfContents={
-          <TableOfContents
-            title={longForm.tableOfContentsLabel}
-            entries={body.headings.map((heading) => ({ id: heading.id, label: heading.text }))}
-          />
+          <div className={styles.rail}>
+            <Card as="section" aria-labelledby={DETAILS_HEADING_ID} className={styles.details}>
+              <h2 id={DETAILS_HEADING_ID} className={styles.detailsTitle}>
+                {copy.article.detailsTitle}
+              </h2>
+              <FactList layout="stacked">
+                <FactItem term={copy.topicsLabel}>
+                  {article.topics.map((topicId) => (
+                    <dd key={topicId}>
+                      <Tag>{topicLabels.get(topicId) ?? topicId}</Tag>
+                    </dd>
+                  ))}
+                </FactItem>
+                {article.publishedOn ? (
+                  <FactItem term={copy.publishedOnLabel}>
+                    <dd>
+                      <time dateTime={article.publishedOn}>{article.publishedOn}</time>
+                    </dd>
+                  </FactItem>
+                ) : null}
+                {article.updatedOn ? (
+                  <FactItem term={copy.updatedOnLabel}>
+                    <dd>
+                      <time dateTime={article.updatedOn}>{article.updatedOn}</time>
+                    </dd>
+                  </FactItem>
+                ) : null}
+                {project ? (
+                  <FactItem term={copy.projectLabel}>
+                    <dd>{project.name}</dd>
+                  </FactItem>
+                ) : null}
+              </FactList>
+            </Card>
+            <TableOfContents
+              title={longForm.tableOfContentsLabel}
+              entries={body.headings.map((heading) => ({ id: heading.id, label: heading.text }))}
+            />
+          </div>
         }
       >
         <MarkdownArticle

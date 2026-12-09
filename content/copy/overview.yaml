@@ -32,7 +32,8 @@ experience:
     href: /resume
 
 # Project labels (status, technologies, actions) are shared with the case study
-# pages in copy/projects.yaml; the illustration belongs to the project in data/projects.yaml.
+# pages in copy/projects.yaml; the feature previews (showcase) and the illustration
+# belong to the project in data/projects.yaml.
 featuredProject:
   eyebrow: Featured project
 

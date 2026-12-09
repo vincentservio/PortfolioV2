@@ -315,3 +315,17 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 - All copy comes from YAML or Markdown, and all styling comes from SCSS that uses the tokens.
 - Has a shareable URL and is generated statically.
 - Lighthouse mobile performance is at least 95, measured on the production export with the configuration recorded (BUILD_ORDER_09).
+
+## REVAMP_03 — Secondary screens (V2)
+
+**Status:** implemented, awaiting review (2026-12-09). Report: `docs/reviews/REVAMP_03_REPORT.md`.
+
+| Criterion                   | Evidence                                                                                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared introduction         | Every secondary page shows its section label from content above the h1 (`PageHeader sectionLabel`)                                                                         |
+| Case study media            | Confirmed previews, else illustration, else placeholder; unconfirmed previews never shown (`contentScenarios.test.tsx`)                                                    |
+| Case study and article rail | Facts card above the table of contents, beside the reading column at 1440 px, contents in the first window; facts before contents on a phone (`layout-refinement.spec.ts`) |
+| Demonstration workspace     | Media first and about two thirds beside the details from 1280 px; stacked on a phone (`layout-refinement.spec.ts`)                                                         |
+| No horizontal overflow      | Every route at 390 and 320 px (`responsive.spec.ts`, screenshot review)                                                                                                    |
+| Overview unchanged          | Revised containment (four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll) passes; Overview pixels unchanged                                                        |
+| Content integrity           | Owner YAML/Markdown byte-identical apart from new interface labels; no invented facts or assets                                                                            |

@@ -186,16 +186,39 @@ test.describe("adaptive catalog grids", () => {
 
 test.describe("long-form workspace", () => {
   for (const route of [getProjectPath(featuredProject.slug), featuredArticlePath]) {
-    test(`${route}: the table of contents starts beside the first block`, async ({ page }) => {
+    // REVAMP_03 (V2): the facts moved into a details card at the top of the rail, above
+    // the table of contents, as on the references. Superseded V1 check: the contents
+    // started level with the facts. Kept: the facts come first in the same column as the
+    // contents, that rail sits beside the reading column, and the contents are visible in
+    // the first window.
+    test(`${route}: the rail starts beside the reading column with the contents in view`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route);
-      const contents = await page
+      // Read from the layout itself: the rail is the table of contents' aside, and
+      // the reading column is the layout's last child.
+      const layout = await page
         .getByRole("navigation", { name: longForm.tableOfContentsLabel })
-        .boundingBox();
-      const facts = await page.getByRole("main").locator("dl").first().boundingBox();
-      if (!contents || !facts) throw new Error("The workspace is not rendered");
+        .evaluate((contents) => {
+          const rail = contents.closest("aside");
+          const facts = rail?.querySelector("dl")?.closest("section");
+          const reading = rail?.parentElement?.lastElementChild;
+          if (!rail || !facts || !reading) return null;
+          const box = (element: Element) => {
+            const { x, y, width } = element.getBoundingClientRect();
+            return { x, y, width };
+          };
+          return { contents: box(contents), facts: box(facts), reading: box(reading) };
+        });
+      if (!layout) throw new Error("The workspace is not rendered");
+      const { contents, facts, reading } = layout;
 
-      expect(Math.abs(contents.y - facts.y)).toBeLessThanOrEqual(24);
+      // Facts and contents share the rail column, facts first.
+      expect(Math.abs(contents.x - facts.x)).toBeLessThanOrEqual(1);
+      expect(facts.y).toBeLessThan(contents.y);
+      // The rail is beside the reading column, not below it.
+      expect(facts.x).toBeGreaterThanOrEqual(reading.x + reading.width);
       expect(contents.y).toBeLessThan(900);
     });
 

@@ -207,6 +207,7 @@ export const resumeCopySchema = z.strictObject({
 });
 
 export const contactCopySchema = z.strictObject({
+  eyebrow: requiredText,
   title: requiredText,
   description: requiredText,
   availabilityTitle: requiredText,

@@ -75,6 +75,16 @@
   margin-top: vars.$spacingXs;
 }
 
+// From $desktop the slot spans the card's height and centers what it holds, so an
+// illustration sits where it always did, while a FeatureShowcase can fill the
+// height the text column sets without adding to it (REVAMP_02.2).
 .preview {
   min-width: 0;
+
+  @media (min-width: vars.$desktop) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: center;
+  }
 }

@@ -12,6 +12,7 @@ import {
   getProjects,
   getProjectsCopy,
   getOverviewSkills,
+  getShowcasePreviews,
   getTechnologies,
 } from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
@@ -89,9 +90,17 @@ describe("OverviewPage", () => {
 
     const featuredRegion = screen.getByRole("region", { name: featuredProject.name });
     expect(featuredRegion.textContent).toContain(featuredProject.summary);
-    expect(within(featuredRegion).queryAllByRole("figure")).toHaveLength(
-      featuredProject.illustration ? 1 : 0,
+    // One figure per confirmed feature preview; with none, the illustration if any.
+    const previews = getShowcasePreviews(featuredProject);
+    const illustrationFigures = featuredProject.illustration ? 1 : 0;
+    expect(within(featuredRegion).queryAllByRole("figure", { hidden: true })).toHaveLength(
+      previews.length > 0 ? previews.length : illustrationFigures,
     );
+    expect(
+      within(featuredRegion)
+        .queryAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(previews.length > 1 ? previews.map((preview) => preview.label) : []);
     const demo = getDemoForProject(featuredProject.slug);
     const demoLabels = Object.values(getProjectsCopy().demoActionLabels);
     expect(

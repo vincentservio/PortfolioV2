@@ -25,9 +25,11 @@ import {
   type ContactCopy,
   type Qualifications,
   type ResumeCopy,
+  type ShowcasePreview,
   type Skills,
   type SocialLink,
   type WritingCopy,
+  getDemoPath,
 } from "./schemas";
 
 // Server-only module: it reads the filesystem at build time. Import it from
@@ -287,6 +289,61 @@ export function getDemo(slug: string): Demo | undefined {
 /** The first demonstration of a project, used for the project's "demo" link. */
 export function getDemoForProject(projectSlug: string): Demo | undefined {
   return getDemos().find((demo) => demo.project === projectSlug);
+}
+
+/**
+ * One message per broken reference in a project's feature previews: a screenshot
+ * that is not in public/, or a demo that is unknown or shows another project.
+ * Unconfirmed previews are checked too, so they are ready when confirmed.
+ */
+export function findShowcaseReferenceErrors(project: Project, demos: Demo[]): string[] {
+  const source = `content/${CONTENT_FILES.projects.path}: "${project.slug}" showcase`;
+  return (project.showcase ?? []).flatMap((feature) => {
+    const errors: string[] = [];
+    if (feature.image && !isPublicFile(feature.image.src)) {
+      errors.push(
+        `${source} "${feature.id}" refers to "${feature.image.src}", which is not in public/`,
+      );
+    }
+    if (feature.demo) {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      if (!demo) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" is not a demonstration slug`,
+        );
+      } else if (demo.project !== project.slug) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" shows the project "${demo.project}"`,
+        );
+      }
+    }
+    return errors;
+  });
+}
+
+/**
+ * The feature previews a project's card may show: only those the owner has
+ * confirmed, in content order, each with its recording's address once that
+ * recording is available. A broken screenshot or demo reference fails the build,
+ * so a broken image or link is never published.
+ */
+export function getShowcasePreviews(project: Project): ShowcasePreview[] {
+  const demos = getDemos();
+  const errors = findShowcaseReferenceErrors(project, demos);
+  if (errors.length > 0) throw new ContentError(errors.join("\n"));
+
+  return (project.showcase ?? [])
+    .filter((feature) => feature.availability === "confirmed")
+    .map((feature) => {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      return {
+        id: feature.id,
+        label: feature.label,
+        description: feature.description,
+        image: feature.image ?? null,
+        recordingHref: demo?.availability === "available" ? getDemoPath(demo.slug) : null,
+      };
+    });
 }
 
 export function getWritingCopy(): WritingCopy {

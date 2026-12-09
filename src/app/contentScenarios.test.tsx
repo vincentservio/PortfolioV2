@@ -327,6 +327,156 @@ describe("overview details", () => {
   });
 });
 
+// REVAMP_02.2: the featured project's feature previews, for zero, one and several
+// confirmed previews, with and without screenshots and recordings.
+describe("featured project previews", () => {
+  type ShowcaseInput = NonNullable<TestContent["projects"]["projects"][number]["showcase"]>;
+
+  const SCREENSHOT = "/images/projects/signal-kit/workspace.png";
+
+  function withShowcase(showcase: ShowcaseInput) {
+    const content = createCompletedContent();
+    const [featured] = content.projects.projects;
+    if (!featured) throw new Error("The fixture has no project");
+    featured.showcase = showcase;
+    return content;
+  }
+
+  function featuredRegion() {
+    return within(screen.getByRole("region", { name: "Signal Kit" }));
+  }
+
+  const confirmed = (id: string, label: string) => ({
+    id,
+    label,
+    description: `Synthetic ${label} preview.`,
+    availability: "confirmed" as const,
+  });
+
+  it("offers one tab per confirmed preview, in content order, and never an unconfirmed one", async () => {
+    await renderOverview(
+      withShowcase([
+        confirmed("workspace", "Workspace"),
+        { ...confirmed("planned", "Planned"), availability: "unconfirmed" },
+        confirmed("export", "Export"),
+      ]),
+    );
+
+    const tabList = featuredRegion().getByRole("tablist", { name: projectsCopy.showcase.label });
+    expect(
+      within(tabList)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Workspace", "Export"]);
+    expect(screen.queryByText("Synthetic Planned preview.")).toBeNull();
+    expect(featuredRegion().getAllByText(projectsCopy.showcase.mediaPlaceholder)).toHaveLength(2);
+  });
+
+  it("shows a single confirmed preview without tabs", async () => {
+    await renderOverview(withShowcase([confirmed("workspace", "Workspace")]));
+
+    expect(featuredRegion().queryByRole("tablist")).toBeNull();
+    expect(featuredRegion().getByRole("figure").textContent).toContain(
+      "Synthetic Workspace preview.",
+    );
+  });
+
+  it("falls back to the illustration, or nothing, when no preview is confirmed", async () => {
+    const content = withShowcase([
+      { ...confirmed("workspace", "Workspace"), availability: "unconfirmed" },
+    ]);
+    const { unmount } = await renderOverview(content);
+    expect(featuredRegion().queryByRole("tablist")).toBeNull();
+    expect(featuredRegion().queryByRole("figure")).toBeNull();
+    unmount();
+
+    const [featured] = content.projects.projects;
+    if (!featured) throw new Error("The fixture has no project");
+    featured.illustration = {
+      windowTitle: "Example",
+      inputLabel: "Input",
+      input: [{ key: "TOKEN", value: "example" }],
+      outputSummary: "1 value redacted",
+      output: [{ key: "TOKEN", value: "[REDACTED]" }],
+      caption: "Synthetic illustration.",
+    };
+    await renderOverview(content);
+    expect(featuredRegion().getByRole("figure", { name: "Synthetic illustration." })).toBeDefined();
+  });
+
+  it("shows a configured screenshot from public/ with its alternative text", async () => {
+    const content = withShowcase([
+      {
+        ...confirmed("workspace", "Workspace"),
+        image: { src: SCREENSHOT, alt: "The synthetic workspace window" },
+      },
+      confirmed("export", "Export"),
+    ]);
+    content.files[`public${SCREENSHOT}`] = "synthetic image bytes";
+
+    await renderOverview(content);
+
+    const image = featuredRegion().getByRole("img", { name: "The synthetic workspace window" });
+    expect(image.getAttribute("src")).toBe(SCREENSHOT);
+    // The other preview, without a screenshot, keeps its placeholder.
+    expect(featuredRegion().getAllByText(projectsCopy.showcase.mediaPlaceholder)).toHaveLength(1);
+  });
+
+  it("fails instead of publishing a broken screenshot", async () => {
+    const content = withShowcase([
+      { ...confirmed("workspace", "Workspace"), image: { src: SCREENSHOT, alt: "Missing" } },
+    ]);
+
+    await expect(renderOverview(content)).rejects.toThrow(
+      `"signal-kit" showcase "workspace" refers to "${SCREENSHOT}", which is not in public/`,
+    );
+  });
+
+  it("links a preview to its recording once that recording is available", async () => {
+    const content = withShowcase([
+      { ...confirmed("workspace", "Workspace"), demo: "signal-kit-recording" },
+      confirmed("export", "Export"),
+    ]);
+    const { unmount } = await renderOverview(content);
+    const recordingLinks = featuredRegion()
+      .getAllByRole("tabpanel", { hidden: true })
+      .flatMap((panel) =>
+        within(panel).queryAllByRole("link", { name: projectsCopy.showcase.recordingLabel }),
+      );
+    expect(recordingLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/demos/signal-kit-recording",
+    ]);
+    unmount();
+
+    // The focused launch's recording is still planned: the preview shows no link yet.
+    const focused = createFocusedLaunchContent();
+    const [featured] = focused.projects.projects;
+    if (!featured) throw new Error("The fixture has no project");
+    featured.showcase = [
+      { ...confirmed("workspace", "Workspace"), demo: "signal-kit-recording" },
+      confirmed("export", "Export"),
+    ];
+    await renderOverview(focused);
+    for (const panel of featuredRegion().getAllByRole("tabpanel", { hidden: true })) {
+      expect(within(panel).queryAllByRole("link")).toEqual([]);
+    }
+  });
+
+  it("uses the same previews on the case studies catalog", async () => {
+    startScenario(
+      withShowcase([confirmed("workspace", "Workspace"), confirmed("export", "Export")]),
+    );
+    const { default: ProjectsPage } = await import("./projects/page");
+    render(<ProjectsPage />);
+
+    expect(
+      within(screen.getByRole("tablist", { name: projectsCopy.showcase.label }))
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Workspace", "Export"]);
+  });
+});
+
 describe("private evidence", () => {
   it("never reaches the overview or the case study, but the claim stays verified", async () => {
     const content = createCompletedContent();
@@ -342,6 +492,72 @@ describe("private evidence", () => {
     );
     expect(caseStudy.container.innerHTML).not.toContain(PRIVATE_EVIDENCE_NOTE);
     expect(screen.getAllByText(evidence.verifiedLabel).length).toBeGreaterThan(0);
+  });
+});
+
+// REVAMP_03: the case study's media and rail (V2).
+describe("case study media and rail", () => {
+  const renderCaseStudy = (content: TestContent) =>
+    renderDetail(content, "signal-kit", () => import("./projects/[slug]/page"));
+
+  function featured(content: TestContent) {
+    const [project] = content.projects.projects;
+    if (!project) throw new Error("The fixture has no project");
+    return project;
+  }
+
+  const preview = (id: string, availability: "confirmed" | "unconfirmed") => ({
+    id,
+    label: id,
+    description: `Synthetic ${id} preview.`,
+    availability,
+  });
+
+  it("shows the confirmed feature previews as its media, never an unconfirmed one", async () => {
+    const content = createCompletedContent();
+    featured(content).showcase = [
+      preview("workspace", "confirmed"),
+      preview("planned", "unconfirmed"),
+      preview("export", "confirmed"),
+    ];
+    await renderCaseStudy(content);
+
+    const tabs = within(screen.getByRole("tablist", { name: projectsCopy.showcase.label }));
+    expect(tabs.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["workspace", "export"]);
+    expect(screen.queryByText("Synthetic planned preview.")).toBeNull();
+  });
+
+  it("falls back to the illustration, then to an honest placeholder", async () => {
+    const content = createCompletedContent();
+    featured(content).illustration = {
+      windowTitle: "Example",
+      inputLabel: "Input",
+      input: [{ key: "TOKEN", value: "example" }],
+      outputSummary: "1 value redacted",
+      output: [{ key: "TOKEN", value: "[REDACTED]" }],
+      caption: "Synthetic illustration.",
+    };
+    const { unmount } = await renderCaseStudy(content);
+    expect(screen.getByRole("figure", { name: "Synthetic illustration." })).toBeDefined();
+    unmount();
+
+    delete featured(content).illustration;
+    await renderCaseStudy(content);
+    expect(screen.getByText(projectsCopy.caseStudy.mediaPlaceholder)).toBeDefined();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+
+  it("puts the project's details, labelled from copy, in the rail with the technologies", async () => {
+    const content = createCompletedContent();
+    await renderCaseStudy(content);
+
+    const details = within(
+      screen.getByRole("region", { name: projectsCopy.caseStudy.detailsTitle }),
+    );
+    for (const technology of featured(content).technologies) {
+      expect(details.getByText(technology)).toBeDefined();
+    }
+    expect(screen.getByText(projectsCopy.caseStudy.eyebrow)).toBeDefined();
   });
 });
 

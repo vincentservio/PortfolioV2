@@ -1,6 +1,7 @@
 import { CONTENT_FILES, readContentFile } from "./contentFiles";
 import {
   findMissingDemoMedia,
+  findShowcaseReferenceErrors,
   getArticles,
   getMetrics,
   getOverviewSkills,
@@ -71,6 +72,7 @@ export function findContentReferenceErrors(): string[] {
     }
   });
   errors.push(...findMissingDemoMedia(demos));
+  for (const project of projects) errors.push(...findShowcaseReferenceErrors(project, demos));
 
   const { articles } = readContentFile(CONTENT_FILES.articles);
   articles.forEach((article, index) => {

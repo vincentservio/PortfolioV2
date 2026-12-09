@@ -87,9 +87,37 @@ menu, status bar and phone frame are not reproduced.
   icons (lucide-react has none, and no logo dependency was added).
 - Core Skills logos (owner addendum, not pictured) are supported but not shipped; see `TECHNOLOGY_LOGOS.md`.
 
-## 7. Secondary screens (REVAMP_03)
+## 7. Secondary screens (REVAMP_03, implemented 2026-12-09)
 
-They already use the V2 tokens (colors, radii, buttons, tags) through the shared components, but keep their V1
-layouts. REVAMP_03 applies the composition of their own V2 references without forcing a bento grid: reading pages
-stay readable, media pages stay media-first, and the unauthorized mockup features (search, filters beyond the
-existing ones, contact form, DOCX download, live demos) are not implemented.
+Every secondary page opens with the same introduction: an optional back link, a small cyan section label from
+content (`PageHeader sectionLabel`, e.g. "Case studies"), the h1 and a lead. Reading pages stay readable, media pages
+stay media-first, and nothing is wrapped in a card that does not need one.
+
+| Screen                        | Composition                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Case studies `/projects`      | Label, title, lead; existing category filters; the featured project card with its feature previews (`FeatureShowcase`, `MediaLightbox`); the project grid, with each project's icon as on the Overview                                                                                                                                                       |
+| Case study `/projects/[slug]` | Header beside the project's media from `$desktopLarge` (confirmed previews, else the illustration, else an honest placeholder); then the reading column (evidence, architecture, Markdown sections marked by a slim cyan bar) with a sticky rail: a "Project details" card (technologies, categories, repository and demo links) above the table of contents |
+| Demonstrations `/demos`       | Label, title, lead; media-first card grid (poster or honest placeholder, title, availability, project, duration)                                                                                                                                                                                                                                             |
+| Demonstration `/demos/[slug]` | Label and back link; the media workspace kept from V1 (media about two thirds, a "Recording details" card and the walkthrough beside it), transcript and related recordings below                                                                                                                                                                            |
+| Writing `/writing`            | Label, title, lead; featured article, then the others in two columns                                                                                                                                                                                                                                                                                         |
+| Article `/writing/[slug]`     | Header; draft notice first in the reading column; rail with an "Article details" card (topics, dates, project) above the table of contents; related articles below                                                                                                                                                                                           |
+| Résumé `/resume`              | Label "Résumé", name, introduction, availability; PDF download (or its honest absence) and contact; experience as one document surface beside an open skills, education and projects column; print unchanged                                                                                                                                                 |
+| Contact `/contact`            | Label, title, lead; each contact method as a row with an icon tile; availability in the violet-tinted card; links to the résumé and case studies                                                                                                                                                                                                             |
+| 404                           | Open and centered: a large cyan code, the title, the message and the two recovery actions                                                                                                                                                                                                                                                                    |
+
+### Intentional deviations from the secondary references
+
+- No invented statistics (case study counts, tests passing, "< 10 ms"), employers, dates, contact details, article
+  dates, reading times or product screenshots: only validated content and genuine assets.
+- Not built: search (catalog), extra filters (writing topics rail), bookmarks, "Key takeaways" and "Lessons learned"
+  boxes outside Markdown, a contact form, a DOCX download, "Live demo" links, breadcrumbs beyond the back link.
+- Demonstration detail keeps the V1 media workspace (media beside details) instead of the reference's left rail of
+  all demonstrations: with three planned demonstrations the rail would duplicate the catalog. Related recordings of
+  the same project remain below.
+- Case study sections are Markdown sections with a heading bar, not one bordered row per section, so long-form text
+  keeps one reading measure.
+- Résumé: no separate "Résumé at a glance" box; the existing skills, education and projects column fills that role
+  with real content. Contact: no "Also find me on" tiles; the existing "Learn more first" actions remain.
+- Brand icons (GitHub, LinkedIn): lucide-react has none and no dependency is added; contact rows use a mail or
+  link icon.
+- The decorative glow and arcs of the references are not reproduced (README precedence).

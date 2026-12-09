@@ -1,7 +1,9 @@
 import { ArrowRight, FileText, Sprout } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { DemoLink } from "@/components/portfolio/DemoLink/DemoLink";
 import { ExperienceTimeline } from "@/components/portfolio/ExperienceTimeline/ExperienceTimeline";
+import { FeatureShowcase } from "@/components/portfolio/FeatureShowcase/FeatureShowcase";
 import { FeaturedProject } from "@/components/portfolio/FeaturedProject/FeaturedProject";
 import { ProfileHero } from "@/components/portfolio/ProfileHero/ProfileHero";
 import { ProjectCard } from "@/components/portfolio/ProjectCard/ProjectCard";
@@ -23,6 +25,7 @@ import {
   getProfile,
   getProjects,
   getProjectsCopy,
+  getShowcasePreviews,
 } from "@/lib/content/loadContent";
 import { formatPeriod } from "@/lib/content/dates";
 import { formatContentForDisplay, formatMetricsForDisplay } from "@/lib/content/placeholders";
@@ -59,6 +62,24 @@ export default function OverviewPage() {
   const { featuredProject } = formatContentForDisplay(getProjects());
   const supportingProjects = formatContentForDisplay(getOverviewProjects());
   const featuredDemo = getDemoForProject(featuredProject.slug);
+  // The confirmed feature previews take the place of the illustration; with none,
+  // the illustration (or nothing) shows as before.
+  const showcasePreviews = getShowcasePreviews(featuredProject);
+  let featuredPreview: ReactNode = featuredProject.illustration ? (
+    <RedactionPreview {...featuredProject.illustration} />
+  ) : undefined;
+  if (showcasePreviews.length > 0) {
+    featuredPreview = (
+      <FeatureShowcase
+        label={projectsCopy.showcase.label}
+        previews={showcasePreviews}
+        placeholderMessage={projectsCopy.showcase.mediaPlaceholder}
+        recordingLabel={projectsCopy.showcase.recordingLabel}
+        expandLabel={projectsCopy.showcase.expandLabel}
+        closeLabel={projectsCopy.showcase.closeLabel}
+      />
+    );
+  }
 
   return (
     <div className={styles.overview}>
@@ -130,11 +151,7 @@ export default function OverviewPage() {
               ) : null}
             </>
           }
-          preview={
-            featuredProject.illustration ? (
-              <RedactionPreview {...featuredProject.illustration} />
-            ) : undefined
-          }
+          preview={featuredPreview}
         />
 
         {/* One equal column per card, so zero, one or two supporting projects

@@ -26,6 +26,18 @@ $eyebrowRuleWidth: 40px;
     grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
     gap: vars.$spacingMd vars.$spacingXl;
   }
+
+  // REVAMP_02.3: beside the metrics the portrait takes about a quarter, so the text
+  // gets the width a full-sentence headline needs. The portrait still stretches
+  // to the text's height and is cropped, never distorted.
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+  }
+
+  // Short desktop windows: less space between the text and the actions.
+  @media #{vars.$compactDashboard} {
+    row-gap: vars.$spacingSm;
+  }
 }
 
 .portraitFrame {
@@ -134,6 +146,13 @@ $eyebrowRuleWidth: 40px;
 
   @media (min-width: vars.$desktopLarge) {
     font-size: vars.$fontSizeHeadline;
+    text-wrap: pretty;
+  }
+
+  // Short desktop windows: the headline steps down to the featured project title's
+  // size (never below it, so the hierarchy holds) and wraps in fewer lines.
+  @media #{vars.$compactDashboard} {
+    font-size: vars.$fontSize2xl;
   }
 }
 
@@ -150,6 +169,11 @@ $eyebrowRuleWidth: 40px;
 
   @media (min-width: vars.$tablet) {
     font-size: vars.$fontSizeMd;
+  }
+
+  // The wider desktop text column allows a longer, still comfortable measure.
+  @media (min-width: vars.$desktopLarge) {
+    max-width: 75ch;
   }
 }
 

@@ -7,6 +7,8 @@ import {
   getPortrait,
   getProfile,
   getProjects,
+  getProjectsCopy,
+  getShowcasePreviews,
 } from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
 
@@ -37,15 +39,23 @@ const FIT_VIEWPORTS = [
   { width: 1920, height: 1080 },
   { width: 1680, height: 1050 },
   { width: 1600, height: 900 },
-  { width: 1536, height: 864 },
-  { width: 1440, height: 900 },
 ];
 
 // Smaller windows may scroll inside main, but nothing may become unreachable.
+// REVAMP_02.3, owner decision: the short laptop windows 1536 × 864 and 1440 × 900
+// scroll inside main like 1366 × 768. The real professional content (a full-sentence
+// headline, a multi-line introduction, two positions) is taller than they hold even
+// with the headline cut to 60 characters, so they moved here from FIT_VIEWPORTS.
 const SCROLLING_VIEWPORTS = [
+  { width: 1536, height: 864 },
+  { width: 1440, height: 900 },
   { width: 1366, height: 768 },
   { width: 1280, height: 720 },
 ];
+
+// The six mandatory desktop sizes, for checks that do not depend on fitting
+// (switching previews, a tall portrait): they hold whether main scrolls or not.
+const MANDATORY_DESKTOP_VIEWPORTS = [...FIT_VIEWPORTS, ...SCROLLING_VIEWPORTS.slice(0, 2)];
 
 function measureMain(page: Page) {
   return page.getByRole("main").evaluate((main) => ({
@@ -123,6 +133,235 @@ for (const viewport of FIT_VIEWPORTS) {
     const footerBox = await page.getByRole("contentinfo").boundingBox();
     expect(footerBox).not.toBeNull();
     if (footerBox) expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(viewport.height);
+  });
+}
+
+// REVAMP_02.2: the featured project's feature previews. Switching previews must
+// never resize the card or move anything else on the dashboard, and the tabs must
+// work from the keyboard. Data-driven: with fewer than two confirmed previews
+// there is no tab list, and these tests say so instead of passing silently.
+const showcasePreviews = getShowcasePreviews(featuredProject);
+const hasPreviewTabs = showcasePreviews.length > 1;
+
+/**
+ * The position and size of every dashboard card, rounded to whole pixels. Positions
+ * are page coordinates (the window's and main's scroll added back), so scrolling a
+ * control into view is not mistaken for a layout change.
+ */
+function measureCards(page: Page) {
+  return page.getByRole("main").evaluate((main) =>
+    [...main.querySelectorAll("section, article")].map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const top = y + window.scrollY + main.scrollTop;
+      return [x + window.scrollX, top, width, height].map(Math.round).join(",");
+    }),
+  );
+}
+
+function getPreviewTabs(page: Page) {
+  return page
+    .getByRole("main")
+    .getByRole("region", { name: featuredProject.name, exact: true })
+    .getByRole("tab");
+}
+
+for (const viewport of MANDATORY_DESKTOP_VIEWPORTS) {
+  test(`switching feature previews moves nothing at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    test.skip(!hasPreviewTabs, "The featured project has fewer than two confirmed previews");
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    const before = await measureCards(page);
+    const mainBefore = await measureMain(page);
+    const tabs = getPreviewTabs(page);
+    await expect(tabs).toHaveCount(showcasePreviews.length);
+    for (let index = 0; index < showcasePreviews.length; index += 1) {
+      await tabs.nth(index).click();
+      await expect(tabs.nth(index)).toHaveAttribute("aria-selected", "true");
+      expect(await measureCards(page), `after choosing preview ${index + 1}`).toEqual(before);
+      // Whether or not the dashboard fits (tested above), switching never changes it.
+      expect(await measureMain(page)).toEqual(mainBefore);
+    }
+  });
+}
+
+test("feature previews work from the keyboard, one visible panel at a time", async ({ page }) => {
+  test.skip(!hasPreviewTabs, "The featured project has fewer than two confirmed previews");
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const tabs = getPreviewTabs(page);
+  const last = showcasePreviews.length - 1;
+  await tabs.first().focus();
+  await expect(tabs.first()).toHaveAttribute("tabindex", "0");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "false");
+
+  await page.keyboard.press("End");
+  await expect(tabs.nth(last)).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(tabs.first()).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.nth(last)).toBeFocused();
+
+  // Exactly one panel is perceivable, and it belongs to the selected tab.
+  const panels = page.getByRole("tabpanel");
+  await expect(panels).toHaveCount(1);
+  await expect(panels).toHaveAccessibleName(showcasePreviews[last]?.label ?? "");
+
+  // Tab leaves the tab list for the visible panel, never a hidden one.
+  await page.keyboard.press("Tab");
+  await expect(panels).toBeFocused();
+
+  // A visible focus outline on the selected tab.
+  await tabs.nth(last).focus();
+  const outline = await tabs
+    .nth(last)
+    .evaluate(
+      (tab) => getComputedStyle(tab).outlineStyle + " " + getComputedStyle(tab).outlineWidth,
+    );
+  expect(outline).toBe("solid 2px");
+});
+
+test("feature preview tabs keep a 44px touch target", async ({ page }) => {
+  test.skip(!hasPreviewTabs, "The featured project has fewer than two confirmed previews");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const tabs = getPreviewTabs(page);
+  for (let index = 0; index < showcasePreviews.length; index += 1) {
+    const box = await tabs.nth(index).boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+// REVAMP_02.3: a configured screenshot opens larger in a native modal dialog.
+// Data-driven: until a confirmed preview has a screenshot, the dialog test says so
+// and skips (the synthetic-image scenario build runs it).
+const { showcase: showcaseCopy } = getProjectsCopy();
+const previewWithScreenshot = showcasePreviews.find((preview) => preview.image);
+const expandName = new RegExp(showcaseCopy.expandLabel);
+
+async function selectPreview(page: Page, label: string) {
+  const tab = getPreviewTabs(page).filter({ hasText: label });
+  if ((await tab.count()) > 0) await tab.first().click();
+}
+
+test("a preview without a screenshot never offers to open it larger", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.goto("/");
+  const featured = page
+    .getByRole("main")
+    .getByRole("region", { name: featuredProject.name, exact: true });
+  for (const preview of showcasePreviews.filter((candidate) => !candidate.image)) {
+    await selectPreview(page, preview.label);
+    // The shown panel is this preview's: it has no control to enlarge a placeholder.
+    await expect(
+      featured.getByRole("button", { name: expandName }).filter({ visible: true }),
+    ).toHaveCount(0);
+  }
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+for (const viewport of [
+  { width: 1536, height: 864 },
+  { width: 390, height: 844 },
+]) {
+  test(`a screenshot opens larger, uncropped, from the keyboard and closes back to it at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    test.skip(!previewWithScreenshot, "No confirmed preview has a screenshot yet");
+    if (!previewWithScreenshot?.image) return;
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await selectPreview(page, previewWithScreenshot.label);
+    const before = await measureCards(page);
+
+    const trigger = page
+      .getByRole("main")
+      .getByRole("region", { name: featuredProject.name, exact: true })
+      .getByRole("button", { name: expandName });
+    await expect(trigger).toBeVisible();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: previewWithScreenshot.image.alt });
+    await expect(dialog).toBeVisible();
+    // Modal: the browser puts the dialog in the top layer and makes the page inert.
+    expect(await dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+    const close = dialog.getByRole("button", { name: showcaseCopy.closeLabel });
+    await expect(close).toBeFocused();
+    // The page behind is inert: Tab cycles through the dialog and the browser's own
+    // controls (where focus leaves the document), never to an element of the page.
+    for (let press = 0; press < 4; press += 1) {
+      await page.keyboard.press("Tab");
+      const focusedOutside = await page.evaluate(() => {
+        const active = document.activeElement;
+        return active !== null && active !== document.body && active.closest("dialog") === null;
+      });
+      expect(focusedOutside, `Tab ${press + 1} must not reach the page behind`).toBe(false);
+    }
+    await close.focus();
+
+    // The large image is bigger than the inline one, fits the window, and keeps its shape.
+    const sizes = await page.evaluate(() => {
+      const shown = (image: HTMLImageElement) => {
+        const box = image.getBoundingClientRect();
+        const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+        return {
+          width: image.naturalWidth * scale,
+          height: image.naturalHeight * scale,
+          fit: getComputedStyle(image).objectFit,
+          box,
+        };
+      };
+      const large = document.querySelector<HTMLImageElement>("dialog[open] img");
+      const inline = document.querySelector<HTMLImageElement>(
+        'main button[aria-haspopup="dialog"] img',
+      );
+      if (!large || !inline || !large.complete) return null;
+      const dialogBox = document.querySelector("dialog[open]")?.getBoundingClientRect();
+      return {
+        large: shown(large),
+        inline: shown(inline),
+        dialogBox,
+        window: [innerWidth, innerHeight],
+      };
+    });
+    expect(sizes).not.toBeNull();
+    if (!sizes?.dialogBox) return;
+    expect(sizes.large.fit).toBe("contain");
+    if (viewport.width >= 1024) {
+      // Beside the text on a desktop, the inline frame is small: the dialog is much larger.
+      expect(sizes.large.width).toBeGreaterThan(sizes.inline.width * 1.3);
+    } else {
+      // On a phone the inline image already spans the card, so a landscape screenshot
+      // cannot get wider; the dialog must not shrink it and uses the screen's width.
+      expect(sizes.large.width).toBeGreaterThanOrEqual(sizes.inline.width);
+      expect(sizes.large.width).toBeGreaterThan(viewport.width * 0.8);
+    }
+    expect(sizes.dialogBox.right).toBeLessThanOrEqual(viewport.width);
+    expect(sizes.dialogBox.bottom).toBeLessThanOrEqual(viewport.height);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // Opening it again with the pointer, then the close button, also returns focus.
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: showcaseCopy.closeLabel }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    expect(await measureCards(page), "the card and page never move").toEqual(before);
   });
 }
 
@@ -243,7 +482,7 @@ for (const width of [320, 390, 768]) {
 
 // Regression (CONTENT_COMPLETION_02): finished content once made the first row
 // taller than the window. These compare heights, so they hold for any content.
-for (const viewport of FIT_VIEWPORTS) {
+for (const viewport of MANDATORY_DESKTOP_VIEWPORTS) {
   test(`a tall photograph never stretches its card at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {

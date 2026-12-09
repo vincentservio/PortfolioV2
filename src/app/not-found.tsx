@@ -2,7 +2,6 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
-import { Card } from "@/components/ui/Card/Card";
 import { getErrorsCopy } from "@/lib/content/loadContent";
 
 import styles from "./not-found.module.scss";
@@ -23,7 +22,8 @@ export default function NotFound() {
 
   return (
     <div className={styles.page}>
-      <Card as="section" aria-labelledby={TITLE_ID} className={styles.card}>
+      {/* Open and centered (V2): no card around a short message. */}
+      <section aria-labelledby={TITLE_ID} className={styles.content}>
         <p className={styles.code}>{copy.code}</p>
         <h1 id={TITLE_ID} className={styles.title}>
           {copy.title}
@@ -38,7 +38,7 @@ export default function NotFound() {
             <ArrowRight size={16} />
           </ButtonLink>
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

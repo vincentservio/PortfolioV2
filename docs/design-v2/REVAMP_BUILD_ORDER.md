@@ -11,7 +11,9 @@ without the owner's instruction.
 | Gate 0      | Reference inspection                  | Complete                     |
 | REVAMP_02   | Design system, shell and Overview     | Engineering PASS             |
 | REVAMP_02.1 | Targeted Overview visual refinement   | Implemented, awaiting review |
-| REVAMP_03   | Secondary-screen implementation       | Not authorized               |
+| REVAMP_02.2 | ScriptBoard product showcase          | Implemented, awaiting review |
+| REVAMP_02.3 | Content resilience and product media  | Implemented, awaiting review |
+| REVAMP_03   | Secondary-screen implementation       | Implemented, awaiting review |
 | REVAMP_04   | Responsive refinement                 | Not authorized               |
 | REVAMP_05   | Visual verification and regression QA | Not authorized               |
 

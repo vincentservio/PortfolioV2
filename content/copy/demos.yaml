@@ -11,6 +11,8 @@ durationLabel: Duration
 recordedOnLabel: Recorded
 
 catalog:
+  # The small label above the page title (REVAMP_03).
+  eyebrow: Demonstrations
   # Accurate for both planned and available recordings: each card states its own status.
   title: Project Demonstrations
   description: >-
@@ -18,6 +20,8 @@ catalog:
     available or still planned.
 
 detail:
+  eyebrow: Demonstration
+  detailsTitle: Recording details
   backAction:
     label: All demonstrations
     href: /demos

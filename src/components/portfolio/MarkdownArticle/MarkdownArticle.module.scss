@@ -65,8 +65,13 @@
 
 .sectionHeading {
   margin-top: vars.$spacing2xl;
+
+  // A slim cyan bar marks each section, as on the V2 article reference (REVAMP_03).
+  padding-left: vars.$spacingSm;
+  border-left: 3px solid vars.$cyan;
   color: vars.$textPrimary;
   font-size: vars.$fontSizeXl;
+  line-height: vars.$lineHeightTight;
 
   &:first-child {
     margin-top: 0;

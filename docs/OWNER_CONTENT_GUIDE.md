@@ -12,7 +12,9 @@ numbers or claims into your content.
 
 ## Current state
 
-`pnpm content:release-check`, run on 2026-12-01, found **119 placeholders and 3 draft articles**. It
+`pnpm content:release-check`, run on 2026-12-09, found **59 placeholders and 3 draft articles**. The
+inventory and the class counts below were recorded on 2026-12-01 (119 placeholders), before your later
+content edits; only the ScriptBoard case study section is current. Run the command for an exact list. It
 exits with code 1, which is expected until the content is finished.
 
 | Class        | Count | Meaning                                                                                                                                                                      |
@@ -236,6 +238,10 @@ published. Check these in particular:
   `illustration`, even when that project has a recording. It mentions only screenshots.
 - `writing.yaml`, `catalog.description`: describes what the articles cover.
 - `overview.yaml`, `philosophy.action`: promises more about your approach and links to Writing.
+- The small section labels above each page title (REVAMP_03): `projects.yaml` `catalog.eyebrow` and
+  `caseStudy.eyebrow`, `demos.yaml` `catalog.eyebrow` and `detail.eyebrow`, `writing.yaml` `catalog.eyebrow` and
+  `article.eyebrow`, `contact.yaml` `eyebrow`; the résumé uses its `title`. The side panels are titled by
+  `caseStudy.detailsTitle`, `detail.detailsTitle` and `article.detailsTitle`.
 
 ## 3. Contact destinations
 
@@ -418,6 +424,7 @@ Check every field, not just the placeholders.
 | `isFeatured`                  | No        | `true` on exactly one project; leave it out of the others                                                                                        |
 | `repositoryUrl`               | No        | A public `https://` repository                                                                                                                   |
 | `illustration`                | No        | If used, every field is required; see below                                                                                                      |
+| `showcase`                    | No        | Up to four feature previews on the featured card; see [Feature previews](#feature-previews-showcase)                                             |
 | `architecture`                | No        | If used, a `caption` and at least two stages with unique names and descriptions                                                                  |
 | `evidenceUrl`, `evidenceNote` | No        | Supporting evidence; one is required for `verified`                                                                                              |
 
@@ -450,6 +457,97 @@ architecture:
     - name: Example stage two
       description: What this stage does.
 ```
+
+### Feature previews (`showcase`)
+
+The featured project's card can show a row of feature previews beside its text: one screenshot and a
+one-line description at a time, chosen with small tabs. You configure them in `projects.yaml`; you
+never edit React code. Any project can have a `showcase`, but only the featured project's card shows it.
+
+Each entry in `showcase` is one preview:
+
+| Field          | Required? | Format                                                                                                    |
+| -------------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| `id`           | Yes       | Unique within the project; lowercase letters, numbers and hyphens                                         |
+| `label`        | Yes       | The tab's text, at most 16 characters, such as `App UI` or `Sanitizer`                                    |
+| `description`  | Yes       | One short sentence shown under the screenshot, at most 120 characters                                     |
+| `availability` | Yes       | `confirmed` or `unconfirmed` (see below)                                                                  |
+| `image`        | No        | `src` and `alt`; see [Screenshots](#screenshots)                                                          |
+| `demo`         | No        | The `slug` of a demonstration of **this** project in `demos.yaml`; once it is `available`, a link appears |
+
+A project can have **up to four** previews. With two or more confirmed previews the card shows tabs. With
+one, it shows that preview without tabs. With none, the card shows the project's `illustration` if it has
+one, or no visual.
+
+**Availability is your confirmation, not a status label.**
+
+- `confirmed`: you have checked that this feature exists and works in the application today. Only
+  confirmed previews are published.
+- `unconfirmed`: the preview is configured but held back. It never appears on any page, so you can prepare
+  it before the feature is finished. The description is still validated.
+
+Before you set `confirmed`, open the application and use the feature end to end. A screenshot alone does
+not confirm a feature, and neither do documentation or plans.
+
+Illustrative example:
+
+```yaml
+showcase:
+  - id: example-feature
+    label: Example
+    description: One sentence on what the screenshot shows.
+    availability: confirmed
+    image:
+      src: /images/projects/example-project/example-feature.webp
+      alt: What the screenshot shows, in words
+    demo: example-project-walkthrough
+```
+
+**To add a preview**, add an entry. **To remove one**, delete its entry (and its screenshot from `public/`
+if nothing else uses it). **To reorder**, move the entries: the first confirmed preview is selected when
+the page opens.
+
+#### Screenshots
+
+Put each project's screenshots in its own folder: `public/images/projects/<folder>/<file>`. The folder and
+file names are lowercase words joined by single hyphens; the extension is `.webp`, `.png`, `.jpg` or
+`.jpeg`. In YAML, leave `public` out: `/images/projects/<folder>/<file>`.
+
+| Recommendation | Value                                                                             |
+| -------------- | --------------------------------------------------------------------------------- |
+| Format         | WebP (smallest); PNG if text looks soft                                           |
+| Shape          | 16:9                                                                              |
+| Size           | 1600 × 900 pixels; at least 1280 × 720                                            |
+| File size      | Under 300 KB where possible                                                       |
+| Content        | The real application window only, no desktop, no added frames, shadows or effects |
+
+Other shapes are shown whole, never cropped or stretched, with dark space around them. The frame's size
+depends on the window size, not on the image, so the card never changes height.
+
+Before adding a screenshot, check every pixel for real credentials, personal data, private clipboard
+entries, notifications and unrelated apps. Use synthetic content only. See
+[Optional public assets](#13-optional-public-assets) for what publishing a file means.
+
+`alt` describes what the screenshot shows (for example, the window and the state it is in), not the file.
+
+A configured screenshot shows a small **View larger** label (`showcase.expandLabel` in `copy/projects.yaml`).
+Choosing the screenshot, with the mouse or Enter, opens it in a large window over the page, uncropped; Escape
+or the close button returns to it. The frame on the card stays small, so capture screenshots whose text is
+readable at full size. A preview without a screenshot never offers this.
+
+Until `image` is set, the preview shows a frame with the text from `showcase.mediaPlaceholder` in
+`copy/projects.yaml`. **To replace a placeholder**, add the file, then add `image` with its `src` and `alt`.
+
+Validation fails, and so does the build, when a configured `src` does not exist in `public/`, a path breaks
+the folder or name rules, or `demo` names an unknown demonstration or one of another project.
+
+#### Recordings
+
+A preview can point at a demonstration with `demo`. The recording itself is configured in `demos.yaml`
+([section 11](#11-demonstration-records)). The preview links to it only once that demonstration is
+`available`; a planned one shows no link.
+
+**Check:** `pnpm content:validate`, then `pnpm build`, then open the Overview and choose every tab.
 
 ### Choose an honest status
 
@@ -767,7 +865,7 @@ If you keep only one article, feature it and delete its `relatedArticles`.
 **Only the portrait is required.** The résumé PDF, recordings, posters and GIFs are optional. Captions
 are required for some videos.
 
-The `public/` folder does not exist yet. Create it in the project's main folder, next to `content/`.
+The `public/` folder is in the project's main folder, next to `content/`; it already holds the portrait.
 In YAML, leave `public` out of the path: `public/images/example.jpg` becomes `/images/example.jpg`.
 
 **Everything in `public/` can be downloaded by anyone who has or guesses its address**, even if no
@@ -781,21 +879,23 @@ page links to it. This includes unused files and files hidden in subfolders. Bef
 Only publish real assets. Never use a generated portrait or present a mock-up as a real recording.
 Deleting a file later does not remove copies that other people have saved, or versions in Git history.
 
-| Asset     | Location         | Accepted formats                 | Set in                           |
-| --------- | ---------------- | -------------------------------- | -------------------------------- |
-| Portrait  | `public/images/` | JPEG, PNG or WebP recommended    | `portrait` in `profile.yaml`     |
-| Résumé    | `public/resume/` | `.pdf`                           | `resumeFile` in `profile.yaml`   |
-| Video     | `public/videos/` | `.mp4`, `.webm`                  | `media.sources` in `demos.yaml`  |
-| Poster    | `public/images/` | `.jpg`, `.jpeg`, `.png`, `.webp` | `media.poster` in `demos.yaml`   |
-| Captions  | `public/videos/` | `.vtt`                           | `media.captions` in `demos.yaml` |
-| GIF       | `public/images/` | `.gif`                           | `media.src` in `demos.yaml`      |
-| GIF still | `public/images/` | `.png`, `.jpg`, `.jpeg`, `.webp` | `media.still` in `demos.yaml`    |
+| Asset              | Location                           | Accepted formats                 | Set in                                    |
+| ------------------ | ---------------------------------- | -------------------------------- | ----------------------------------------- |
+| Portrait           | `public/images/`                   | JPEG, PNG or WebP recommended    | `portrait` in `profile.yaml`              |
+| Résumé             | `public/resume/`                   | `.pdf`                           | `resumeFile` in `profile.yaml`            |
+| Video              | `public/videos/`                   | `.mp4`, `.webm`                  | `media.sources` in `demos.yaml`           |
+| Poster             | `public/images/`                   | `.jpg`, `.jpeg`, `.png`, `.webp` | `media.poster` in `demos.yaml`            |
+| Captions           | `public/videos/`                   | `.vtt`                           | `media.captions` in `demos.yaml`          |
+| GIF                | `public/images/`                   | `.gif`                           | `media.src` in `demos.yaml`               |
+| GIF still          | `public/images/`                   | `.png`, `.jpg`, `.jpeg`, `.webp` | `media.still` in `demos.yaml`             |
+| Project screenshot | `public/images/projects/<folder>/` | `.webp`, `.png`, `.jpg`, `.jpeg` | `showcase[].image.src` in `projects.yaml` |
 
 Use lowercase file names with single hyphens between words and lowercase extensions. This is required
 for everything except the portrait, and recommended for that too. The case must match exactly: a
-mismatch can work on Windows but fail on Linux. Subfolders are not allowed, except for the portrait.
+mismatch can work on Windows but fail on Linux. Subfolders are not allowed, except for the portrait and project screenshots (one folder per project, in
+`public/images/projects/`).
 
-Validation checks that portrait, résumé and demonstration files exist inside `public/`. Except for the first few
+Validation checks that portrait, résumé, demonstration and project screenshot files exist inside `public/`. Except for the first few
 bytes of the PDF, it does not check file contents, sizes or playback.
 
 ### Portrait
@@ -835,9 +935,22 @@ PDF public.
 
 ### Project media
 
-Projects do not have a screenshot or image field. A project can have a text `illustration`, and a
-linked demonstration with a video or GIF. Case studies and articles cannot include images. Adding
-project screenshots would need an application change.
+A project can have feature previews with screenshots (`showcase`, see
+[Feature previews](#feature-previews-showcase)), a text `illustration`, and a linked demonstration with a
+video or GIF. Case studies and articles cannot include images.
+
+For ScriptBoard, the suggested screenshot files are (none of them exists yet):
+
+```text
+public/images/projects/scriptboard/
+  app-overview.webp
+  smart-paste.webp
+  smart-favorites.webp
+  sanitizer.webp
+```
+
+Add each one to the matching preview in `projects.yaml`, for example
+`image: { src: /images/projects/scriptboard/app-overview.webp, alt: … }`.
 
 ### Video
 
@@ -1197,21 +1310,21 @@ article page and where the article is listed as related. At least one article mu
 | `education[0].institution`   | `[PLACEHOLDER: Institution]`             | Where you earned it     | Text; or set `education: []`                               | Optional | Résumé   |
 | `education[0].completed`     | `[PLACEHOLDER: Year]`                    | When you finished       | `YYYY-MM`, or a quoted year (`"YYYY"`); or delete the line | Optional | Résumé   |
 
-### `content/case-studies/clipboard-security-sanitizer.md` (11)
+### `content/case-studies/clipboard-security-sanitizer.md` (9)
 
-| Field or section                       | Current value                                                                                            | What to supply                | Format and rules                                                              | Class    | Shown on   |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
-| `## Overview (line 16)`                | `[PLACEHOLDER: Two or three sentences on what the tool does today and who it is for.]`                   | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Problem (line 20)`                 | `[PLACEHOLDER: The problem this project solves: what leaks, where, and why existing tools fall short.]`  | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Requirements (line 24)`            | `[PLACEHOLDER: The functional and non-functional requirements you designed against, as a short list.]`   | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## System architecture (line 28)`     | `[PLACEHOLDER: How the components fit together. Expand on the outline above with real component names.]` | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Implementation approach (line 32)` | `[PLACEHOLDER: The key implementation decisions and why you made them.]`                                 | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Technical challenges (line 36)`    | `[PLACEHOLDER: One or two hard problems you hit and how you debugged and solved them.]`                  | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Engineering trade-offs (line 40)`  | `[PLACEHOLDER: The alternatives you considered and what you gave up with the option you chose.]`         | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Testing strategy (line 44)`        | `[PLACEHOLDER: How the detection rules and the application are tested, and what the tests cover.]`       | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Results (line 48)`                 | `[PLACEHOLDER: Measured outcomes only. Link each number to its evidence or leave it out.]`               | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Known limitations (line 52)`       | `[PLACEHOLDER: What the tool does not handle yet, stated plainly.]`                                      | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Future improvements (line 56)`     | `[PLACEHOLDER: Planned work, clearly labeled as planned.]`                                               | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+Restructured for the ScriptBoard presentation in REVAMP_02.2 (it replaced 11 earlier placeholder sections).
+
+| Field or section                                   | What to supply                                                        | Format and rules                                                              | Class    | Shown on   |
+| -------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
+| `## Product overview (line 19)`                    | What ScriptBoard is, who it is for and which problems it solves today | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Application interface (line 23)`               | The main window and how it is organized                               | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Smart Paste (line 27)`                         | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Smart Favorites & Command History (line 31)`   | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Security Sanitizer (line 35)`                  | What it detects and redacts, how it is triggered                      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Technical architecture (line 39)`              | How the shell, interface and native side fit together                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Engineering challenges (line 43)`              | Hard problems and how you solved them                                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Testing and performance (line 47)`             | How it is tested and what was measured, with evidence                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
+| `## Technical decisions and limitations (line 51)` | Alternatives, trade-offs and what it does not handle yet              | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
 
 ### `content/case-studies/ai-resume-workspace.md` (5)
 

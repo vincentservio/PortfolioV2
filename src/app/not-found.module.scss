@@ -1,7 +1,7 @@
 @use "@/styles/vars" as vars;
 
-// One centered card. min-height centers it in the visible part of main on
-// desktop, where main is the scroll container below the fixed header.
+// One centered message (V2, REVAMP_03). min-height centers it in the visible part
+// of main on desktop, where main is the scroll container below the fixed header.
 .page {
   display: grid;
   place-items: center;
@@ -9,21 +9,22 @@
   padding-block: vars.$spacingXl;
 }
 
-.card {
+.content {
   display: grid;
   gap: vars.$spacingMd;
+  justify-items: center;
   width: 100%;
   max-width: 560px;
   text-align: center;
-  justify-items: center;
 }
 
+// The large status code, the page's visual anchor; the h1 below carries the meaning.
 .code {
   color: vars.$cyan;
-  font-family: vars.$fontFamilyMono;
-  font-size: vars.$fontSize3xl;
-  font-weight: vars.$fontWeightSemibold;
-  line-height: vars.$lineHeightTight;
+  font-size: calc(#{vars.$fontSize4xl} * 2);
+  font-weight: vars.$fontWeightBold;
+  letter-spacing: vars.$letterSpacingTight;
+  line-height: 1;
 }
 
 .title {
