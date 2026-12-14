@@ -49,6 +49,13 @@ export function measureShell(page: Page) {
  */
 export async function addLongContentFixture(page: Page) {
   await page.waitForLoadState("networkidle");
+  // Network idle is not proof of hydration under load (seen once in WebKit,
+  // REVAMP_05): wait until React has hydrated the target, which it marks with a
+  // "__reactFiber" key on each hydrated node.
+  await page.waitForFunction(() => {
+    const target = document.querySelector("main > div > :first-child");
+    return target !== null && Object.keys(target).some((key) => key.startsWith("__reactFiber"));
+  });
   await page.evaluate(() => {
     const pageContent = document.querySelector("main > div > :first-child");
     const fixture = document.createElement("div");
@@ -77,3 +84,14 @@ export async function getModuleClass(page: Page, name: string): Promise<string> 
   if (!className) throw new Error(`The ${name} style was not found`);
   return className;
 }
+
+/**
+ * Why link-order keyboard tests skip WebKit (REVAMP_05). Playwright's WebKit,
+ * like Safari with its default settings, moves Tab only between buttons, form
+ * controls and focusable panels, never to links. Safari users reach links with
+ * Option+Tab or the "Press Tab to highlight each item" setting, but no key does
+ * that in this WebKit build (measured on Windows: Tab, Alt+Tab, Meta+Tab and
+ * Control+Tab). These tests run in Chromium and Firefox.
+ */
+export const WEBKIT_TAB_SKIPS_LINKS =
+  "WebKit moves Tab only between buttons and form controls (Safari default); see helpers.ts";

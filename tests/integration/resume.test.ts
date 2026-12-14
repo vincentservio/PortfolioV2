@@ -1,10 +1,15 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
-import { checkResumeFile, getSkillGroups, getTechnologies } from "@/lib/content/loadContent";
+import {
+  checkResumeFile,
+  getLogoCredits,
+  getSkillGroups,
+  getTechnologies,
+} from "@/lib/content/loadContent";
 import { ContentError } from "@/lib/content/parseContent";
 import { findContentReferenceErrors } from "@/lib/content/releaseChecks";
 import {
@@ -246,8 +251,26 @@ describe("shared professional content", () => {
   });
 
   it("gives the overview a selection of the same skills the résumé lists", () => {
-    const allSkills = getSkillGroups().flatMap((group) => group.skills);
+    const allSkills = getSkillGroups().flatMap((group) => group.skills.map((skill) => skill.name));
 
     for (const skill of getTechnologies()) expect(allSkills).toContain(skill);
+  });
+});
+
+describe("technology logo notices", () => {
+  // Every logo file the site shows must have its license text and notices beside
+  // it (MIT and CC BY ask for them with each copy), and the credits must say where.
+  it("lists every configured logo in public/images/technologies/LICENSES.txt", () => {
+    const logos = getSkillGroups()
+      .flatMap((group) => group.skills)
+      .flatMap((skill) => (skill.logoSrc ? [path.basename(skill.logoSrc)] : []));
+    if (logos.length === 0) return;
+
+    const notices = readFileSync(
+      path.join(process.cwd(), "public", "images", "technologies", "LICENSES.txt"),
+      "utf8",
+    );
+    for (const logo of logos) expect(notices, logo).toContain(logo);
+    expect(getLogoCredits().join(" ")).toContain("/images/technologies/LICENSES.txt");
   });
 });

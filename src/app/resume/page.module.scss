@@ -83,3 +83,34 @@
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
 }
+
+// The logo attribution and trademark notices: small print under the skills.
+// The printed résumé shows no logos, so it leaves the notices out too.
+.logoCredits {
+  display: grid;
+  gap: vars.$spacingXs;
+  margin-top: vars.$spacingLg;
+  padding-top: vars.$spacingMd;
+  border-top: 1px solid vars.$subBorder;
+  scroll-margin-top: vars.$spacingLg;
+
+  @media print {
+    display: none;
+  }
+}
+
+.logoCreditsTitle {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+}
+
+.logoCreditsList {
+  display: grid;
+  gap: vars.$spacingXs;
+  padding: 0;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+  line-height: vars.$lineHeightRelaxed;
+  list-style: none;
+}

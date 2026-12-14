@@ -138,6 +138,13 @@ test.describe("adaptive catalog grids", () => {
     test(`${count} cards never leave an unused column`, async ({ page }) => {
       await page.goto("/demos");
       await page.waitForLoadState("networkidle");
+      // Edit the list only after React has hydrated it (React keeps a "__reactFiber"
+      // key on each hydrated node); otherwise a late hydration under load can put
+      // the original cards back (seen once in WebKit, REVAMP_05; QA-13 had the same cause).
+      await page.waitForFunction(() => {
+        const card = document.querySelector("main li:has(> article)");
+        return card !== null && Object.keys(card).some((key) => key.startsWith("__reactFiber"));
+      });
       await page.evaluate((cardCount) => {
         const card = document.querySelector("main li:has(> article)");
         const list = card?.parentElement;

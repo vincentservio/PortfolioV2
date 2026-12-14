@@ -26,6 +26,8 @@ export const commonCopySchema = z.strictObject({
   footer: z.strictObject({
     socialLinksLabel: requiredText,
     unavailableLinkLabel: requiredText,
+    // The footer link to the logo credits, shown only when logos have credits.
+    logoCreditsLabel: requiredText,
   }),
   // Dates shown by the overview and the résumé.
   dates: z.strictObject({

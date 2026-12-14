@@ -120,10 +120,17 @@ export function getTechnologies(): string[] {
   return readContentFile(CONTENT_FILES.skills).overview;
 }
 
-/** A skill on the overview, with the public path of its logo, or null for text only. */
-export interface OverviewSkill {
+/** A skill with the public path of its logo, or null for text only. */
+export interface SkillWithLogo {
   name: string;
   logoSrc: string | null;
+}
+
+/** A résumé skill group, each skill with its logo when one is configured. */
+export interface SkillGroup {
+  id: string;
+  label: string;
+  skills: SkillWithLogo[];
 }
 
 /** Technology logos live here, as public/images/technologies/<logo>.svg. */
@@ -138,8 +145,10 @@ const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
   [/<foreignObject/i, "a <foreignObject> element"],
   [/<(?:iframe|embed|object|image|audio|video|a)\b/i, "an embedded or linked element"],
   [/\son[a-z]+\s*=/i, "an event handler attribute (on…=)"],
-  [/(?:href|src)\s*=\s*["']?(?!#)/i, "a reference to another file or URL"],
-  [/url\(\s*["']?(?!#)/i, "a url() reference to another file or URL"],
+  // A reference inside the same file ("#id", quoted or not) is allowed; the
+  // lookahead covers the optional quote, so it cannot be skipped by backtracking.
+  [/(?:href|src)\s*=(?!\s*["']?#)/i, "a reference to another file or URL"],
+  [/url\((?!\s*["']?#)/i, "a url() reference to another file or URL"],
   [/@import/i, "an @import rule"],
   [/javascript:/i, "a javascript: URL"],
   [/<!(?:DOCTYPE|ENTITY)/i, "a DOCTYPE or ENTITY declaration"],
@@ -177,18 +186,31 @@ export function checkTechnologyLogo(skill: string, logo: string): string {
   return logoSrc;
 }
 
-/** The overview's skills selection, each with its logo when one is configured. */
-export function getOverviewSkills(): OverviewSkill[] {
-  const { overview, logos = {} } = readContentFile(CONTENT_FILES.skills);
-  return overview.map((name) => {
-    const logo = logos[name];
-    return { name, logoSrc: logo ? checkTechnologyLogo(name, logo) : null };
-  });
+// The one place a skill name is matched to its logo, so the overview and the
+// résumé always show the same logo for the same skill.
+function withLogo(name: string, logos: Skills["logos"] = {}): SkillWithLogo {
+  const logo = logos[name];
+  return { name, logoSrc: logo ? checkTechnologyLogo(name, logo) : null };
 }
 
-/** Every skill, in its groups, for the résumé. */
-export function getSkillGroups(): Skills["groups"] {
-  return readContentFile(CONTENT_FILES.skills).groups;
+/** The overview's skills selection, each with its logo when one is configured. */
+export function getOverviewSkills(): SkillWithLogo[] {
+  const { overview, logos } = readContentFile(CONTENT_FILES.skills);
+  return overview.map((name) => withLogo(name, logos));
+}
+
+/** Every skill, in its groups, for the résumé, each with its logo when one is configured. */
+export function getSkillGroups(): SkillGroup[] {
+  const { groups, logos } = readContentFile(CONTENT_FILES.skills);
+  return groups.map((group) => ({
+    ...group,
+    skills: group.skills.map((name) => withLogo(name, logos)),
+  }));
+}
+
+/** The attribution and trademark notices for the configured logos, if any. */
+export function getLogoCredits(): string[] {
+  return readContentFile(CONTENT_FILES.skills).logoCredits ?? [];
 }
 
 /** The complete employment history, for the résumé. */

@@ -4,24 +4,25 @@ This guide explains how to replace the placeholder content with your own and get
 release. You only edit YAML and Markdown files in `content/`, and add files to `public/`. You do not
 need to change any React code.
 
-Track your progress in [CONTENT_COMPLETION_CHECKLIST.md](CONTENT_COMPLETION_CHECKLIST.md). Every
-unfinished field is listed in the [inventory](#inventory-of-unfinished-content) at the end.
+Track your progress in [CONTENT_COMPLETION_CHECKLIST.md](CONTENT_COMPLETION_CHECKLIST.md), which lists
+every unfinished field in priority order. Deployment is covered in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 **All examples in this guide are illustrative.** They show the format only. Never copy their names,
 numbers or claims into your content.
 
 ## Current state
 
-`pnpm content:release-check`, run on 2026-12-09, found **59 placeholders and 3 draft articles**. The
-inventory and the class counts below were recorded on 2026-12-01 (119 placeholders), before your later
-content edits; only the ScriptBoard case study section is current. Run the command for an exact list. It
-exits with code 1, which is expected until the content is finished.
+`pnpm content:release-check`, run on 2026-12-10 (REVAMP_05), found **59 placeholders and 3 draft
+articles**, all in projects, case studies, demonstrations and articles. Your profile, contact links,
+experience, skills, qualifications and metrics are complete. The command exits with code 1 until the
+[Priority 1 items](CONTENT_COMPLETION_CHECKLIST.md#priority-1--release-blockers-the-release-check-fails-until-these-are-done)
+are done, which is expected.
 
-| Class        | Count | Meaning                                                                                                                                                                      |
-| ------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Required** | 16    | You must fill these in.                                                                                                                                                      |
-| **Keep one** | 73    | Fill these in for everything you keep. You can remove extra records, skills or Markdown sections, but at least one must remain. [Removal rules](#what-you-can-remove) apply. |
-| **Optional** | 30    | Fill these in, or delete the field, list item or record.                                                                                                                     |
+| Class        | Meaning                                                                                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Required** | You must fill these in.                                                                                                                                                      |
+| **Keep one** | Fill these in for everything you keep. You can remove extra records, skills or Markdown sections, but at least one must remain. [Removal rules](#what-you-can-remove) apply. |
+| **Optional** | Fill these in, or delete the field, list item or record.                                                                                                                     |
 
 The release check cannot judge whether your content is true. Text without a placeholder, such as
 project names, summaries, technologies and article titles, also needs your review.
@@ -333,31 +334,44 @@ really use.
 
 ### Technology logos (optional)
 
-The Overview's Core Skills card can show a technology's logo beside its name. A skill without a logo is shown as
-text, which is always fine. No logo files are included yet, because the skills are still placeholders and each
-brand has its own rules (below).
+A technology's logo can appear beside its name, in both the Overview's Core Skills card and the résumé's
+Technical skills. Both read the same `logos` entry, so a logo is configured once. A skill without a logo shows
+its name with a small dot, which is always fine.
 
-1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Read the
-   brand's guideline page, linked for common technologies in
-   [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md), and follow it: some require an
-   attribution statement on the site, some forbid recoloring, and some (React, Docker) do not grant logo use
-   without permission. If in doubt, leave the skill text-only.
-2. **Get the SVG from a trusted source**: the brand's own media kit, or [Simple Icons](https://simpleicons.org/)
-   (CC0, but check each icon's license in its data; Rust's is CC BY-SA 4.0). Never use a website favicon.
-3. **Make it readable on the dark background**: use the brand's light or dark-background variant, or the brand
-   color as `fill` on the `<svg>` element (white for a black mark) if the brand allows it.
+**Configured now (REVAMP_04):** JavaScript (ES6+), TypeScript, HTML5, Next.js, Redux, Tailwind CSS, Storybook,
+FastAPI, Git and Buildkite, using the official files listed in
+[`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md). React, Python, Node.js, GraphQL, PostgreSQL,
+Docker, AWS, Jest, Cypress, Postman, Datadog, Amplitude, GitHub Actions, CSS, Ruby on Rails, React Testing Library
+and the generic skills stay text-only. That file says why for each one.
+
+To add or change a logo:
+
+1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Several
+   brands (React, Node.js, Jest, GraphQL, Docker, AWS, Postman, Amplitude) do not allow their logo on a site that
+   promotes your services without written permission. If in doubt, leave the skill text-only.
+2. **Get the SVG from the brand's own media kit or repository.** Never use a website favicon or a remote URL.
+3. **Use the brand's variant for dark backgrounds** where it has one. Do not recolor a logo whose rules forbid it.
 4. **Save it** as `public/images/technologies/<name>.svg`, with a lowercase, hyphenated name such as
    `typescript.svg`. It must be a plain, static SVG under 32 KB: no scripts, event handlers, embedded images,
-   links or references to other files. The check rejects anything else and says why.
-5. **Add it in `content/data/skills.yaml`**, keyed by the exact skill name:
+   links or references to other files. References inside the file (`#id`) are fine. The check rejects anything
+   else and says why.
+5. **Add it in `content/data/skills.yaml`**, keyed by the exact skill name, and add any notice the brand or the
+   artwork license requires to `logoCredits`:
 
    ```yaml
    logos:
      TypeScript: typescript
+   logoCredits:
+     - "Example logo by Example Author, licensed under CC BY 3.0."
    ```
 
-6. **Record it** in `docs/design-v2/TECHNOLOGY_LOGOS.md` (source URL, license, required attribution), and add any
-   required attribution statement to the site before release.
+   The credits appear in small print under the résumé's Technical skills (not on paper), and the footer shows
+   a "Logo credits" link to them on every page while the list is not empty.
+
+6. **Add its license and notices** to `public/images/technologies/LICENSES.txt`, served next to the
+   logos: the full license text for MIT or similar licenses, the credit and license link for CC BY, and
+   the trademark statement. A test fails if a configured logo file is not named there.
+7. **Record it** in `docs/design-v2/TECHNOLOGY_LOGOS.md`: source URL, date, license, SHA-256 and required notice.
 
 The logo is decorative: the skill name beside it is what screen readers announce.
 
@@ -1114,12 +1128,14 @@ Check these yourself:
 4. Run `pnpm build`, then `pnpm serve:export`. Review every page on desktop and mobile, then stop the
    server.
 5. Run `pnpm check`, then complete the content regression section of the checklist.
-6. If you change anything, run the release check, build and affected checks again.
+6. Optional, for other browsers: run `pnpm exec playwright install firefox webkit` once, then
+   `pnpm test:e2e:browsers` (Firefox, WebKit and a WebKit phone). It needs a fresh `pnpm build`.
+7. If you change anything, run the release check, build and affected checks again.
 
 **A passing `pnpm dev`, `pnpm build`, `pnpm check` or release check does not authorize deployment.**
-Deployment needs separate approval in BUILD_ORDER_10. The deployment version must be built on Linux,
-because Next.js 16.4.6 names some prefetch files incorrectly on Windows (QA-01 in the
-[QA report](reviews/BUILD_ORDER_09_QA_REPORT.md)).
+Deployment needs separate approval; follow [DEPLOYMENT.md](DEPLOYMENT.md). The deployment version must
+be built on Linux, because Next.js 16.4.6 names some prefetch files incorrectly on Windows (QA-01 in
+the [QA report](reviews/BUILD_ORDER_09_QA_REPORT.md)). A Linux build was verified correct in REVAMP_05.
 
 ## Automated tests and your content
 
@@ -1161,221 +1177,8 @@ content is correct and fits, report the failure as a defect. On Windows, the kno
 
 ## Inventory of unfinished content
 
-This lists all 119 placeholders once each, as reported by `pnpm content:release-check` on 2026-12-01.
-Line numbers in Markdown will change as you edit. Run the command for an up-to-date list.
-
-The **Class** column uses the definitions in [Current state](#current-state). “Optional” means you can
-delete the field or the record it belongs to. If you keep an optional record, its required fields still
-need real values. All text fields must be non-empty.
-
-### Draft articles (3)
-
-These are separate from the placeholder count. All three are in `content/data/articles.yaml`.
-
-| Article                               | Field                | Current value | What to do                                                                                          |
-| ------------------------------------- | -------------------- | ------------- | --------------------------------------------------------------------------------------------------- |
-| `utf8-boundary-failures`              | `articles[0].status` | `draft`       | Finish and publish it with a real `publishedOn` date, or [remove it](#remove-an-unfinished-article) |
-| `security-critical-sanitizer-testing` | `articles[1].status` | `draft`       | Same as above                                                                                       |
-| `golden-regression-testing`           | `articles[2].status` | `draft`       | Same as above                                                                                       |
-
-`status` is required and must be `draft` or `published`. It appears in the writing catalog, on the
-article page and where the article is listed as related. At least one article must be published.
-
-### `content/copy/common.yaml` (3)
-
-| Field or section         | Current value                                                                       | What to supply                                  | Format and rules     | Class    | Shown on                                                                          |
-| ------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------- | -------- | --------------------------------------------------------------------------------- |
-| `metadata.title`         | `[PLACEHOLDER: Your Name] — [PLACEHOLDER: Professional Title]`                      | Your name and title (two markers, replace both) | Text                 | Required | Browser tab and search title of the Overview                                      |
-| `metadata.titleTemplate` | `%s — [PLACEHOLDER: Your Name]`                                                     | Your name after `%s —`                          | Text; must keep `%s` | Required | Browser tab and search title of every other page                                  |
-| `metadata.description`   | `[PLACEHOLDER: One-sentence site description for search results and link previews]` | One sentence describing the site                | Text                 | Required | Search results: the Overview, the résumé and any page without its own description |
-
-### `content/data/profile.yaml` (9)
-
-| Field or section        | Current value                                                                                              | What to supply                               | Format and rules                                                                 | Class    | Shown on                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------- | -------- | --------------------------------- |
-| `name`                  | `[PLACEHOLDER: Your Name]`                                                                                 | Your professional name                       | Text                                                                             | Required | Header, footer, résumé heading    |
-| `professionalTitle`     | `[PLACEHOLDER: Full-Stack Software Engineer]`                                                              | Your current or target title                 | Text                                                                             | Required | Header                            |
-| `headline`              | `[PLACEHOLDER: Your one-sentence headline about the software you build.]`                                  | One sentence about the software you build    | Text                                                                             | Required | Overview main heading             |
-| `introduction`          | `[PLACEHOLDER: A short introduction: your focus, the problems you enjoy solving and the value you bring.]` | Your focus and strengths, in a few sentences | Text                                                                             | Required | Overview, résumé                  |
-| `availability.label`    | `[PLACEHOLDER: Availability status]`                                                                       | Your real availability                       | Text; must agree with `isOpenToOpportunities`                                    | Required | Overview, résumé, contact         |
-| `portrait.src`          | `[PLACEHOLDER: /images/portrait.jpg]`                                                                      | The path of your real photograph             | Path starting `/`, such as `/images/portrait.jpg`; the file must be in `public/` | Required | Overview                          |
-| `portrait.alt`          | `[PLACEHOLDER: Portrait description, e.g. Your Name smiling, outdoors]`                                    | A short description of the photograph        | Text                                                                             | Required | Overview (read by screen readers) |
-| `engineeringPhilosophy` | `[PLACEHOLDER: Two or three sentences on how you approach engineering work.]`                              | How you approach engineering work            | Text                                                                             | Required | Overview                          |
-| `rolePreferences[0]`    | `[PLACEHOLDER: Preferred role]`                                                                            | A role you want, one per line                | List of text, no repeats; or delete `rolePreferences`                            | Optional | Contact                           |
-
-### `content/data/socials.yaml` (3)
-
-| Field or section | Current value                                                          | What to supply                 | Format and rules                                    | Class    | Shown on                         |
-| ---------------- | ---------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------- | -------- | -------------------------------- |
-| `links[0].href`  | `[PLACEHOLDER: GitHub profile URL, https://github.com/...]`            | Your GitHub profile address    | `https://…`; keep `id: github`. Or delete the entry | Optional | Footer, contact, Overview button |
-| `links[1].href`  | `[PLACEHOLDER: LinkedIn profile URL, https://www.linkedin.com/in/...]` | Your LinkedIn profile address  | `https://…`. Or delete the entry                    | Optional | Footer, contact                  |
-| `links[2].href`  | `[PLACEHOLDER: Professional email as mailto:name@example.com]`         | Your public professional email | `mailto:` and one address. Or delete the entry      | Optional | Footer, contact                  |
-
-### `content/data/metrics.yaml` (12)
-
-| Field or section         | Current value                        | What to supply                         | Format and rules                                     | Class    | Shown on                                                  |
-| ------------------------ | ------------------------------------ | -------------------------------------- | ---------------------------------------------------- | -------- | --------------------------------------------------------- |
-| `metrics[0].value`       | `[PLACEHOLDER: Count]`               | The measured value                     | Text; quote plain numbers (`"120"`)                  | Keep one | Overview, case study                                      |
-| `metrics[0].label`       | `[PLACEHOLDER: Passing tests]`       | What the value measures                | Text                                                 | Keep one | Overview, case study                                      |
-| `metrics[0].claimStatus` | `placeholder`                        | Your decision after checking the value | `reported` or `verified` (`verified` needs evidence) | Keep one | Overview, case study: “Verified evidence” when `verified` |
-| `metrics[1].value`       | `[PLACEHOLDER: Count]`               | The measured value                     | Text; quote plain numbers (`"120"`)                  | Keep one | Overview, case study                                      |
-| `metrics[1].label`       | `[PLACEHOLDER: Property test cases]` | What the value measures                | Text                                                 | Keep one | Overview, case study                                      |
-| `metrics[1].claimStatus` | `placeholder`                        | Your decision after checking the value | `reported` or `verified` (`verified` needs evidence) | Keep one | Overview, case study: “Verified evidence” when `verified` |
-| `metrics[2].value`       | `[PLACEHOLDER: Duration]`            | The measured value                     | Text; quote plain numbers (`"120"`)                  | Keep one | Overview, case study                                      |
-| `metrics[2].label`       | `[PLACEHOLDER: Latency (p95)]`       | What the value measures                | Text                                                 | Keep one | Overview, case study                                      |
-| `metrics[2].claimStatus` | `placeholder`                        | Your decision after checking the value | `reported` or `verified` (`verified` needs evidence) | Keep one | Overview, case study: “Verified evidence” when `verified` |
-| `metrics[3].value`       | `[PLACEHOLDER: Percent]`             | The measured value                     | Text; quote plain numbers (`"120"`)                  | Keep one | Overview, case study                                      |
-| `metrics[3].label`       | `[PLACEHOLDER: Test coverage]`       | What the value measures                | Text                                                 | Keep one | Overview, case study                                      |
-| `metrics[3].claimStatus` | `placeholder`                        | Your decision after checking the value | `reported` or `verified` (`verified` needs evidence) | Keep one | Overview, case study: “Verified evidence” when `verified` |
-
-### `content/data/skills.yaml` (12)
-
-| Field or section      | Current value              | What to supply              | Format and rules                                                  | Class    | Shown on |
-| --------------------- | -------------------------- | --------------------------- | ----------------------------------------------------------------- | -------- | -------- |
-| `groups[0].skills[0]` | `[PLACEHOLDER: Language]`  | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `groups[1].skills[0]` | `[PLACEHOLDER: Framework]` | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `groups[2].skills[0]` | `[PLACEHOLDER: Database]`  | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `groups[3].skills[0]` | `[PLACEHOLDER: Testing]`   | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `groups[4].skills[0]` | `[PLACEHOLDER: Cloud]`     | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `groups[4].skills[1]` | `[PLACEHOLDER: CI/CD]`     | A technology you really use | List of text; each name in one group only; at least one per group | Keep one | Résumé   |
-| `overview[0]`         | `[PLACEHOLDER: Language]`  | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-| `overview[1]`         | `[PLACEHOLDER: Framework]` | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-| `overview[2]`         | `[PLACEHOLDER: Database]`  | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-| `overview[3]`         | `[PLACEHOLDER: Testing]`   | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-| `overview[4]`         | `[PLACEHOLDER: Cloud]`     | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-| `overview[5]`         | `[PLACEHOLDER: CI/CD]`     | A skill to highlight        | Must match a name in `groups` exactly; no repeats; at least one   | Keep one | Overview |
-
-### `content/data/experience.yaml` (16)
-
-| Field or section               | Current value                                                                                   | What to supply                                                   | Format and rules                                           | Class    | Shown on         |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- | -------- | ---------------- |
-| `totalExperience`              | `[PLACEHOLDER: —]`                                                                              | Your total experience                                            | Text; or delete the line                                   | Optional | Overview         |
-| `positions[0].role`            | `[PLACEHOLDER: Job Title]`                                                                      | Your exact job title                                             | Text                                                       | Required | Overview, résumé |
-| `positions[0].organization`    | `[PLACEHOLDER: Company Name]`                                                                   | The employer                                                     | Text                                                       | Required | Overview, résumé |
-| `positions[0].start`           | `[PLACEHOLDER: Start Date]`                                                                     | The month you started                                            | `YYYY-MM`                                                  | Required | Overview, résumé |
-| `positions[0].end`             | `[PLACEHOLDER: End Date]`                                                                       | The month you left, or `present`                                 | `YYYY-MM` or `present`; not before `start`                 | Required | Overview, résumé |
-| `positions[0].summary`         | `[PLACEHOLDER: One-line summary of your role and impact.]`                                      | One line about the role                                          | Text                                                       | Required | Overview         |
-| `positions[0].description`     | `[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]` | Your responsibilities and the systems you worked on              | Text; or delete the line                                   | Optional | Résumé           |
-| `positions[0].achievements[0]` | `[PLACEHOLDER: An accomplishment you can stand behind, with its result.]`                       | A result you can support                                         | List of text, no repeats; or delete the item               | Optional | Résumé           |
-| `positions[0].achievements[1]` | `[PLACEHOLDER: Another accomplishment, with its result.]`                                       | A result you can support                                         | List of text, no repeats; or delete the item               | Optional | Résumé           |
-| `positions[1].role`            | `[PLACEHOLDER: Job Title]`                                                                      | Details of an earlier job (see the same field of `positions[0]`) | Same rules as `positions[0]`; or delete the whole position | Optional | Overview, résumé |
-| `positions[1].organization`    | `[PLACEHOLDER: Company Name]`                                                                   | Details of an earlier job (see the same field of `positions[0]`) | Same rules as `positions[0]`; or delete the whole position | Optional | Overview, résumé |
-| `positions[1].start`           | `[PLACEHOLDER: Start Date]`                                                                     | Details of an earlier job (see the same field of `positions[0]`) | Same rules as `positions[0]`; or delete the whole position | Optional | Overview, résumé |
-| `positions[1].end`             | `[PLACEHOLDER: End Date]`                                                                       | Details of an earlier job (see the same field of `positions[0]`) | Same rules as `positions[0]`; or delete the whole position | Optional | Overview, résumé |
-| `positions[1].summary`         | `[PLACEHOLDER: One-line summary of your role and impact.]`                                      | Details of an earlier job (see the same field of `positions[0]`) | Same rules as `positions[0]`; or delete the whole position | Optional | Overview, résumé |
-| `positions[1].description`     | `[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]` | Your responsibilities and the systems you worked on              | Text; or delete the line                                   | Optional | Résumé           |
-| `positions[1].achievements[0]` | `[PLACEHOLDER: An accomplishment you can stand behind, with its result.]`                       | A result you can support                                         | List of text, no repeats; or delete the item               | Optional | Résumé           |
-
-### `content/data/projects.yaml` (12)
-
-| Field or section                                 | Current value                                                    | What to supply                                | Format and rules                                        | Class    | Shown on                              |
-| ------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------- | ------------------------------------- |
-| `projects[0].architecture.caption`               | `[PLACEHOLDER: Draft outline of the data flow, to be confirmed]` | A caption for the real design                 | Text; or delete `architecture`                          | Optional | Case study                            |
-| `projects[0].architecture.stages[0].name`        | `[PLACEHOLDER: Clipboard capture]`                               | The name of a real stage                      | Unique text; 2 or more stages; or delete `architecture` | Optional | Case study                            |
-| `projects[0].architecture.stages[0].description` | `[PLACEHOLDER: How clipboard content is read]`                   | What that stage really does                   | Text; or delete `architecture`                          | Optional | Case study                            |
-| `projects[0].architecture.stages[1].name`        | `[PLACEHOLDER: Detection]`                                       | The name of a real stage                      | Unique text; 2 or more stages; or delete `architecture` | Optional | Case study                            |
-| `projects[0].architecture.stages[1].description` | `[PLACEHOLDER: How sensitive values are recognized]`             | What that stage really does                   | Text; or delete `architecture`                          | Optional | Case study                            |
-| `projects[0].architecture.stages[2].name`        | `[PLACEHOLDER: Redaction]`                                       | The name of a real stage                      | Unique text; 2 or more stages; or delete `architecture` | Optional | Case study                            |
-| `projects[0].architecture.stages[2].description` | `[PLACEHOLDER: How matches are replaced]`                        | What that stage really does                   | Text; or delete `architecture`                          | Optional | Case study                            |
-| `projects[0].architecture.stages[3].name`        | `[PLACEHOLDER: Sanitized output]`                                | The name of a real stage                      | Unique text; 2 or more stages; or delete `architecture` | Optional | Case study                            |
-| `projects[0].architecture.stages[3].description` | `[PLACEHOLDER: Where the cleaned text goes]`                     | What that stage really does                   | Text; or delete `architecture`                          | Optional | Case study                            |
-| `projects[0].claimStatus`                        | `placeholder`                                                    | Your decision after checking the whole record | `reported` or `verified` (`verified` needs evidence)    | Keep one | Case study: removes the “Draft” badge |
-| `projects[1].claimStatus`                        | `placeholder`                                                    | Your decision after checking the whole record | `reported` or `verified` (`verified` needs evidence)    | Keep one | Case study: removes the “Draft” badge |
-| `projects[2].claimStatus`                        | `placeholder`                                                    | Your decision after checking the whole record | `reported` or `verified` (`verified` needs evidence)    | Keep one | Case study: removes the “Draft” badge |
-
-### `content/data/demos.yaml` (6)
-
-| Field or section          | Current value                                                                           | What to supply                                    | Format and rules                                  | Class    | Shown on                                  |
-| ------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- | -------- | ----------------------------------------- |
-| `demos[0].summary`        | `[PLACEHOLDER: One sentence on what the recording will show.]`                          | What the recording shows, or will show if planned | Text                                              | Keep one | Demo catalog and page; search description |
-| `demos[0].walkthrough[0]` | `[PLACEHOLDER: Copy sample text that contains a synthetic API key.]`                    | A step in the recording                           | List of text, no repeats; or delete `walkthrough` | Optional | Demo page                                 |
-| `demos[0].walkthrough[1]` | `[PLACEHOLDER: Show the sanitizer detecting the sensitive values.]`                     | A step in the recording                           | List of text, no repeats; or delete `walkthrough` | Optional | Demo page                                 |
-| `demos[0].walkthrough[2]` | `[PLACEHOLDER: Paste the result and show the redacted output.]`                         | A step in the recording                           | List of text, no repeats; or delete `walkthrough` | Optional | Demo page                                 |
-| `demos[1].summary`        | `[PLACEHOLDER: One sentence on what the recording will show.]`                          | What the recording shows, or will show if planned | Text                                              | Keep one | Demo catalog and page; search description |
-| `demos[2].summary`        | `[PLACEHOLDER: One sentence on what the recording will show, once the project exists.]` | What the recording shows, or will show if planned | Text                                              | Keep one | Demo catalog and page; search description |
-
-### `content/data/articles.yaml` (3)
-
-| Field or section      | Current value                                                                            | What to supply                     | Format and rules | Class    | Shown on                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------- | ---------------- | -------- | -------------------------------------------------------------- |
-| `articles[0].summary` | `[PLACEHOLDER: One or two sentences on the failure and what the article explains.]`      | What the finished article explains | Text             | Keep one | Writing catalog, article, related articles; search description |
-| `articles[1].summary` | `[PLACEHOLDER: One or two sentences on how the sanitizer is tested and why it is hard.]` | What the finished article explains | Text             | Keep one | Writing catalog, article, related articles; search description |
-| `articles[2].summary` | `[PLACEHOLDER: One or two sentences on golden tests that locked in a wrong baseline.]`   | What the finished article explains | Text             | Keep one | Writing catalog, article, related articles; search description |
-
-### `content/data/qualifications.yaml` (3)
-
-| Field or section             | Current value                            | What to supply          | Format and rules                                           | Class    | Shown on |
-| ---------------------------- | ---------------------------------------- | ----------------------- | ---------------------------------------------------------- | -------- | -------- |
-| `education[0].qualification` | `[PLACEHOLDER: Degree or qualification]` | Your real qualification | Text; or set `education: []`                               | Optional | Résumé   |
-| `education[0].institution`   | `[PLACEHOLDER: Institution]`             | Where you earned it     | Text; or set `education: []`                               | Optional | Résumé   |
-| `education[0].completed`     | `[PLACEHOLDER: Year]`                    | When you finished       | `YYYY-MM`, or a quoted year (`"YYYY"`); or delete the line | Optional | Résumé   |
-
-### `content/case-studies/clipboard-security-sanitizer.md` (9)
-
-Restructured for the ScriptBoard presentation in REVAMP_02.2 (it replaced 11 earlier placeholder sections).
-
-| Field or section                                   | What to supply                                                        | Format and rules                                                              | Class    | Shown on   |
-| -------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
-| `## Product overview (line 19)`                    | What ScriptBoard is, who it is for and which problems it solves today | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Application interface (line 23)`               | The main window and how it is organized                               | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Smart Paste (line 27)`                         | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Smart Favorites & Command History (line 31)`   | The confirmed behavior, or remove the section / label it planned      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Security Sanitizer (line 35)`                  | What it detects and redacts, how it is triggered                      | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Technical architecture (line 39)`              | How the shell, interface and native side fit together                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Engineering challenges (line 43)`              | Hard problems and how you solved them                                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Testing and performance (line 47)`             | How it is tested and what was measured, with evidence                 | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Technical decisions and limitations (line 51)` | Alternatives, trade-offs and what it does not handle yet              | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-
-### `content/case-studies/ai-resume-workspace.md` (5)
-
-| Field or section                 | Current value                                                                            | What to supply                | Format and rules                                                              | Class    | Shown on   |
-| -------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
-| `## Overview (line 9)`           | `[PLACEHOLDER: What the workspace is for and the current state of the project.]`         | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Problem (line 13)`           | `[PLACEHOLDER: The problem with editing résumés by hand or with unsupervised AI tools.]` | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Completed work (line 17)`    | `[PLACEHOLDER: Only what is built and working today.]`                                   | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Planned work (line 21)`      | `[PLACEHOLDER: What is designed but not built yet, labeled as planned.]`                 | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Known limitations (line 25)` | `[PLACEHOLDER: Current gaps and open questions.]`                                        | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-
-### `content/case-studies/response-lab.md` (4)
-
-| Field or section                     | Current value                                                                    | What to supply                | Format and rules                                                              | Class    | Shown on   |
-| ------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | -------- | ---------- |
-| `## Proposed problem (line 10)`      | `[PLACEHOLDER: The frontend resilience problem this lab is meant to expose.]`    | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Intended approach (line 14)`     | `[PLACEHOLDER: How you plan to simulate failures, delays and edge cases.]`       | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Current status (line 18)`        | `[PLACEHOLDER: What exists today, if anything, and what comes next.]`            | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-| `## Feasibility questions (line 22)` | `[PLACEHOLDER: The open questions that decide whether and how this gets built.]` | Real content for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Case study |
-
-### `content/articles/utf8-boundary-failures.md` (6)
-
-| Field or section                                   | Current value                                                                                         | What to supply                          | Format and rules                                                              | Class    | Shown on |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | -------- | -------- |
-| `## The problem (line 10)`                         | `[PLACEHOLDER: What failed, where it showed up, and how it was noticed.]`                             | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Understanding UTF-8 byte boundaries (line 14)` | `[PLACEHOLDER: A short explanation of why byte offsets and character boundaries differ in UTF-8.]`    | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Root cause investigation (line 18)`            | `[PLACEHOLDER: How you narrowed the failure down, including the evidence that pointed to the cause.]` | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## The correction (line 22)`                      | `[PLACEHOLDER: The fix, with an owner-approved code excerpt in a fenced code block.]`                 | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Regression testing (line 26)`                  | `[PLACEHOLDER: The tests added so the failure cannot return.]`                                        | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Lessons learned (line 30)`                     | `[PLACEHOLDER: What you would do differently next time.]`                                             | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-
-### `content/articles/security-critical-sanitizer-testing.md` (8)
-
-| Field or section                                   | Current value                                                                                   | What to supply                          | Format and rules                                                              | Class    | Shown on |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | -------- | -------- |
-| `## Security requirements (line 9)`                | `[PLACEHOLDER: What the sanitizer must never let through, and what it must never break.]`       | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Detection and redaction correctness (line 13)` | `[PLACEHOLDER: How you check that sensitive values are found and replaced correctly.]`          | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Edge cases (line 17)`                          | `[PLACEHOLDER: The inputs that are hard to handle and how the tests cover them.]`               | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## False-positive considerations (line 21)`       | `[PLACEHOLDER: How you balance missed secrets against redacting harmless text.]`                | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Property-based testing (line 25)`              | `[PLACEHOLDER: The properties you test and how inputs are generated.]`                          | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Regression coverage (line 29)`                 | `[PLACEHOLDER: How past failures are kept from returning.]`                                     | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Performance considerations (line 33)`          | `[PLACEHOLDER: How performance is measured. Link each number to its evidence or leave it out.]` | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Known limitations (line 37)`                   | `[PLACEHOLDER: What the tests do not cover yet.]`                                               | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-
-### `content/articles/golden-regression-testing.md` (6)
-
-| Field or section                                       | Current value                                                                  | What to supply                          | Format and rules                                                              | Class    | Shown on |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------- | -------- | -------- |
-| `## The purpose of golden testing (line 9)`            | `[PLACEHOLDER: What golden (snapshot) tests protect against.]`                 | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Identifying an incorrect baseline (line 13)`       | `[PLACEHOLDER: How you discovered that the approved output was itself wrong.]` | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Reviewing intentional output changes (line 17)`    | `[PLACEHOLDER: How changes to the expected output are reviewed.]`              | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Separating corrections from regressions (line 21)` | `[PLACEHOLDER: How to tell a fix from a new bug when the output changes.]`     | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Approving a new baseline (line 25)`                | `[PLACEHOLDER: The process for accepting a corrected baseline.]`               | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
-| `## Lessons learned (line 29)`                         | `[PLACEHOLDER: What changed in how you write and review golden tests.]`        | Real, reviewed writing for this section | Markdown; or remove the section if it does not apply (keep at least one `##`) | Keep one | Article  |
+The current, field-by-field list (59 placeholders and 3 draft articles on 2026-12-10, grouped by
+priority) is in [CONTENT_COMPLETION_CHECKLIST.md](CONTENT_COMPLETION_CHECKLIST.md#priority-1--release-blockers-the-release-check-fails-until-these-are-done).
+It replaces the 2026-12-01 inventory that used to be here: the profile, site metadata, contact,
+metrics, skills, experience and qualifications placeholders it listed have all been completed.
+Run `pnpm content:release-check` for the live list.

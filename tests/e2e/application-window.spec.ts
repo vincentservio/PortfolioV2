@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { getNavigationCopy } from "@/lib/content/loadContent";
 
-import { addLongContentFixture, measureShell } from "./helpers";
+import { addLongContentFixture, measureShell, WEBKIT_TAB_SKIPS_LINKS } from "./helpers";
 
 // The desktop application window (BUILD_ORDER_03.1): header, navigation and
 // footer stay put and only <main> scrolls. Smaller, shorter or zoomed windows,
@@ -54,7 +54,8 @@ test("long content scrolls inside main while the header and footer stay put", as
   expect(after.documentHeight).toBe(after.viewportHeight);
 });
 
-test("after the skip link, the keyboard scrolls main", async ({ page }) => {
+test("after the skip link, the keyboard scrolls main", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", WEBKIT_TAB_SKIPS_LINKS);
   await page.setViewportSize(DESKTOP_WINDOW);
   await page.goto("/projects");
   await addLongContentFixture(page);
@@ -67,7 +68,8 @@ test("after the skip link, the keyboard scrolls main", async ({ page }) => {
   await expect.poll(async () => (await measureShell(page)).mainScrollTop).toBeGreaterThan(0);
 });
 
-test("every focused element in main is scrolled into view", async ({ page }) => {
+test("every focused element in main is scrolled into view", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", WEBKIT_TAB_SKIPS_LINKS);
   // Short enough that the overview overflows main, whatever its content.
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto("/");

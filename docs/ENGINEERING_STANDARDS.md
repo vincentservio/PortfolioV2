@@ -106,7 +106,7 @@ color alone. _(jsx-a11y, axe in Playwright, plus a manual keyboard, contrast and
 - External links use safe link behavior. _(review)_
 - Dependency install scripts are denied by default. _(pnpm `allowBuilds`)_
 - Package versions must be at least 7 days old. _(pnpm `minimumReleaseAge`)_
-- Run `pnpm audit` when dependencies change. _(manual, documented in `DEPENDENCIES.md`)_
+- No known vulnerabilities in any dependency. _(`pnpm audit`: the CI "Dependency audit" job on every pull request and push to main, and by hand when dependencies change; see `DEPENDENCIES.md`)_
 
 ## Dependencies
 

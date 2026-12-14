@@ -318,7 +318,7 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 
 ## REVAMP_03 — Secondary screens (V2)
 
-**Status:** implemented, awaiting review (2026-12-09). Report: `docs/reviews/REVAMP_03_REPORT.md`.
+**Status:** accepted by the owner. Report: `docs/reviews/REVAMP_03_REPORT.md`.
 
 | Criterion                   | Evidence                                                                                                                                                                   |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -329,3 +329,46 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 | No horizontal overflow      | Every route at 390 and 320 px (`responsive.spec.ts`, screenshot review)                                                                                                    |
 | Overview unchanged          | Revised containment (four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll) passes; Overview pixels unchanged                                                        |
 | Content integrity           | Owner YAML/Markdown byte-identical apart from new interface labels; no invented facts or assets                                                                            |
+
+## REVAMP_04 — Technology logos and final responsive refinement
+
+**Status:** accepted by the owner. Report: `docs/reviews/REVAMP_04_REPORT.md`.
+
+| Criterion              | Evidence                                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One logo configuration | `skills.yaml` `logos` feeds both Core Skills and Technical skills through `withLogo` and `TechnologyName`; the same file for the same skill (`media-and-logos.spec.ts`) |
+| Only permitted logos   | Ten official files whose terms allow this use; every omission has a recorded reason (`design-v2/TECHNOLOGY_LOGOS.md`)                                                   |
+| Required notices       | `logoCredits` shown under the résumé skills; footer "Logo credits" link (`media-and-logos.spec.ts`)                                                                     |
+| Safe, local SVGs       | Loader check (`svgSafety.test.ts`, `releaseCheck.test.ts`, including résumé-only skills); no request leaves the site (`media-and-logos.spec.ts`)                        |
+| Text fallback          | Unconfigured skills show the name and an alignment dot (`SkillGroups.test.tsx`, `contentScenarios.test.tsx`)                                                            |
+| Print                  | Every skill name prints; logos and credits do not (`media-and-logos.spec.ts`)                                                                                           |
+| Valid synthetic media  | The synthetic poster is a real PNG; every image and poster on every route decodes (`media-and-logos.spec.ts`, proven to fail with the old text file)                    |
+| Overview containment   | Unchanged: four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll (`overview-dashboard.spec.ts`)                                                                   |
+
+## REVAMP_05 — Final engineering QA, security and release readiness
+
+**Status:** accepted. Report: `docs/reviews/REVAMP_05_REPORT.md`.
+
+| Criterion                | Evidence                                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No known vulnerabilities | `pnpm audit` clean; lockfile-only change (cross-spawn 7.1.2, minimatch 11.0.10) within existing ranges and `minimumReleaseAge` (`docs/DEPENDENCIES.md`)          |
+| Other browsers           | `pnpm test:e2e:browsers` (Firefox, WebKit, WebKit phone) passes with owner content and both synthetic scenarios; documented WebKit keyboard skips (`helpers.ts`) |
+| Prefetch payloads        | A Linux build names them correctly and the prefetch test passes; the Windows expected failure stays (QA-01)                                                      |
+| Real media               | Synthetic MP4 + WebM, captions, GIF and still play, pause, seek and decode in all three engines (`media-playback.spec.ts`, `tests/fixtures/media/`)              |
+| Range requests           | The preview server answers 206/416 like a static host (`static-export-server.spec.ts`)                                                                           |
+| Accessibility            | axe on every route in three engines; keyboard walk, headings, focus, reduced motion and 200% text checked (report §9)                                            |
+| Logo licenses            | Full MIT and CC BY notices in `public/images/technologies/LICENSES.txt`; a test keeps it complete (`resume.test.ts`)                                             |
+| Production export        | No secrets, local paths, fixtures, private notes, source maps or development routes (report §12)                                                                 |
+| Release gate             | Still strict: 59 placeholders and 3 drafts reported, unchanged                                                                                                   |
+
+## REVAMP_05.1 — Final performance and release safeguards
+
+**Status:** implemented, awaiting review (2026-12-10). Report: `docs/reviews/REVAMP_05_1_REPORT.md`.
+
+| Criterion                | Evidence                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Font-loading shift ≤ 0.1 | Overview lab CLS 0.2085 → 0.0018 at 1440 × 900 (cold cache, throttled and 10 Mbps); worst of 84 route/viewport/network cases 0.2085 → 0.0214, none worse |
+| Geist and design kept    | Same Geist file, preload and `font-display: swap`; 54 of 54 page/viewport screenshots pixel-identical once Geist loads                                   |
+| Fallback stays matched   | `font-fallback.spec.ts`: each weight's fallback within 2% of Geist's width, in Chromium, Firefox and WebKit (WebKit medium weight excepted, documented)  |
+| CI dependency audit      | "Dependency audit" job runs `pnpm audit`, fails on any advisory; read-only permissions, pinned actions, no install, no new services                      |
+| No content change        | `content/` and `public/` byte-identical to the phase start (37 files); release check unchanged (59 placeholders, 3 drafts)                               |

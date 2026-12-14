@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { getCommonCopy, getNavigationCopy } from "@/lib/content/loadContent";
 
-import { WCAG_TAGS } from "./helpers";
+import { WCAG_TAGS, WEBKIT_TAB_SKIPS_LINKS } from "./helpers";
 
 // The shared application shell: header, navigation, skip link, footer.
 // Runs in both the desktop and mobile projects.
@@ -61,7 +61,9 @@ test("the contact action opens the contact page", async ({ page }) => {
 
 test("the skip link is the first tab stop and moves focus to the main content", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", WEBKIT_TAB_SKIPS_LINKS);
   await page.goto("/");
 
   await page.keyboard.press("Tab");
@@ -75,7 +77,9 @@ test("the skip link is the first tab stop and moves focus to the main content", 
 
 test("keyboard users reach every navigation link with a visible focus indicator", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", WEBKIT_TAB_SKIPS_LINKS);
   await page.goto("/");
   const focusedLinks = new Map<string, string>();
 

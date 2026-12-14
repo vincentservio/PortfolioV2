@@ -57,10 +57,13 @@
   line-height: vars.$lineHeightNormal;
 }
 
+// A full touch target (REVAMP_04: it was 18 px tall). On desktop the frame above
+// gives up the height, so the card stays the same size.
 .recording {
   display: inline-flex;
   gap: vars.$spacingXs;
   align-items: center;
+  min-height: vars.$minimumTouchTarget;
   color: vars.$cyan;
   font-weight: vars.$fontWeightMedium;
 }

@@ -5,17 +5,18 @@
 that needs explicit authorization and ends with a phase report. Nothing is committed, pushed or deployed
 without the owner's instruction.
 
-| Phase       | Name                                  | Status                       |
-| ----------- | ------------------------------------- | ---------------------------- |
-| REVAMP_01   | Design foundation and feasibility     | Accepted                     |
-| Gate 0      | Reference inspection                  | Complete                     |
-| REVAMP_02   | Design system, shell and Overview     | Engineering PASS             |
-| REVAMP_02.1 | Targeted Overview visual refinement   | Implemented, awaiting review |
-| REVAMP_02.2 | ScriptBoard product showcase          | Implemented, awaiting review |
-| REVAMP_02.3 | Content resilience and product media  | Implemented, awaiting review |
-| REVAMP_03   | Secondary-screen implementation       | Implemented, awaiting review |
-| REVAMP_04   | Responsive refinement                 | Not authorized               |
-| REVAMP_05   | Visual verification and regression QA | Not authorized               |
+| Phase       | Name                                     | Status                       |
+| ----------- | ---------------------------------------- | ---------------------------- |
+| REVAMP_01   | Design foundation and feasibility        | Accepted                     |
+| Gate 0      | Reference inspection                     | Complete                     |
+| REVAMP_02   | Design system, shell and Overview        | Engineering PASS             |
+| REVAMP_02.1 | Targeted Overview visual refinement      | Implemented, awaiting review |
+| REVAMP_02.2 | ScriptBoard product showcase             | Implemented, awaiting review |
+| REVAMP_02.3 | Content resilience and product media     | Implemented, awaiting review |
+| REVAMP_03   | Secondary-screen implementation          | Accepted                     |
+| REVAMP_04   | Responsive refinement                    | Accepted                     |
+| REVAMP_05   | Visual verification and regression QA    | Accepted                     |
+| REVAMP_05.1 | Final performance and release safeguards | Implemented, awaiting review |
 
 ## Gate 0 — Reference inspection (before REVAMP_02)
 
@@ -62,11 +63,29 @@ styles and native media and PDF behavior are untouched.
 Tablet and `$desktop` (1024–1279) arrangements, zoom (200 %), short windows (< 640 px), 1366 × 768 scroll
 behavior and the 2560 wide margin. A mobile art-direction pass follows **only if** a V2 mobile mockup is approved.
 
+**Implemented (2026-12-10), awaiting review:** genuine technology logos in Core Skills and the résumé from one
+configuration, logo credits, a defect scan of every route at ten sizes from 320 px to 2560 px, two touch-target
+fixes (header home link, showcase recording link) and a valid synthetic poster. No redesign. Report:
+`docs/reviews/REVAMP_04_REPORT.md`.
+
 ## REVAMP_05 — Visual verification and regression QA
 
 Full `pnpm check`, axe on every route, contrast recheck of every new pairing, the six containment targets with
 the current and completed-content fixtures, static export, release check, screenshots compared side by side with
 the V2 reference, and a final report against this plan.
+
+**Implemented (2026-12-10), awaiting review** as "Final engineering QA, security and release readiness": dependency
+advisories resolved (lockfile only), Firefox and WebKit projects (`pnpm test:e2e:browsers`), a Linux build proving
+the prefetch defect is Windows-only, real synthetic media (MP4, WebM, GIF), Range support in the preview server,
+lab performance, accessibility and security reviews, logo license notices, the release checklist and
+`docs/DEPLOYMENT.md`. No redesign. Report: `docs/reviews/REVAMP_05_REPORT.md`. **Accepted.**
+
+## REVAMP_05.1 — Final performance and release safeguards
+
+**Implemented (2026-12-10), awaiting review.** The Overview's first-visit font shift (lab CLS 0.21 at
+1440 × 900) is fixed with per-weight, metric-matched fallback faces for Geist (`src/styles/_fonts.scss`,
+`src/app/fonts.ts`): lab CLS 0.002, with Geist, the hero and all content unchanged (pixel-identical once Geist
+loads). CI gains a "Dependency audit" job (`pnpm audit`). Report: `docs/reviews/REVAMP_05_1_REPORT.md`.
 
 ## Tests
 

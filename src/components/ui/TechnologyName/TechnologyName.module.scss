@@ -1,0 +1,49 @@
+@use "@/styles/vars" as vars;
+
+// A logo + name pair (REVAMP_04): no pill. Names line up in the same column
+// whether or not they have a logo, and a long name wraps beside it.
+.technology {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  min-width: 0;
+  min-height: vars.$technologyLogoSize;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightTight;
+}
+
+// The logo keeps its own brand colors; only its box is set here.
+.logo {
+  flex-shrink: 0;
+  width: vars.$technologyLogoSize;
+  height: vars.$technologyLogoSize;
+  object-fit: contain;
+
+  // The printed résumé lists names only: it never depends on images or color.
+  @media print {
+    display: none;
+  }
+}
+
+// A skill without a logo gets a small dot centered in the logo's 20 px slot.
+$markerSize: 6px;
+
+.technology:not(:has(> .logo))::before {
+  content: "";
+  flex-shrink: 0;
+  width: $markerSize;
+  height: $markerSize;
+  margin-inline: calc((#{vars.$technologyLogoSize} - #{$markerSize}) / 2);
+  border-radius: vars.$radiusFull;
+  background: vars.$borderHover;
+
+  @media print {
+    display: none;
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: break-word;
+}

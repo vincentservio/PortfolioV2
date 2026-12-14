@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge/StatusBadge";
 import {
   getCommonCopy,
   getExperience,
+  getLogoCredits,
   getProfile,
   getProjects,
   getQualifications,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/content/loadContent";
 import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
-import { getProjectPath } from "@/lib/content/schemas";
+import { getProjectPath, LOGO_CREDITS_ID } from "@/lib/content/schemas";
 
 import styles from "./page.module.scss";
 
@@ -44,6 +45,7 @@ export default function ResumePage() {
   const profile = formatContentForDisplay(getProfile());
   const experience = formatContentForDisplay(getExperience());
   const skillGroups = formatContentForDisplay(getSkillGroups());
+  const logoCredits = getLogoCredits();
   const { education, certifications } = formatContentForDisplay(getQualifications());
   const { projects } = formatContentForDisplay(getProjects());
   const resumeFile = getResumeFile();
@@ -92,6 +94,17 @@ export default function ResumePage() {
           <section aria-labelledby={SKILLS_HEADING_ID}>
             <SectionHeading id={SKILLS_HEADING_ID} title={copy.skillsTitle} />
             <SkillGroups groups={skillGroups} />
+            {/* The notices the technology logos require; the footer links here. */}
+            {logoCredits.length > 0 ? (
+              <div id={LOGO_CREDITS_ID} className={styles.logoCredits}>
+                <h3 className={styles.logoCreditsTitle}>{copy.logoCreditsTitle}</h3>
+                <ul className={styles.logoCreditsList}>
+                  {logoCredits.map((credit) => (
+                    <li key={credit}>{credit}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
 
           {education.length > 0 ? (

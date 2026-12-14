@@ -190,6 +190,14 @@ describe("broken content", () => {
       "is not a safe static SVG (it does not start with an <svg> element)",
     ],
     [
+      "a logo for a skill shown only on the résumé that is not in public/",
+      change(({ skills, files }) => {
+        skills.overview = skills.overview.filter((skill) => skill !== "Rust");
+        delete files["public/images/technologies/rust.svg"];
+      }),
+      'logos["Rust"] "rust": public/images/technologies/rust.svg does not exist',
+    ],
+    [
       "a logo for a skill that is not in any group",
       change(({ skills }) => {
         skills.logos = { ...skills.logos, Kotlin: "react" };

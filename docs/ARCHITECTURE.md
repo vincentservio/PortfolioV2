@@ -203,7 +203,8 @@ See `DESIGN_SYSTEM.md` and [ADR 0003](adr/0003-namespaced-scss-tokens.md). `glob
 | Browser smoke and accessibility       | `pnpm test:e2e`              | Playwright with axe on desktop and mobile Chromium, against `out/`      |
 | All of the above                      | `pnpm check`                 |                                                                         |
 
-CI (`.github/workflows/quality.yml`) runs the same scripts in the same order.
+CI (`.github/workflows/quality.yml`) runs the same scripts in the same order. A second job in the same
+workflow, "Dependency audit", runs `pnpm audit` and fails on any known vulnerability (REVAMP_05.1).
 
 ## Directory layout
 

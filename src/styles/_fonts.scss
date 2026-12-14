@@ -1,0 +1,57 @@
+@use "sass:math";
+
+// "Geist Fallback": the faces shown until Geist Sans arrives on a first visit
+// (font-display: swap). Each weight is sized so text takes the same width as in
+// Geist, so lines wrap the same way and the page does not move when Geist
+// replaces it (REVAMP_05.1: Overview lab CLS 0.21 -> 0.002 at 1440 × 900).
+
+// Arial has only Regular and Bold, so medium and semibold text both use Bold,
+// at different sizes. Liberation Sans (Linux) has Arial's exact widths, so the
+// same sizes apply. Where neither is installed the faces are skipped and the
+// next font in $fontFamilySans is used, as before.
+
+// Sizes: the width of every text element on every route in Geist divided by its
+// width in the local font, weighted by width (scratch measurement, Chromium,
+// owner content). Re-measure them only if the Geist font file changes.
+
+// Geist's vertical metrics (units per em 1000: ascender 1005, descender 295, no
+// line gap). size-adjust also scales these overrides, so each is divided by it.
+$geistAscent: 100.5;
+$geistDescent: 29.5;
+
+@mixin fallback-face($sources, $weights, $sizeAdjust) {
+  @font-face {
+    font-family: "Geist Fallback";
+    src: $sources;
+    font-weight: $weights;
+    size-adjust: $sizeAdjust * 1%;
+    ascent-override: math.div(math.round(math.div($geistAscent, $sizeAdjust) * 10000), 100) * 1%;
+    descent-override: math.div(math.round(math.div($geistDescent, $sizeAdjust) * 10000), 100) * 1%;
+    line-gap-override: 0%;
+  }
+}
+
+$regular: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+
+// The last source, the family name alone, is for engines that resolve local()
+// only by family (Playwright's Windows WebKit): the face's weight then selects
+// Bold for semibold and bold text, but Regular for medium text, which there is
+// about 7% narrower than Geist (tests/e2e/font-fallback.spec.ts).
+$bold:
+  local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+  local("LiberationSans-Bold"), local("Arial");
+
+// Regular (400) text: Geist is 2.9% wider than Arial.
+@include fallback-face($regular, 100 449, 102.9);
+
+// Medium (500, mostly short labels: buttons, navigation, filters): Arial Bold
+// matches Geist Medium's letter widths far more evenly than Arial Regular (label
+// ratios 0.98–1.06 against 0.94–1.08), at 97.6%. Sized from Regular, the
+// /projects filter buttons wrapped differently at 390 px (CLS 0.09).
+@include fallback-face($bold, 450 549, 97.6);
+
+// Semibold (600): Geist SemiBold matches Arial Bold within 0.1%.
+@include fallback-face($bold, 550 649, 100.1);
+
+// Bold (700, the Overview headline): Geist Bold is 3.1% wider than Arial Bold.
+@include fallback-face($bold, 650 900, 103.1);

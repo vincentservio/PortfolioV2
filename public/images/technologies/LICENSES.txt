@@ -1,0 +1,136 @@
+Technology logo licenses and notices
+
+The logo files in this folder are shown beside skill names on this site only to
+identify technologies the site's author has used. Each file is an unmodified copy
+of the owner's or project's official artwork. All names and logos are trademarks
+of their respective owners; their use does not imply affiliation or endorsement.
+
+
+==============================================================================
+nextjs.svg  (Next.js symbol, white variant for dark backgrounds)
+Source: https://vercel.com/design/brands
+Vercel, the Vercel design, Next.js and related marks, designs and logos are
+trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US
+and other countries.
+
+
+==============================================================================
+typescript.svg  (TypeScript logo)
+Source: https://www.typescriptlang.org/branding
+TypeScript and the TypeScript logo are trademarks of Microsoft Corporation.
+
+
+==============================================================================
+tailwindcss.svg  (Tailwind CSS mark)
+Source: https://tailwindcss.com/brand
+The Tailwind name and logos are trademarks of Tailwind Labs Inc.
+
+
+==============================================================================
+buildkite.svg  (Buildkite mark)
+Source: https://buildkite.com/brand-assets
+The Buildkite logo and mark are trademarks of Buildkite Pty Ltd.
+
+
+==============================================================================
+html5.svg  (HTML5 logo badge)
+Source: https://www.w3.org/html/logo/
+HTML5 Logo by W3C (https://www.w3.org/), licensed under the Creative Commons
+Attribution 3.0 Unported License: https://creativecommons.org/licenses/by/3.0/
+No changes were made.
+
+
+==============================================================================
+git.svg  (Git logomark)
+Source: https://git-scm.com/community/logos
+Git Logo by Jason Long, licensed under the Creative Commons Attribution 3.0
+Unported License: https://creativecommons.org/licenses/by/3.0/
+No changes were made.
+
+
+==============================================================================
+redux.svg  (Redux logo)
+Source: https://github.com/reduxjs/redux/tree/master/logo
+The Redux logo, designed by Matthew Johnston, is dedicated to the public domain
+under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+
+==============================================================================
+javascript.svg  (the community JavaScript logo; the notice is also inside the file)
+Source: https://github.com/voodootikigod/logo.js
+
+The MIT License (MIT)
+
+Copyright (c) 2011 Christopher Williams <chris@iterativedesigns.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+==============================================================================
+storybook.svg  (Storybook icon)
+Source: https://github.com/storybookjs/brand
+
+MIT License
+
+Copyright (c) 2017 Storybooks
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+fastapi.svg  (FastAPI icon)
+Source: https://github.com/fastapi/fastapi
+
+The MIT License (MIT)
+
+Copyright (c) 2018 Sebastián Ramírez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -26,6 +26,15 @@ import type {
 
 const REPOSITORY_ROOT = process.cwd();
 
+/**
+ * Real, playable synthetic media (REVAMP_05; tests/fixtures/media/README.md):
+ * a silent 4-second recording (H.264 MP4 and VP8 WebM) with captions, a 3-frame animated GIF and its still
+ * frame. Every frame says SYNTHETIC TEST or is a plain test shape; none of it is
+ * a recording of a real project.
+ */
+const MEDIA_DIRECTORY = path.join(REPOSITORY_ROOT, "tests", "fixtures", "media");
+const readMedia = (name: string) => readFileSync(path.join(MEDIA_DIRECTORY, name));
+
 export interface TestContent {
   profile: z.input<typeof profileSchema>;
   socials: z.input<typeof socialsSchema>;
@@ -37,7 +46,8 @@ export interface TestContent {
   articles: z.input<typeof articlesSchema>;
   qualifications: z.input<typeof qualificationsSchema>;
   /** Markdown and public files, by path from the project root. */
-  files: Record<string, string>;
+  /** Text files as strings; binary files, such as images, as bytes. */
+  files: Record<string, string | Uint8Array>;
 }
 
 /** A private note. It must never appear on a page or in the export. */
@@ -59,6 +69,16 @@ const ARTICLE = [
   "## Lessons learned",
   "More synthetic article text.",
 ].join("\n\n");
+
+/**
+ * A real 160 × 90 PNG (a dark slate frame with a blue band), so a configured
+ * poster loads in the browser like a genuine image. It is plainly synthetic: it
+ * shows no product and never ships (content is restored after scenario tests).
+ */
+const SYNTHETIC_POSTER_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAsUlEQVR42u3aQQ0AIAwEwWqpBSzwQl3t4QYR/ZBmklVw873ItTW4MAFgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AACzBgARZgARZgtYFPXQ0OMGABFmABFmABFmDAAizAAizAAizAgAVYgPUdsNeS050AC7AAC7AACzBgARZgARZgARZgwAIswAIswAIswAIMWIAFWIAFWIAFGLAAC7AAC7C6PWoltbP98u0xAAAAAElFTkSuQmCC",
+  "base64",
+);
 
 /** Skill name → logo file name, for the synthetic logos below. */
 export const SYNTHETIC_LOGOS = [
@@ -159,6 +179,7 @@ export function createCompletedContent(): TestContent {
         "Playwright",
       ],
       logos: Object.fromEntries(SYNTHETIC_LOGOS),
+      logoCredits: ["Synthetic logo credit for tests: the shapes above are not real logos."],
     },
     // Four positions and five projects: more than the overview selects.
     experience: {
@@ -272,15 +293,17 @@ export function createCompletedContent(): TestContent {
           availability: "available",
           media: {
             type: "video",
-            sources: ["/videos/synthetic-recording.webm"],
+            // MP4 first, as the owner guide asks: every engine plays it (QA-05).
+            sources: ["/videos/synthetic-recording.mp4", "/videos/synthetic-recording.webm"],
             poster: "/images/synthetic-poster.png",
             captions: {
               src: "/videos/synthetic-recording.vtt",
               language: "en",
               label: "English",
             },
-            duration: "0:02",
-            hasAudio: true,
+            duration: "0:04",
+            // The synthetic recording has no audio track; it still has captions.
+            hasAudio: false,
           },
           walkthrough: ["Synthetic step one.", "Synthetic step two."],
           recordedOn: "2026-01-15",
@@ -291,6 +314,23 @@ export function createCompletedContent(): TestContent {
           title: "Queue Lens recording",
           summary: "A synthetic planned recording for tests.",
           availability: "planned",
+        },
+        {
+          slug: "schema-notes-animation",
+          project: "schema-notes",
+          title: "Schema Notes animation",
+          summary: "A synthetic short animation for tests.",
+          availability: "available",
+          media: {
+            type: "gif",
+            src: "/images/synthetic-animation.gif",
+            still: "/images/synthetic-still.png",
+            alt: "Synthetic test animation: a block moving left to right",
+            width: 96,
+            height: 54,
+          },
+          transcript: "Synthetic transcript: a cyan block moves from left to right in three steps.",
+          recordedOn: "2026-01-16",
         },
       ],
     },
@@ -320,10 +360,12 @@ export function createCompletedContent(): TestContent {
       // As tall as a phone photograph, which must not stretch the overview.
       "public/images/synthetic-portrait.svg":
         '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600"><rect width="900" height="1600" fill="#345"/></svg>',
-      "public/images/synthetic-poster.png": "synthetic image bytes",
-      "public/videos/synthetic-recording.webm": "synthetic video bytes",
-      "public/videos/synthetic-recording.vtt":
-        "WEBVTT\n\n00:00.000 --> 00:02.000\nSynthetic caption\n",
+      "public/images/synthetic-poster.png": SYNTHETIC_POSTER_PNG,
+      "public/videos/synthetic-recording.mp4": readMedia("synthetic-recording.mp4"),
+      "public/videos/synthetic-recording.webm": readMedia("synthetic-recording.webm"),
+      "public/videos/synthetic-recording.vtt": readMedia("synthetic-recording.vtt"),
+      "public/images/synthetic-animation.gif": readMedia("synthetic-animation.gif"),
+      "public/images/synthetic-still.png": readMedia("synthetic-still.png"),
       "public/resume/synthetic-resume.pdf": "%PDF-1.4\n% synthetic test file\n%%EOF\n",
       ...Object.fromEntries(
         SYNTHETIC_LOGOS.map(([, logo], index) => [
@@ -377,7 +419,7 @@ export function writeContent(directory: string, { files, ...data }: TestContent)
   if (path.resolve(directory) === REPOSITORY_ROOT) {
     throw new Error("Synthetic content must never be written to the repository");
   }
-  const write = (filePath: string, contents: string) => {
+  const write = (filePath: string, contents: string | Uint8Array) => {
     const target = path.join(directory, filePath);
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, contents);

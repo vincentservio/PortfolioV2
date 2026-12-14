@@ -10,6 +10,9 @@ projectsTitle: Selected projects
 achievementsLabel: Selected accomplishments
 technologiesLabel: Technologies
 credentialLabel: View credential
+# Heading of the logo attribution and trademark notices under the technical skills
+# (shown only when content/data/skills.yaml has logoCredits).
+logoCreditsTitle: Technology logo credits
 
 download:
   label: Download résumé (PDF)

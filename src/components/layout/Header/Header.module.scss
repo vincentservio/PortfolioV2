@@ -23,11 +23,14 @@ $markSize: 36px;
   }
 }
 
+// The home link: at least a 44 px touch target (REVAMP_04; the 36 px mark alone
+// left it at 36–38 px on phones). The header row is taller, so nothing moves.
 .identity {
   display: flex;
   gap: vars.$spacingMd;
   align-items: center;
   min-width: 0;
+  min-height: vars.$minimumTouchTarget;
   color: vars.$textPrimary;
   text-decoration: none;
 }

@@ -4,10 +4,10 @@ import {
   findShowcaseReferenceErrors,
   getArticles,
   getMetrics,
-  getOverviewSkills,
   getPortrait,
   getProjects,
   getResumeFile,
+  getSkillGroups,
 } from "./loadContent";
 import {
   ARTICLE_DIRECTORY,
@@ -95,7 +95,7 @@ export function findContentReferenceErrors(): string[] {
   errors.push(
     ...findLoadErrors(getPortrait),
     ...findLoadErrors(getResumeFile),
-    ...findLoadErrors(getOverviewSkills),
+    ...findLoadErrors(getSkillGroups),
   );
 
   getMetrics().forEach((metric, index) => {

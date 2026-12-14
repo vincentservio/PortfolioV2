@@ -28,9 +28,7 @@ const resumeNavigationLabel =
   navigationCopy.primaryNavigation.items.find((item) => item.id === "resume")?.label ?? "";
 const DESKTOP_WINDOW = { width: 1440, height: 900 };
 
-test("the résumé shows every position and skill group, with Résumé current, and passes axe", async ({
-  page,
-}) => {
+test("the résumé shows every position and skill group, with Résumé current", async ({ page }) => {
   await page.setViewportSize(DESKTOP_WINDOW);
   const response = await page.goto("/resume");
 
@@ -54,9 +52,6 @@ test("the résumé shows every position and skill group, with Résumé current, 
         .getByRole("heading", { level: 3, name: group.label, exact: true }),
     ).toBeVisible();
   }
-
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  expect(results.violations).toEqual([]);
 });
 
 // Both states are always tested with synthetic content in contentScenarios.test.tsx.
@@ -80,7 +75,7 @@ test("the résumé offers a download only for a configured PDF that is served", 
   }
 });
 
-test("the contact page lists every contact method and passes axe", async ({ page }) => {
+test("the contact page lists every contact method", async ({ page }) => {
   await page.setViewportSize(DESKTOP_WINDOW);
   const response = await page.goto("/contact");
 
@@ -95,10 +90,21 @@ test("the contact page lists every contact method and passes axe", async ({ page
   for (const link of await methods.getByRole("link").all()) {
     expect(await link.getAttribute("href")).toMatch(/^(https:\/\/|mailto:)/);
   }
-
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  expect(results.violations).toEqual([]);
 });
+
+// axe runs in its own page: in Playwright's Firefox, axe and a named-region
+// lookup (getByRole("region", { name })) in the same page crash the page, in
+// either order (a test-tool interaction, not a site defect; REVAMP_05 report).
+for (const route of ["/resume", "/contact"]) {
+  test(`${route} passes axe`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP_WINDOW);
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
 
 test("résumé and contact link to each other, and the header reaches contact", async ({ page }) => {
   await page.setViewportSize(DESKTOP_WINDOW);

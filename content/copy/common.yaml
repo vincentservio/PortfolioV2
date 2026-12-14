@@ -14,6 +14,8 @@ skipLinkLabel: Skip to main content
 footer:
   socialLinksLabel: Professional links
   unavailableLinkLabel: Link not yet available
+  # Links to the technology logo credits on the résumé (shown only when there are credits).
+  logoCreditsLabel: Logo credits
 
 # Dates on the overview and the résumé. Month names follow the locale.
 dates:

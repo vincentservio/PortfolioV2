@@ -634,14 +634,21 @@ describe("demonstration page", () => {
     if (!video || !details) throw new Error("The recording or its details are missing");
     expect(video.hasAttribute("controls")).toBe(true);
     expect(video.hasAttribute("autoplay")).toBe(false);
-    expect(video.querySelector("source")?.getAttribute("src")).toBe(
-      "/videos/synthetic-recording.webm",
-    );
+    // Every source, in content order (MP4 first).
+    expect(
+      [...video.querySelectorAll("source")].map((source) => [
+        source.getAttribute("src"),
+        source.getAttribute("type"),
+      ]),
+    ).toEqual([
+      ["/videos/synthetic-recording.mp4", "video/mp4"],
+      ["/videos/synthetic-recording.webm", "video/webm"],
+    ]);
     expect(video.querySelector('track[kind="captions"]')?.getAttribute("src")).toBe(
       "/videos/synthetic-recording.vtt",
     );
     expect(screen.getByText(demosCopy.availabilityLabels.available)).toBeDefined();
-    expect(screen.getByText("0:02")).toBeDefined();
+    expect(screen.getByText("0:04")).toBeDefined();
     expect(screen.queryByText(demosCopy.media.unavailable)).toBeNull();
     // With a walkthrough, the media comes first and the details follow beside it.
     expect(video.compareDocumentPosition(details)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

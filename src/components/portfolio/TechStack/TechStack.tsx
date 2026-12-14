@@ -1,14 +1,13 @@
 import { ArrowRight, CodeXml } from "lucide-react";
-import Image from "next/image";
 
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
 import { Card } from "@/components/ui/Card/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
+import { TechnologyName } from "@/components/ui/TechnologyName/TechnologyName";
 
 import styles from "./TechStack.module.scss";
 
 const HEADING_ID = "tech-stack-heading";
-const LOGO_SIZE = 20;
 
 /** One skill as the card shows it. The route resolves and validates the logo path. */
 export interface TechStackSkill {
@@ -26,8 +25,7 @@ interface TechStackProps {
 
 /**
  * The core skills: plain names, each with its technology logo when one is
- * configured. No proficiency levels. The logo is decorative (empty alt text),
- * because the name beside it already says what it is.
+ * configured (the same TechnologyName as the résumé). No proficiency levels.
  */
 export function TechStack({ title, skills, action, className }: TechStackProps) {
   return (
@@ -47,18 +45,7 @@ export function TechStack({ title, skills, action, className }: TechStackProps) 
         {skills.map((skill) => (
           // The schema requires unique names, so each name is a stable key.
           <li key={skill.name} className={styles.skill}>
-            {skill.logoSrc ? (
-              // A local file served as is (static export); never fetched from another site.
-              <Image
-                src={skill.logoSrc}
-                alt=""
-                width={LOGO_SIZE}
-                height={LOGO_SIZE}
-                unoptimized
-                className={styles.logo}
-              />
-            ) : null}
-            <span className={styles.name}>{skill.name}</span>
+            <TechnologyName name={skill.name} logoSrc={skill.logoSrc} />
           </li>
         ))}
       </ul>

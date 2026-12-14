@@ -45,11 +45,14 @@ export const skillsSchema = z
       .array(z.strictObject({ id: identifier, label: requiredText, skills: uniqueTextList.min(1) }))
       .min(1),
     overview: uniqueTextList.min(1),
-    // Optional: a technology logo beside a skill name on the overview, by skill
-    // name. The value names public/images/technologies/<logo>.svg; the loader
-    // checks that the file exists and is a safe, static SVG. A skill without an
-    // entry is shown as text only.
+    // Optional: a technology logo beside a skill name on the overview and the
+    // résumé, by skill name. The value names public/images/technologies/<logo>.svg;
+    // the loader checks that the file exists and is a safe, static SVG. A skill
+    // without an entry is shown as text only.
     logos: z.record(requiredText, identifier).optional(),
+    // The attribution and trademark notices the configured logos require, shown
+    // under the résumé's skills and linked from the footer.
+    logoCredits: uniqueTextList.optional(),
   })
   .superRefine(({ groups, overview, logos = {} }, context) => {
     for (const skill of Object.keys(logos)) {
@@ -198,6 +201,8 @@ export const resumeCopySchema = z.strictObject({
   achievementsLabel: requiredText,
   technologiesLabel: requiredText,
   credentialLabel: requiredText,
+  // The heading of the logo attribution and trademark notices under the skills.
+  logoCreditsTitle: requiredText,
   download: z.strictObject({
     label: requiredText,
     // Shown instead of the download action until a real PDF is configured.

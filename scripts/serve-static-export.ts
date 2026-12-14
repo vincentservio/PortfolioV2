@@ -30,6 +30,9 @@ const CONTENT_TYPES: Record<string, string> = {
   ".xml": "application/xml",
 };
 
+// A single byte range: "bytes=0-99", "bytes=100-" or "bytes=-100".
+const RANGE_HEADER = /^bytes=(\d*)-(\d*)$/;
+
 if (!existsSync(EXPORT_DIRECTORY)) {
   console.error("out/ does not exist. Run `pnpm build` first.");
   process.exit(1);
@@ -75,9 +78,36 @@ createServer((request, response) => {
   const filePath = resolveExportFile(decodedPath);
   const servedPath = filePath ?? path.join(EXPORT_DIRECTORY, "404.html");
   const contentType = CONTENT_TYPES[path.extname(servedPath)] ?? "application/octet-stream";
+  const body = readFileSync(servedPath);
 
-  response.writeHead(filePath ? 200 : 404, { "Content-Type": contentType });
-  response.end(readFileSync(servedPath));
+  // Video players seek with a Range request; real static hosts answer it with
+  // 206 Partial Content, so this server does too (QA-09, REVAMP_05). One range
+  // ("bytes=start-end", "bytes=start-" or the last N bytes, "bytes=-N") is enough.
+  const range = filePath ? RANGE_HEADER.exec(request.headers.range ?? "") : null;
+  if (range && (range[1] || range[2])) {
+    const size = body.length;
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      response.writeHead(416, { "Content-Range": `bytes */${size}` });
+      response.end();
+      return;
+    }
+    response.writeHead(206, {
+      "Content-Type": contentType,
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+      "Content-Length": end - start + 1,
+      "Accept-Ranges": "bytes",
+    });
+    response.end(body.subarray(start, end + 1));
+    return;
+  }
+
+  response.writeHead(filePath ? 200 : 404, {
+    "Content-Type": contentType,
+    ...(filePath ? { "Accept-Ranges": "bytes" } : {}),
+  });
+  response.end(body);
 }).listen(PORT, () => {
   console.log(`Serving out/ at http://localhost:${PORT}`);
 });

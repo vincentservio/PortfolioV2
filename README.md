@@ -3,10 +3,10 @@
 A statically generated software engineering portfolio built with Next.js (App Router), React,
 strict TypeScript, SCSS Modules and YAML content validated with Zod.
 
-> **Status:** BUILD_ORDER_07 is implemented: the overview, case studies, recorded demonstrations, writing,
-> résumé and contact pages all exist, with clearly marked placeholder content awaiting the owner's information.
-> Phases 08 to 10 (refinement, QA, deployment) remain (see [`docs/BUILD_ORDER.md`](docs/BUILD_ORDER.md)).
-> During development, open `/preview` to see every shared component.
+> **Status:** the V2 design and engineering QA are complete (REVAMP_05). Every page exists; some professional
+> content is still marked as placeholders awaiting the owner, so the release check fails until it is finished
+> (see [`docs/CONTENT_COMPLETION_CHECKLIST.md`](docs/CONTENT_COMPLETION_CHECKLIST.md)). Not deployed: see
+> [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). During development, open `/preview` to see every shared component.
 
 ## Quick start
 
@@ -32,9 +32,11 @@ pnpm dev                 # http://localhost:3000
 | `pnpm typecheck`                    | TypeScript                                                                                |
 | `pnpm test`                         | Unit, integration and component tests (Vitest)                                            |
 | `pnpm test:e2e`                     | Browser smoke and accessibility tests against `out/` (Playwright, run `pnpm build` first) |
+| `pnpm test:e2e:browsers`            | The same tests in Firefox, WebKit and a WebKit phone (not part of `pnpm check`)           |
 | `pnpm check`                        | Everything above except the release check, in CI order                                    |
 
-The first time you run browser tests, install Chromium with `pnpm exec playwright install chromium`.
+The first time you run browser tests, install Chromium with `pnpm exec playwright install chromium`
+(and `firefox webkit` for `pnpm test:e2e:browsers`).
 
 ## Where things are
 
@@ -56,4 +58,5 @@ The first time you run browser tests, install Chromium with `pnpm exec playwrigh
 - [docs/BUILD_ORDER.md](docs/BUILD_ORDER.md) and [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md): phases and gates
 - [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md): placeholder, reported and verified content
 - [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md): versions and why they were selected
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): building, hosting, security headers and post-deployment checks
 - [docs/COMPONENT_INVENTORY.md](docs/COMPONENT_INVENTORY.md), [docs/POST_MVP_ROADMAP.md](docs/POST_MVP_ROADMAP.md), [docs/adr/](docs/adr/)

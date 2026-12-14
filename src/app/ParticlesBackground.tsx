@@ -70,9 +70,15 @@ function subscribeToMotionPreference(onChange: () => void) {
 }
 
 // Animation runs only when the visitor has not asked for reduced motion, and
-// only where the browser can say so (not during the static export).
+// only where the browser can say so (not during the static export). The
+// particle engine draws with OffscreenCanvas (Safari 16.4 and later); where it
+// is missing, the backdrop is simply left out instead of failing (REVAMP_05).
 function allowsMotion() {
-  return typeof window.matchMedia === "function" && window.matchMedia(MOTION_QUERY).matches;
+  return (
+    typeof OffscreenCanvas === "function" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia(MOTION_QUERY).matches
+  );
 }
 
 function allowsMotionOnServer() {
