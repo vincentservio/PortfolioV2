@@ -123,8 +123,25 @@ test("the overview and the résumé show the same logo for each skill", async ({
       if (skill.logoSrc) {
         await expect(item.locator("img")).toHaveAttribute("src", skill.logoSrc);
         await expect(item.locator("img")).toHaveAttribute("alt", "");
+        await expect(item.locator("[data-visual]")).toHaveAttribute(
+          "data-visual",
+          skill.kind ?? "",
+        );
       } else {
         await expect(item.locator("img")).toHaveCount(0);
+      }
+      // A logo its owner allows only as a link is a link to the project home page,
+      // named after the skill; every other logo and icon is a plain image.
+      if (skill.link) {
+        await expect(item.getByRole("link", { name: skill.name, exact: true })).toHaveAttribute(
+          "href",
+          skill.link,
+        );
+      } else {
+        await expect(item.getByRole("link")).toHaveCount(0);
+      }
+      if (skill.symbol) {
+        await expect(item.locator("[data-symbol]")).toHaveAttribute("data-symbol", skill.symbol);
       }
     }
   }
@@ -148,8 +165,59 @@ test("the printed résumé keeps every skill name and leaves out logos and credi
     }
   }
   for (const logo of await skills.locator("img").all()) await expect(logo).toBeHidden();
+  // Logo links and trademark symbols go with their logos.
+  for (const link of await skills.getByRole("link").all()) await expect(link).toBeHidden();
+  for (const symbol of await skills.locator("[data-symbol]").all()) {
+    await expect(symbol).toBeHidden();
+  }
   await expect(page.locator(`#${LOGO_CREDITS_ID}`)).toBeHidden();
 });
+
+// FINAL_REFINEMENT_01: the full set of logos and icons fits the narrowest phones.
+for (const width of [320, 390]) {
+  test(`every skill and its logo or icon fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [route, name] of [
+      ["/", overviewCopy.techStack.title],
+      ["/resume", resumeCopy.skillsTitle],
+    ] as const) {
+      await page.goto(route);
+      // Measured in one evaluation: in Playwright's Firefox, a second role query
+      // after evaluateAll on the same region crashes the page (also before this change).
+      const { overflowing, imageSizes } = await page
+        .getByRole("region", { name, exact: true })
+        .getByRole("listitem")
+        .evaluateAll((items) => ({
+          overflowing: items.flatMap((item) => {
+            const box = item.getBoundingClientRect();
+            const children = [...item.querySelectorAll("img, span")].map((child) =>
+              child.getBoundingClientRect(),
+            );
+            const outside = children.some(
+              (child) => child.left < box.left - 0.5 || child.right > box.right + 0.5,
+            );
+            return item.scrollWidth > item.clientWidth || outside ? [item.textContent] : [];
+          }),
+          imageSizes: items.flatMap((item) =>
+            [...item.querySelectorAll("img")].map((image) => {
+              const { width: imageWidth, height } = image.getBoundingClientRect();
+              return { skill: item.textContent, width: imageWidth, height };
+            }),
+          ),
+        }));
+      expect(overflowing, route).toEqual([]);
+      // Every image is the 20 px slot, whatever the file's own aspect ratio.
+      expect(imageSizes.length, route).toBeGreaterThan(0);
+      for (const { skill, width: imageWidth, height } of imageSizes) {
+        expect(imageWidth, skill ?? "").toBeCloseTo(20, 0);
+        expect(height, skill ?? "").toBeCloseTo(20, 0);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
+  });
+}
 
 test("the footer links to the logo credits only when logos need them", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -372,3 +372,18 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 | Fallback stays matched   | `font-fallback.spec.ts`: each weight's fallback within 2% of Geist's width, in Chromium, Firefox and WebKit (WebKit medium weight excepted, documented)  |
 | CI dependency audit      | "Dependency audit" job runs `pnpm audit`, fails on any advisory; read-only permissions, pinned actions, no install, no new services                      |
 | No content change        | `content/` and `public/` byte-identical to the phase start (37 files); release check unchanged (59 placeholders, 3 drafts)                               |
+
+## FINAL_REFINEMENT_01 — Complete technology logo coverage
+
+**Status:** implemented, awaiting review (2026-12-14). Report: `docs/reviews/FINAL_REFINEMENT_01_REPORT.md`.
+
+| Criterion                      | Evidence                                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every skill has a visual       | 33 of 33 skills (17 logos, 16 neutral icons); 6 of 6 Core Skills have logos. `resume.test.ts` fails if a configured skill has neither                     |
+| Logos researched and permitted | Each owner's terms re-read; copyright and trademark recorded separately per logo (`TECHNOLOGY_LOGOS.md`); link and ™ requirements enforced by tests       |
+| No imitations                  | Logos are unmodified official files; icons are generic Lucide symbols in one token color (`resume.test.ts`), described as such in the credits             |
+| Shared configuration           | One `skills.yaml` entry per skill, one loader, one `TechnologyName`; Overview and résumé visuals equal (`resume.test.ts`, `media-and-logos.spec.ts`)      |
+| Safety and locality            | SVG check covers icons; leading comments allowed without weakening it (`svgSafety.test.ts`); every image is local and decodes (`media-and-logos.spec.ts`) |
+| No unintended change           | 7 other routes pixel-identical at 6 viewports; Core Skills card the same size; skill lists the same height; only the credits block grew                   |
+| Fit and print                  | No overflow at 320 and 390 px in five browser projects; containment specs pass; print shows names only                                                    |
+| Release gate                   | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                     |

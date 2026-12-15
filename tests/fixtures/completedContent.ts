@@ -87,10 +87,18 @@ export const SYNTHETIC_LOGOS = [
   ["Next.js", "nextdotjs"],
   ["Python", "python"],
   ["Node.js", "nodedotjs"],
-  ["PostgreSQL", "postgresql"],
   ["Rust", "rust"],
   ["Docker", "docker"],
 ] as const;
+
+/** Skill name → neutral icon file name (public/images/technologies/icons/). */
+export const SYNTHETIC_ICONS = [["PostgreSQL", "database"]] as const;
+
+/** A synthetic logo that its owner allows only as a link to the project home page. */
+export const SYNTHETIC_LINKED_LOGO = { skill: "React", link: "https://react.dev" } as const;
+
+/** A synthetic logo shown with the trademark symbol its owner requires. */
+export const SYNTHETIC_SYMBOL_LOGO = { skill: "Python", symbol: "™" } as const;
 
 /**
  * A synthetic stand-in for a technology logo: a plain, static SVG shape. Tests
@@ -159,7 +167,8 @@ export function createCompletedContent(): TestContent {
       ],
     },
     // Representative technologies for testing the logo treatment. They are test
-    // examples, not anyone's skills. Playwright has no logo: the text-only fallback.
+    // examples, not anyone's skills. PostgreSQL has a neutral icon; Playwright has
+    // neither: the text-only fallback.
     skills: {
       groups: [
         { id: "languages", label: "Languages", skills: ["Rust", "TypeScript", "Python"] },
@@ -178,7 +187,12 @@ export function createCompletedContent(): TestContent {
         "Docker",
         "Playwright",
       ],
-      logos: Object.fromEntries(SYNTHETIC_LOGOS),
+      logos: {
+        ...Object.fromEntries(SYNTHETIC_LOGOS),
+        [SYNTHETIC_LINKED_LOGO.skill]: { file: "react", link: SYNTHETIC_LINKED_LOGO.link },
+        [SYNTHETIC_SYMBOL_LOGO.skill]: { file: "python", symbol: SYNTHETIC_SYMBOL_LOGO.symbol },
+      },
+      icons: Object.fromEntries(SYNTHETIC_ICONS),
       logoCredits: ["Synthetic logo credit for tests: the shapes above are not real logos."],
     },
     // Four positions and five projects: more than the overview selects.
@@ -371,6 +385,12 @@ export function createCompletedContent(): TestContent {
         SYNTHETIC_LOGOS.map(([, logo], index) => [
           `public/images/technologies/${logo}.svg`,
           createSyntheticLogo(index),
+        ]),
+      ),
+      ...Object.fromEntries(
+        SYNTHETIC_ICONS.map(([, icon], index) => [
+          `public/images/technologies/icons/${icon}.svg`,
+          createSyntheticLogo(SYNTHETIC_LOGOS.length + index),
         ]),
       ),
     },

@@ -329,26 +329,45 @@ positions:
   exactly, including capital letters, with no repeats.
 
 There are no optional fields inside a group, but you can add, rename, reorder or remove whole groups.
-When you rename or remove a skill, update both lists (and `logos`, if you use it). Only list technologies you
+When you rename or remove a skill, update both lists (and its `logos` or `icons` entry). Only list technologies you
 really use.
 
-### Technology logos (optional)
+### Technology logos and icons (optional)
 
-A technology's logo can appear beside its name, in both the Overview's Core Skills card and the résumé's
-Technical skills. Both read the same `logos` entry, so a logo is configured once. A skill without a logo shows
-its name with a small dot, which is always fine.
+Every skill can have a visual beside its name, in both the Overview's Core Skills card and the résumé's
+Technical skills. Both read the same entry, so it is configured once:
 
-**Configured now (REVAMP_04):** JavaScript (ES6+), TypeScript, HTML5, Next.js, Redux, Tailwind CSS, Storybook,
-FastAPI, Git and Buildkite, using the official files listed in
-[`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md). React, Python, Node.js, GraphQL, PostgreSQL,
-Docker, AWS, Jest, Cypress, Postman, Datadog, Amplitude, GitHub Actions, CSS, Ruby on Rails, React Testing Library
-and the generic skills stay text-only. That file says why for each one.
+- `logos`: the technology's **own logo**, where its owner allows this use.
+- `icons`: a **neutral concept icon** (a generic Lucide symbol, such as a database or a gauge) for concepts
+  without a logo (SQL, REST APIs, WCAG) and for brands whose logo is not available for this use.
+
+A skill with neither shows its name alone, which is always safe, but every current skill has one.
+
+**Configured now (FINAL_REFINEMENT_01):** 17 logos (JavaScript, TypeScript, Python, HTML5, CSS, React, Next.js,
+Redux, Tailwind CSS, GraphQL, Storybook, Node.js, FastAPI, Buildkite, Git, Jest, Datadog) and 16 neutral icons
+(SQL, Ruby on Rails, LLM APIs, REST APIs, PostgreSQL, OAuth 2.0, AWS, Docker, Infrastructure as Code, GitHub
+Actions, React Testing Library, Cypress, Postman, Amplitude, Web Vitals, WCAG). Sources, licenses and the reason
+for each icon are in [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md).
+
+Two logo options come from the owners' rules, not from design:
+
+- `link`: React and GraphQL (LF Projects) and Node.js and Jest (OpenJS Foundation) allow their logo without
+  written permission only **as a link to the project's home page**. Keep their `link` while the logo is shown.
+- `symbol`: the Python logo must always carry **™** (PSF trademark policy). It is drawn small beside the logo.
+
+To give a skill a neutral icon instead (for example, if you prefer not to link a logo):
+
+1. Pick an icon at [lucide.dev/icons](https://lucide.dev/icons) and run
+   `pnpm exec tsx scripts/generate-technology-icon.ts <icon-name>`. It writes
+   `public/images/technologies/icons/<icon-name>.svg` in the site's neutral color.
+2. Move the skill from `logos` to `icons` in `content/data/skills.yaml` (a skill may be in only one), and
+   remove its now unused credit from `logoCredits`.
 
 To add or change a logo:
 
-1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Several
-   brands (React, Node.js, Jest, GraphQL, Docker, AWS, Postman, Amplitude) do not allow their logo on a site that
-   promotes your services without written permission. If in doubt, leave the skill text-only.
+1. **Check the brand's rules first.** A free icon collection licenses the drawing, not the trademark. Docker,
+   AWS, GitHub, Postman, Amplitude and Cypress require permission for their logos on a site like this one;
+   PostgreSQL's rules are unclear. If in doubt, use a neutral icon.
 2. **Get the SVG from the brand's own media kit or repository.** Never use a website favicon or a remote URL.
 3. **Use the brand's variant for dark backgrounds** where it has one. Do not recolor a logo whose rules forbid it.
 4. **Save it** as `public/images/technologies/<name>.svg`, with a lowercase, hyphenated name such as
@@ -373,7 +392,8 @@ To add or change a logo:
    the trademark statement. A test fails if a configured logo file is not named there.
 7. **Record it** in `docs/design-v2/TECHNOLOGY_LOGOS.md`: source URL, date, license, SHA-256 and required notice.
 
-The logo is decorative: the skill name beside it is what screen readers announce.
+The logo or icon is decorative: the skill name beside it is what screen readers announce (a linked logo's
+link is named after the skill).
 
 Illustrative example:
 

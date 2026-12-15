@@ -4,14 +4,22 @@
 #
 # groups:   shown on the résumé, in order. Add, rename or remove groups freely.
 # overview: the short selection for the overview card; each name must also be in a group.
-# logos:    optional. A technology logo beside a skill name, on the overview and
-#           the résumé, keyed by the exact skill name, for example:
+# logos:    optional. A technology's own logo beside a skill name, on the overview
+#           and the résumé, keyed by the exact skill name, for example:
 #             logos:
 #               TypeScript: typescript   # public/images/technologies/typescript.svg
-#           Add a logo only after checking the brand's logo rules, and add any
-#           notice it requires to logoCredits. A skill without a logo shows its
-#           name only. Sources and brand rules: docs/design-v2/TECHNOLOGY_LOGOS.md.
+#               React: { file: react, link: "https://react.dev" }
+#               Python: { file: python, symbol: "™" }
+#           link: the project home page, for owners that allow their logo only as a
+#           link (React, GraphQL, Node.js, Jest). symbol: a trademark symbol the
+#           owner requires beside the logo (Python). Add a logo only after checking
+#           the brand's logo rules, and add any notice it requires to logoCredits.
+#           Sources and brand rules: docs/design-v2/TECHNOLOGY_LOGOS.md.
 #           See docs/OWNER_CONTENT_GUIDE.md, "Technology logos".
+# icons:    optional. A neutral concept icon for a skill without a logo of its own
+#           (public/images/technologies/icons/<icon>.svg, made with
+#           scripts/generate-technology-icon.ts). A skill with neither shows its
+#           name only.
 # logoCredits: the attribution and trademark notices for those logos, shown under
 #           the résumé's skills and linked from the footer.
 
@@ -73,20 +81,47 @@ overview:
   - Python
   - GraphQL
 
-# Official logo files whose owners allow this use (REVAMP_04). React, Python,
-# Node.js, GraphQL, PostgreSQL, Docker, AWS and the others stay text only; the
-# reasons are in docs/design-v2/TECHNOLOGY_LOGOS.md.
+# Official logo files whose owners allow this use (REVAMP_04, FINAL_REFINEMENT_01).
+# Docker, AWS, PostgreSQL and the others use a neutral icon instead; the reasons
+# are in docs/design-v2/TECHNOLOGY_LOGOS.md.
 logos:
   JavaScript (ES6+): javascript
   TypeScript: typescript
+  Python: { file: python, symbol: "™" }
   HTML5: html5
+  CSS: css
+  React: { file: react, link: "https://react.dev" }
   Next.js: nextjs
   Redux: redux
   Tailwind CSS: tailwindcss
+  GraphQL: { file: graphql, link: "https://graphql.org" }
   Storybook: storybook
+  Node.js: { file: nodejs, link: "https://nodejs.org" }
   FastAPI: fastapi
-  Git: git
   Buildkite: buildkite
+  Git: git
+  Jest: { file: jest, link: "https://jestjs.io" }
+  Datadog: datadog
+
+# Neutral icons (Lucide) for concepts and for brands whose logos are not
+# available for this use: generic symbols, never imitations of a logo.
+icons:
+  SQL: database-search
+  Ruby on Rails: train-track
+  LLM APIs: brain-circuit
+  REST APIs: network
+  PostgreSQL: database
+  OAuth 2.0: key-round
+  AWS (S3, EC2, Lambda): cloud
+  Docker: container
+  Infrastructure as Code (IaC): layers
+  GitHub Actions: workflow
+  React Testing Library: test-tube-diagonal
+  Cypress: monitor-check
+  Postman: send
+  Amplitude: chart-line
+  Web Vitals: gauge
+  WCAG: accessibility
 
 logoCredits:
   - "Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries."
@@ -96,5 +131,12 @@ logoCredits:
   - "Storybook icon © 2017 Storybooks (github.com/storybookjs/brand), MIT License."
   - "FastAPI icon © 2018 Sebastián Ramírez (github.com/fastapi/fastapi), MIT License."
   - "Redux logo by Matthew Johnston, dedicated to the public domain (CC0 1.0)."
+  - "React logo from react.dev (github.com/reactjs/react.dev), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Unmodified. React® is a registered trademark of LF Projects, LLC."
+  - "GraphQL logo © GraphQL Contributors (github.com/graphql/graphql.github.io), MIT License. GraphQL™ is a trademark of LF Projects, LLC, managed by the GraphQL Foundation."
+  - "Node.js® is a registered trademark of the OpenJS Foundation. Jest is an OpenJS Foundation project; Jest logo © Meta Platforms, Inc. and affiliates and Jest contributors (github.com/jestjs/jest), MIT License."
+  - '"Python" and the Python logos are trademarks of the Python Software Foundation (PSF). This site is not affiliated with the PSF.'
+  - "CSS logo by the CSS-Next Community Group (github.com/CSS-Next/logo.css), dedicated to the public domain (CC0 1.0)."
+  - "Datadog and the Datadog logo are trademarks of Datadog, Inc."
+  - "Neutral icons (SQL, PostgreSQL, Docker and others) from Lucide (lucide.dev), ISC License; the database icon derives from Feather, MIT License. They are generic symbols, not the logos of those technologies."
   - "The full license texts are in /images/technologies/LICENSES.txt."
   - "All other names and logos are trademarks of their respective owners. They identify technologies used in this work; no affiliation or endorsement is implied."

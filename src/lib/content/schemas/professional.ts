@@ -37,6 +37,28 @@ export const metricsSchema = z.strictObject({
     .max(4, "the overview layout has room for at most 4 metrics"),
 });
 
+/** The trademark symbols a logo's owner may require beside the logo. */
+export const LOGO_SYMBOLS = ["™", "®"] as const;
+
+// A technology's own logo: the file name alone, or the file with what its owner
+// requires for this use: a link to the project's home page (the only logo use
+// some foundations allow without written permission), or a trademark symbol.
+// A plain file name is read as { file }, so every problem gets a precise message.
+const logoEntry = z.preprocess(
+  (value) => (typeof value === "string" ? { file: value } : value),
+  z.strictObject({
+    file: identifier,
+    link: z
+      .string()
+      .refine(
+        (value) => value.startsWith("https://") && isAllowedExternalUrl(value),
+        "must be an https:// URL",
+      )
+      .optional(),
+    symbol: z.enum(LOGO_SYMBOLS, { error: 'must be "™" or "®"' }).optional(),
+  }),
+);
+
 // Skills are grouped for the résumé. The overview shows a short selection, which
 // must name skills from the groups, so each skill name is written once.
 export const skillsSchema = z
@@ -45,22 +67,40 @@ export const skillsSchema = z
       .array(z.strictObject({ id: identifier, label: requiredText, skills: uniqueTextList.min(1) }))
       .min(1),
     overview: uniqueTextList.min(1),
-    // Optional: a technology logo beside a skill name on the overview and the
-    // résumé, by skill name. The value names public/images/technologies/<logo>.svg;
-    // the loader checks that the file exists and is a safe, static SVG. A skill
-    // without an entry is shown as text only.
-    logos: z.record(requiredText, identifier).optional(),
+    // Optional: a technology's own logo beside a skill name on the overview and
+    // the résumé, by skill name. The file is public/images/technologies/<file>.svg;
+    // the loader checks that it exists and is a safe, static SVG.
+    logos: z.record(requiredText, logoEntry).optional(),
+    // Optional: a neutral concept icon for a skill with no logo of its own (SQL,
+    // REST APIs, …), public/images/technologies/icons/<icon>.svg, made with
+    // scripts/generate-technology-icon.ts. A skill with neither is shown as text only.
+    icons: z.record(requiredText, identifier).optional(),
     // The attribution and trademark notices the configured logos require, shown
     // under the résumé's skills and linked from the footer.
     logoCredits: uniqueTextList.optional(),
   })
-  .superRefine(({ groups, overview, logos = {} }, context) => {
-    for (const skill of Object.keys(logos)) {
-      if (containsPlaceholder(skill)) {
+  .superRefine(({ groups, overview, logos = {}, icons = {} }, context) => {
+    for (const [field, entries] of [
+      ["logos", logos],
+      ["icons", icons],
+    ] as const) {
+      for (const skill of Object.keys(entries)) {
+        if (containsPlaceholder(skill)) {
+          context.addIssue({
+            code: "custom",
+            path: [field, skill],
+            message: `"${skill}" is still a placeholder; add a ${field === "logos" ? "logo" : "icon"} only once the skill is real`,
+          });
+        }
+      }
+    }
+    // One visual per skill: its own logo, or else a neutral icon, never both.
+    for (const skill of Object.keys(icons)) {
+      if (Object.hasOwn(logos, skill)) {
         context.addIssue({
           code: "custom",
-          path: ["logos", skill],
-          message: `"${skill}" is still a placeholder; add a logo only once the skill is real`,
+          path: ["icons", skill],
+          message: `"${skill}" already has a logo; remove it from logos or from icons`,
         });
       }
     }
@@ -84,13 +124,18 @@ export const skillsSchema = z
         });
       }
     });
-    for (const skill of Object.keys(logos)) {
-      if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
-        context.addIssue({
-          code: "custom",
-          path: ["logos", skill],
-          message: `"${skill}" is not in any group (logos are keyed by the exact skill name)`,
-        });
+    for (const [field, entries] of [
+      ["logos", logos],
+      ["icons", icons],
+    ] as const) {
+      for (const skill of Object.keys(entries)) {
+        if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
+          context.addIssue({
+            code: "custom",
+            path: [field, skill],
+            message: `"${skill}" is not in any group (${field} are keyed by the exact skill name)`,
+          });
+        }
       }
     }
   });

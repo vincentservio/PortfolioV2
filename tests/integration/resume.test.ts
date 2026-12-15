@@ -7,6 +7,7 @@ import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
 import {
   checkResumeFile,
   getLogoCredits,
+  getOverviewSkills,
   getSkillGroups,
   getTechnologies,
 } from "@/lib/content/loadContent";
@@ -258,19 +259,81 @@ describe("shared professional content", () => {
 });
 
 describe("technology logo notices", () => {
+  const resumeSkills = getSkillGroups().flatMap((group) => group.skills);
+  const notices = readFileSync(
+    path.join(process.cwd(), "public", "images", "technologies", "LICENSES.txt"),
+    "utf8",
+  );
+
   // Every logo file the site shows must have its license text and notices beside
   // it (MIT and CC BY ask for them with each copy), and the credits must say where.
   it("lists every configured logo in public/images/technologies/LICENSES.txt", () => {
-    const logos = getSkillGroups()
-      .flatMap((group) => group.skills)
-      .flatMap((skill) => (skill.logoSrc ? [path.basename(skill.logoSrc)] : []));
+    const logos = resumeSkills.flatMap((skill) =>
+      skill.kind === "logo" && skill.logoSrc ? [path.basename(skill.logoSrc)] : [],
+    );
     if (logos.length === 0) return;
 
-    const notices = readFileSync(
-      path.join(process.cwd(), "public", "images", "technologies", "LICENSES.txt"),
-      "utf8",
-    );
     for (const logo of logos) expect(notices, logo).toContain(logo);
     expect(getLogoCredits().join(" ")).toContain("/images/technologies/LICENSES.txt");
+  });
+
+  // The neutral icons are Lucide drawings: ISC asks for its notice with each copy.
+  it("carries the Lucide license for the neutral icons", () => {
+    if (!resumeSkills.some((skill) => skill.kind === "icon")) return;
+
+    expect(notices).toContain("icons/*.svg");
+    expect(notices).toContain("Copyright (c) 2026 Lucide Icons and Contributors");
+    expect(getLogoCredits().join(" ")).toContain("Lucide");
+  });
+});
+
+describe("technology visuals in the owner's skills (FINAL_REFINEMENT_01)", () => {
+  const resumeSkills = getSkillGroups().flatMap((group) => group.skills);
+
+  it("gives every skill on the résumé and the overview a logo or a neutral icon", () => {
+    const withoutVisual = [...resumeSkills, ...getOverviewSkills()]
+      .filter((skill) => skill.logoSrc === null)
+      .map((skill) => skill.name);
+    // A new skill needs a logo (logos) or a neutral icon (icons) in skills.yaml.
+    expect(withoutVisual).toEqual([]);
+  });
+
+  it("uses the same visual for an overview skill as on the résumé", () => {
+    const resumeVisuals = new Map(resumeSkills.map((skill) => [skill.name, skill]));
+    for (const skill of getOverviewSkills()) expect(resumeVisuals.get(skill.name)).toEqual(skill);
+  });
+
+  // Their owners allow these logos without written permission only as a link to
+  // the project's home page (LF Projects and OpenJS Foundation trademark policies),
+  // and the Python logo only with its ™ (PSF trademark policy).
+  it.each([
+    ["React", "https://react.dev"],
+    ["GraphQL", "https://graphql.org"],
+    ["Node.js", "https://nodejs.org"],
+    ["Jest", "https://jestjs.io"],
+  ])("links the %s logo, when it is shown, to %s", (name, homePage) => {
+    const skill = resumeSkills.find((candidate) => candidate.name === name);
+    if (skill?.kind === "logo") expect(skill.link).toBe(homePage);
+  });
+
+  it("shows the Python logo, when it is shown, with its ™", () => {
+    const python = resumeSkills.find((skill) => skill.name === "Python");
+    if (python?.kind === "logo") expect(python.symbol).toBe("™");
+  });
+
+  // Neutral icons must never pass for a brand's logo: one stroke color, the
+  // $textSecondary token, and no fills of their own.
+  it("draws every neutral icon in the $textSecondary token only", () => {
+    const tokens = readFileSync(path.join(process.cwd(), "src", "styles", "_vars.scss"), "utf8");
+    const textSecondary = /^\$textSecondary:\s*(#[0-9a-f]+);/im.exec(tokens)?.[1]?.toLowerCase();
+    expect(textSecondary).toBeDefined();
+
+    for (const skill of resumeSkills.filter((candidate) => candidate.kind === "icon")) {
+      const svg = readFileSync(path.join(process.cwd(), "public", skill.logoSrc ?? ""), "utf8");
+      const colors = [...svg.matchAll(/(?:stroke|fill)="([^"]+)"/g)].map(([, color]) =>
+        color?.toLowerCase(),
+      );
+      expect(new Set(colors), skill.name).toEqual(new Set(["none", textSecondary]));
+    }
   });
 });

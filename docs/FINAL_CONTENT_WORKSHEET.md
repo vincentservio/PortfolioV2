@@ -683,8 +683,8 @@ Guide: [Résumé PDF](OWNER_CONTENT_GUIDE.md#résumé-pdf).
       inconsistencies in section 5.
 - [ ] Each contact link (`socials.yaml`: GitHub, LinkedIn, email) opens the right destination while
       signed out.
-- [ ] Technology logos: keep or remove Next.js, Tailwind CSS and Buildkite
-      ([TECHNOLOGY_LOGOS.md](design-v2/TECHNOLOGY_LOGOS.md)).
+- [ ] Technology logos: keep each judgement-call logo or move it to `icons` (Next.js, Tailwind CSS,
+      Buildkite, Datadog; linked React, GraphQL, Node.js, Jest) ([TECHNOLOGY_LOGOS.md](design-v2/TECHNOLOGY_LOGOS.md)).
 - [ ] Every published claim has a row in [CLAIMS_LEDGER.md](CLAIMS_LEDGER.md#ledger).
 
 **Commands**, in order, from the project folder

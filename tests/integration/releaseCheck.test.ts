@@ -213,6 +213,49 @@ describe("broken content", () => {
       "is still a placeholder; add a logo only once the skill is real",
     ],
     [
+      "a neutral icon that is not in public/",
+      change(({ files }) => {
+        delete files["public/images/technologies/icons/database.svg"];
+      }),
+      'icons["PostgreSQL"] "database": public/images/technologies/icons/database.svg does not exist',
+    ],
+    [
+      "a neutral icon with a script",
+      change(({ files }) => {
+        files["public/images/technologies/icons/database.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+      }),
+      "is not a safe static SVG (it contains a <script> element)",
+    ],
+    [
+      "a skill with both a logo and a neutral icon",
+      change(({ skills }) => {
+        skills.icons = { ...skills.icons, Rust: "database" };
+      }),
+      '"Rust" already has a logo; remove it from logos or from icons',
+    ],
+    [
+      "an icon for a skill that is not in any group",
+      change(({ skills }) => {
+        skills.icons = { ...skills.icons, Kotlin: "database" };
+      }),
+      '"Kotlin" is not in any group (icons are keyed by the exact skill name)',
+    ],
+    [
+      "a logo link that is not an https:// URL",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, React: { file: "react", link: "javascript:alert(1)" } };
+      }),
+      "must be an https:// URL",
+    ],
+    [
+      "a logo symbol that is not a trademark symbol",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, Python: { file: "python", symbol: "(c)" } };
+      }),
+      'logos.Python.symbol: must be "™" or "®"',
+    ],
+    [
       "a logo name that is not a file name",
       change(({ skills }) => {
         skills.logos = { ...skills.logos, React: "../react" };

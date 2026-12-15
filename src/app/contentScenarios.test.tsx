@@ -21,7 +21,10 @@ import {
   createCompletedContent,
   createFocusedLaunchContent,
   PRIVATE_EVIDENCE_NOTE,
+  SYNTHETIC_ICONS,
+  SYNTHETIC_LINKED_LOGO,
   SYNTHETIC_LOGOS,
+  SYNTHETIC_SYMBOL_LOGO,
   writeContent,
   type TestContent,
 } from "../../tests/fixtures/completedContent";
@@ -189,18 +192,66 @@ describe("overview skills and logos", () => {
       // Decorative: the name beside it is announced once, not twice.
       expect(image?.getAttribute("alt"), skill).toBe("");
     }
-    // A skill without a logo keeps the text-only presentation.
+    // A skill with neither a logo nor an icon keeps the text-only presentation:
+    // no image and no stand-in marker, only an empty slot that keeps names aligned.
     const playwright = items.find((candidate) => candidate.textContent === "Playwright");
     expect(playwright?.querySelector("img")).toBeNull();
-    // Every logo is a local file: nothing is requested from another site.
+    expect(playwright?.querySelector("[data-visual]")).toBeNull();
+    // Every logo and icon is a local file: nothing is requested from another site.
     for (const image of region.querySelectorAll("img")) {
-      expect(image.getAttribute("src")).toMatch(/^\/images\/technologies\/[a-z0-9-]+\.svg$/);
+      expect(image.getAttribute("src")).toMatch(
+        /^\/images\/technologies\/(?:icons\/)?[a-z0-9-]+\.svg$/,
+      );
     }
   });
 
-  it("shows skills as text only when no logos are configured", async () => {
+  it("shows a neutral icon, from the icons folder, for a skill configured with one", async () => {
+    await renderOverview(createCompletedContent());
+
+    const region = screen.getByRole("region", { name: overviewCopy.techStack.title });
+    const items = within(region).getAllByRole("listitem");
+    for (const [skill, icon] of SYNTHETIC_ICONS) {
+      const item = items.find((candidate) => candidate.textContent === skill);
+      const image = item?.querySelector("img");
+      expect(image?.getAttribute("src"), skill).toBe(`/images/technologies/icons/${icon}.svg`);
+      expect(image?.getAttribute("alt"), skill).toBe("");
+      expect(item?.querySelector("[data-visual]")?.getAttribute("data-visual")).toBe("icon");
+    }
+  });
+
+  it("links a logo to its project home page where the owner requires it", async () => {
+    await renderOverview(createCompletedContent());
+
+    const region = screen.getByRole("region", { name: overviewCopy.techStack.title });
+    // Named after the skill, so the link says where it goes; the logo stays decorative.
+    const link = within(region).getByRole("link", { name: SYNTHETIC_LINKED_LOGO.skill });
+    expect(link.getAttribute("href")).toBe(SYNTHETIC_LINKED_LOGO.link);
+    expect(link.querySelector("img")?.getAttribute("alt")).toBe("");
+    // Only that logo is a link: the other logos are plain images.
+    const logoLinks = within(region)
+      .getAllByRole("link")
+      .filter((candidate) => candidate.querySelector("img") !== null);
+    expect(logoLinks).toHaveLength(1);
+  });
+
+  it("shows the required trademark symbol beside a logo without changing the name", async () => {
+    await renderOverview(createCompletedContent());
+
+    const region = screen.getByRole("region", { name: overviewCopy.techStack.title });
+    const item = within(region)
+      .getAllByRole("listitem")
+      .find((candidate) => candidate.textContent === SYNTHETIC_SYMBOL_LOGO.skill);
+    // The symbol is drawn from data-symbol and hidden from screen readers, so the
+    // item's text (and what is announced) is still the skill name alone.
+    const symbol = item?.querySelector("[data-symbol]");
+    expect(symbol?.getAttribute("data-symbol")).toBe(SYNTHETIC_SYMBOL_LOGO.symbol);
+    expect(symbol?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("shows skills as text only when no logos or icons are configured", async () => {
     const content = createCompletedContent();
     delete content.skills.logos;
+    delete content.skills.icons;
 
     await renderOverview(content);
 

@@ -1,7 +1,7 @@
 @use "@/styles/vars" as vars;
 
-// A logo + name pair (REVAMP_04): no pill. Names line up in the same column
-// whether or not they have a logo, and a long name wraps beside it.
+// A logo or icon + name pair (REVAMP_04, FINAL_REFINEMENT_01): no pill. Names
+// line up in the same column, and a long name wraps beside its mark.
 .technology {
   display: flex;
   gap: vars.$spacingSm;
@@ -13,12 +13,15 @@
   line-height: vars.$lineHeightTight;
 }
 
-// The logo keeps its own brand colors; only its box is set here.
-.logo {
+// The 20 px slot left of the name. A trademark symbol sits just outside its
+// top-right corner, inside the gap, so the name does not move.
+.mark,
+.emptySlot {
+  position: relative;
+  display: flex;
   flex-shrink: 0;
   width: vars.$technologyLogoSize;
   height: vars.$technologyLogoSize;
-  object-fit: contain;
 
   // The printed résumé lists names only: it never depends on images or color.
   @media print {
@@ -26,20 +29,32 @@
   }
 }
 
-// A skill without a logo gets a small dot centered in the logo's 20 px slot.
-$markerSize: 6px;
+// The logo keeps its own brand colors, and a neutral icon its token color
+// (drawn into the file); only its box is set here.
+.logo {
+  width: vars.$technologyLogoSize;
+  height: vars.$technologyLogoSize;
+  object-fit: contain;
+}
 
-.technology:not(:has(> .logo))::before {
-  content: "";
-  flex-shrink: 0;
-  width: $markerSize;
-  height: $markerSize;
-  margin-inline: calc((#{vars.$technologyLogoSize} - #{$markerSize}) / 2);
-  border-radius: vars.$radiusFull;
-  background: vars.$borderHover;
+.logoLink {
+  display: flex;
+  border-radius: vars.$radiusSmall;
+}
 
-  @media print {
-    display: none;
+// ™ or ®, as small as a superscript (the logo owner requires it beside the logo).
+$symbolSize: calc(#{vars.$fontSizeXs} * 0.75);
+
+.symbol {
+  position: absolute;
+  top: calc(#{vars.$spacingXs} * -1);
+  left: 100%;
+  color: vars.$textSecondary;
+  font-size: $symbolSize;
+  line-height: 1;
+
+  &::after {
+    content: attr(data-symbol);
   }
 }
 

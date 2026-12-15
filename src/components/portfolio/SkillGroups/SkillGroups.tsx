@@ -1,4 +1,7 @@
-import { TechnologyName } from "@/components/ui/TechnologyName/TechnologyName";
+import {
+  TechnologyName,
+  type TechnologyVisual,
+} from "@/components/ui/TechnologyName/TechnologyName";
 
 import styles from "./SkillGroups.module.scss";
 
@@ -6,14 +9,14 @@ interface SkillGroupsProps {
   groups: {
     id: string;
     label: string;
-    /** Each skill with its local logo, or null to show the name only. */
-    skills: { name: string; logoSrc: string | null }[];
+    /** Each skill with its local logo or icon (logoSrc null: the name only). */
+    skills: TechnologyVisual[];
   }[];
 }
 
 /**
  * Technical skills under group names: no levels, ratings or years. Each name has
- * its logo when one is configured, the same TechnologyName as the overview.
+ * its logo or neutral icon, the same TechnologyName and configuration as the overview.
  */
 export function SkillGroups({ groups }: SkillGroupsProps) {
   return (
@@ -25,7 +28,7 @@ export function SkillGroups({ groups }: SkillGroupsProps) {
             {group.skills.map((skill) => (
               // The schema requires unique names, so each name is a stable key.
               <li key={skill.name} className={styles.skill}>
-                <TechnologyName name={skill.name} logoSrc={skill.logoSrc} />
+                <TechnologyName {...skill} />
               </li>
             ))}
           </ul>

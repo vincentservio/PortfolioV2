@@ -11,6 +11,12 @@ describe("findUnsafeSvgContent", () => {
     ["an unquoted reference inside the file", svg("<use href=#shape />")],
     ["a mask by url(#id)", svg('<g mask="url(#mask-a)"/>')],
     ["a quoted url(#id)", svg("<g fill=\"url('#gradient')\"/>")],
+    // Official files exported from Inkscape or Illustrator (Python, Datadog).
+    ["an editor comment before <svg>", `<!-- Created with Inkscape -->\n${svg("<path/>")}`],
+    [
+      "an XML declaration and a comment before <svg>",
+      `<?xml version="1.0"?>\n<!-- Generator: Adobe Illustrator -->\n${svg("<path/>")}`,
+    ],
   ])("accepts %s", (_, source) => {
     expect(findUnsafeSvgContent(source)).toBeNull();
   });
@@ -25,6 +31,13 @@ describe("findUnsafeSvgContent", () => {
     ["an event handler", svg('<rect onload="alert(1)"/>'), "event handler"],
     ["an embedded image", svg('<image href="#x"/>'), "embedded or linked element"],
     ["a non-SVG file", "<html></html>", "does not start with an <svg> element"],
+    ["a comment before a non-SVG file", "<!-- x --><html></html>", "does not start with an <svg>"],
+    ["an unclosed comment", `<!-- ${svg("<path/>")}`, "does not start with an <svg> element"],
+    [
+      "a script after a leading comment",
+      `<!-- note -->${svg("<script>alert(1)</script>")}`,
+      "a <script> element",
+    ],
   ])("rejects %s", (_, source, reason) => {
     expect(findUnsafeSvgContent(source)).toContain(reason);
   });

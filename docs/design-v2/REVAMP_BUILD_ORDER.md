@@ -5,18 +5,19 @@
 that needs explicit authorization and ends with a phase report. Nothing is committed, pushed or deployed
 without the owner's instruction.
 
-| Phase       | Name                                     | Status                       |
-| ----------- | ---------------------------------------- | ---------------------------- |
-| REVAMP_01   | Design foundation and feasibility        | Accepted                     |
-| Gate 0      | Reference inspection                     | Complete                     |
-| REVAMP_02   | Design system, shell and Overview        | Engineering PASS             |
-| REVAMP_02.1 | Targeted Overview visual refinement      | Implemented, awaiting review |
-| REVAMP_02.2 | ScriptBoard product showcase             | Implemented, awaiting review |
-| REVAMP_02.3 | Content resilience and product media     | Implemented, awaiting review |
-| REVAMP_03   | Secondary-screen implementation          | Accepted                     |
-| REVAMP_04   | Responsive refinement                    | Accepted                     |
-| REVAMP_05   | Visual verification and regression QA    | Accepted                     |
-| REVAMP_05.1 | Final performance and release safeguards | Implemented, awaiting review |
+| Phase               | Name                                     | Status                       |
+| ------------------- | ---------------------------------------- | ---------------------------- |
+| REVAMP_01           | Design foundation and feasibility        | Accepted                     |
+| Gate 0              | Reference inspection                     | Complete                     |
+| REVAMP_02           | Design system, shell and Overview        | Engineering PASS             |
+| REVAMP_02.1         | Targeted Overview visual refinement      | Implemented, awaiting review |
+| REVAMP_02.2         | ScriptBoard product showcase             | Implemented, awaiting review |
+| REVAMP_02.3         | Content resilience and product media     | Implemented, awaiting review |
+| REVAMP_03           | Secondary-screen implementation          | Accepted                     |
+| REVAMP_04           | Responsive refinement                    | Accepted                     |
+| REVAMP_05           | Visual verification and regression QA    | Accepted                     |
+| REVAMP_05.1         | Final performance and release safeguards | Committed (`f603415`)        |
+| FINAL_REFINEMENT_01 | Complete technology logo coverage        | Implemented, awaiting review |
 
 ## Gate 0 — Reference inspection (before REVAMP_02)
 
@@ -86,6 +87,13 @@ lab performance, accessibility and security reviews, logo license notices, the r
 1440 × 900) is fixed with per-weight, metric-matched fallback faces for Geist (`src/styles/_fonts.scss`,
 `src/app/fonts.ts`): lab CLS 0.002, with Geist, the hero and all content unchanged (pixel-identical once Geist
 loads). CI gains a "Dependency audit" job (`pnpm audit`). Report: `docs/reviews/REVAMP_05_1_REPORT.md`.
+
+## FINAL_REFINEMENT_01 — Complete technology logo coverage
+
+**Implemented (2026-12-14), awaiting review.** Every skill has a visual: 17 official logos (React, Python,
+Node.js, GraphQL, CSS, Jest and Datadog added after re-reading each owner's terms) and 16 neutral Lucide icons,
+from one shared configuration. No redesign. Sources and reasons: `TECHNOLOGY_LOGOS.md`. Report:
+`docs/reviews/FINAL_REFINEMENT_01_REPORT.md`.
 
 ## Tests
 

@@ -1,9 +1,11 @@
 Technology logo licenses and notices
 
 The logo files in this folder are shown beside skill names on this site only to
-identify technologies the site's author has used. Each file is an unmodified copy
-of the owner's or project's official artwork. All names and logos are trademarks
-of their respective owners; their use does not imply affiliation or endorsement.
+identify technologies the site's author has used. Each logo file is an unmodified
+copy of the owner's or project's official artwork. The files in icons/ are not
+logos: they are generic Lucide symbols for skills shown without a logo (see the
+end of this file). All names and logos are trademarks of their respective
+owners; their use does not imply affiliation or endorsement.
 
 
 ==============================================================================
@@ -134,3 +136,158 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+
+==============================================================================
+react.svg  (React logo, the react.dev variant for dark backgrounds)
+Source: https://github.com/reactjs/react.dev/blob/main/public/images/brand/logo_dark.svg
+(served at https://react.dev/images/brand/logo_dark.svg)
+react.dev content is licensed under the Creative Commons Attribution 4.0
+International License: https://creativecommons.org/licenses/by/4.0/
+No changes were made.
+React® is a registered trademark of LF Projects, LLC. Under the LF Projects
+trademark policy (https://lfprojects.org/policies/trademark-policy/) the logo is
+used as a link to the project home page, https://react.dev.
+
+
+==============================================================================
+graphql.svg  (GraphQL logo, the "hexagraph", in Rhodamine)
+Source: https://github.com/graphql/graphql.github.io/blob/source/public/img/brand/logos/logo.svg
+(the file https://graphql.org/brand offers)
+GraphQL™ is a trademark of LF Projects, LLC, managed by the GraphQL Foundation.
+Under the LF Projects trademark policy the logo is used as a link to the project
+home page, https://graphql.org.
+
+MIT License
+
+Copyright (c) GraphQL Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+nodejs.svg  (Node.js "JS" icon, green)
+Source: https://github.com/openjs-foundation/artwork/blob/main/projects/nodejs/nodejs-js-icon-green.svg
+(identical to https://nodejs.org/static/logos/jsIconGreen.svg)
+Node.js® is a registered trademark of the OpenJS Foundation. Under the OpenJS
+Foundation trademark policy (https://trademark-policy.openjsf.org) the logo is
+used as a link to the project home page, https://nodejs.org.
+
+
+==============================================================================
+jest.svg  (Jest logo, the official outline variant)
+Source: https://github.com/jestjs/jest/blob/main/website/static/img/jest-outline.svg
+Jest is an OpenJS Foundation project. Under the OpenJS Foundation trademark
+policy the logo is used as a link to the project home page, https://jestjs.io.
+
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Copyright Contributors to the Jest project.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+python.svg  (Python logo device, "two snakes", shown with the required ™)
+Source: https://www.python.org/community/logos/ ("SVG format of only \"two snakes\"")
+"Python" and the Python logos are trademarks of the Python Software Foundation
+(PSF). This site is not affiliated with the PSF. Used unaltered under the PSF
+Trademark Usage Policy (https://www.python.org/psf/trademarks/).
+
+
+==============================================================================
+css.svg  (CSS logo, small)
+Source: https://github.com/CSS-Next/logo.css/blob/main/css.small.svg
+By the CSS-Next Community Group, dedicated to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+==============================================================================
+datadog.svg  (Datadog icon, "Bits", white variant for dark backgrounds)
+Source: https://www.datadoghq.com/about/resources/ -> Logo_Assets.zip ->
+DD Vector Logos/Icon/SVG/dd_icon_white.svg
+Datadog and the Datadog logo are trademarks of Datadog, Inc.
+
+
+==============================================================================
+icons/*.svg  (neutral concept icons, not logos)
+Drawn from Lucide (https://lucide.dev, the lucide-react package this site
+already uses) in the site's text color by scripts/generate-technology-icon.ts.
+They are generic symbols for skills shown without a logo of their own.
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

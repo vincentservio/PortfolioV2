@@ -83,8 +83,9 @@ ScriptBoard is `projects[0]` (`slug: clipboard-security-sanitizer`).
 - [ ] **ScriptBoard feature previews** (`projects[0].showcase`): only App UI and Sanitizer are
       `confirmed`. Keep Smart Paste and Favorites `unconfirmed` until they exist in ScriptBoard.
 - [ ] **Technology logos:** read the judgement calls in
-      [TECHNOLOGY_LOGOS.md](design-v2/TECHNOLOGY_LOGOS.md) (Next.js, Tailwind CSS, Buildkite) and keep
-      or remove each `logos` entry.
+      [TECHNOLOGY_LOGOS.md](design-v2/TECHNOLOGY_LOGOS.md) (Next.js, Tailwind CSS, Buildkite, Datadog,
+      and the linked React, GraphQL, Node.js and Jest logos) and keep each `logos` entry or move it to
+      `icons`.
 
 ## Priority 3 — Recommended before release (not blocking)
 

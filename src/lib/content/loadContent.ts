@@ -120,13 +120,22 @@ export function getTechnologies(): string[] {
   return readContentFile(CONTENT_FILES.skills).overview;
 }
 
-/** A skill with the public path of its logo, or null for text only. */
+/** How a skill is identified beside its name: its own logo or a neutral concept icon. */
+export type SkillVisualKind = "logo" | "icon";
+
+/** A skill with the public path of its logo or icon, or null for text only. */
 export interface SkillWithLogo {
   name: string;
   logoSrc: string | null;
+  /** "logo": the technology's own logo. "icon": a neutral concept icon. Null: text only. */
+  kind: SkillVisualKind | null;
+  /** The project home page the logo links to, where its owner allows the logo only as a link. */
+  link: string | null;
+  /** The trademark symbol its owner requires beside the logo (™ or ®), if any. */
+  symbol: string | null;
 }
 
-/** A résumé skill group, each skill with its logo when one is configured. */
+/** A résumé skill group, each skill with its logo or icon when one is configured. */
 export interface SkillGroup {
   id: string;
   label: string;
@@ -135,6 +144,8 @@ export interface SkillGroup {
 
 /** Technology logos live here, as public/images/technologies/<logo>.svg. */
 export const TECHNOLOGY_LOGO_DIRECTORY = "/images/technologies";
+/** Neutral concept icons live here, as public/images/technologies/icons/<icon>.svg. */
+export const TECHNOLOGY_ICON_DIRECTORY = "/images/technologies/icons";
 const MAX_LOGO_BYTES = 32 * 1024;
 
 // A logo must be a plain drawing. Anything that can run code, load another file
@@ -156,7 +167,9 @@ const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
 
 /** Why an SVG source is not a safe, static logo, or null when it is. */
 export function findUnsafeSvgContent(source: string): string | null {
-  if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg[\s>]/.test(source)) {
+  // An XML declaration and comments (an editor's "Created with …" line) may come
+  // first; they cannot run or load anything.
+  if (!/^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<svg[\s>]/.test(source)) {
     return "it does not start with an <svg> element";
   }
   for (const [pattern, description] of UNSAFE_SVG_PATTERNS) {
@@ -166,12 +179,19 @@ export function findUnsafeSvgContent(source: string): string | null {
 }
 
 /**
- * The public path of a configured technology logo. A logo that is missing,
- * too large or not a safe, static SVG fails the build with the reason.
+ * The public path of a configured technology logo (or, with kind "icon", a
+ * neutral concept icon). A file that is missing, too large or not a safe,
+ * static SVG fails the build with the reason.
  */
-export function checkTechnologyLogo(skill: string, logo: string): string {
-  const logoSrc = `${TECHNOLOGY_LOGO_DIRECTORY}/${logo}.svg`;
-  const source = `content/${CONTENT_FILES.skills.path}: logos["${skill}"] "${logo}"`;
+export function checkTechnologyLogo(
+  skill: string,
+  logo: string,
+  kind: SkillVisualKind = "logo",
+): string {
+  const directory = kind === "logo" ? TECHNOLOGY_LOGO_DIRECTORY : TECHNOLOGY_ICON_DIRECTORY;
+  const logoSrc = `${directory}/${logo}.svg`;
+  const field = kind === "logo" ? "logos" : "icons";
+  const source = `content/${CONTENT_FILES.skills.path}: ${field}["${skill}"] "${logo}"`;
   if (!isPublicFile(logoSrc)) {
     throw new ContentError(`${source}: public${logoSrc} does not exist (add the SVG file first)`);
   }
@@ -186,25 +206,44 @@ export function checkTechnologyLogo(skill: string, logo: string): string {
   return logoSrc;
 }
 
-// The one place a skill name is matched to its logo, so the overview and the
-// résumé always show the same logo for the same skill.
-function withLogo(name: string, logos: Skills["logos"] = {}): SkillWithLogo {
+// The one place a skill name is matched to its logo or icon, so the overview
+// and the résumé always show the same visual for the same skill.
+function withLogo(name: string, { logos = {}, icons = {} }: Skills): SkillWithLogo {
   const logo = logos[name];
-  return { name, logoSrc: logo ? checkTechnologyLogo(name, logo) : null };
+  if (logo) {
+    return {
+      name,
+      logoSrc: checkTechnologyLogo(name, logo.file),
+      kind: "logo",
+      link: logo.link ?? null,
+      symbol: logo.symbol ?? null,
+    };
+  }
+  const icon = icons[name];
+  if (icon) {
+    return {
+      name,
+      logoSrc: checkTechnologyLogo(name, icon, "icon"),
+      kind: "icon",
+      link: null,
+      symbol: null,
+    };
+  }
+  return { name, logoSrc: null, kind: null, link: null, symbol: null };
 }
 
-/** The overview's skills selection, each with its logo when one is configured. */
+/** The overview's skills selection, each with its logo or icon when one is configured. */
 export function getOverviewSkills(): SkillWithLogo[] {
-  const { overview, logos } = readContentFile(CONTENT_FILES.skills);
-  return overview.map((name) => withLogo(name, logos));
+  const skills = readContentFile(CONTENT_FILES.skills);
+  return skills.overview.map((name) => withLogo(name, skills));
 }
 
-/** Every skill, in its groups, for the résumé, each with its logo when one is configured. */
+/** Every skill, in its groups, for the résumé, each with its logo or icon when one is configured. */
 export function getSkillGroups(): SkillGroup[] {
-  const { groups, logos } = readContentFile(CONTENT_FILES.skills);
-  return groups.map((group) => ({
+  const skills = readContentFile(CONTENT_FILES.skills);
+  return skills.groups.map((group) => ({
     ...group,
-    skills: group.skills.map((name) => withLogo(name, logos)),
+    skills: group.skills.map((name) => withLogo(name, skills)),
   }));
 }
 
