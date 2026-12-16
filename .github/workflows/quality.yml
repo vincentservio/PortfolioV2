@@ -59,3 +59,23 @@ jobs:
 
       - name: Browser smoke and accessibility tests
         run: pnpm test:e2e
+
+  # A separate job, so a known vulnerability shows as its own failed check
+  # ("Dependency audit") without hiding the quality results above. pnpm audit
+  # checks every package in pnpm-lock.yaml (production and development) against
+  # the npm registry's advisories and exits non-zero on any finding, of any
+  # severity, or if the registry cannot be reached. It reads only the lockfile:
+  # nothing is installed or run. Fixes follow docs/DEPENDENCIES.md (no
+  # `audit --fix --force`; minimumReleaseAge still applies).
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Audit dependencies for known vulnerabilities
+        run: pnpm audit

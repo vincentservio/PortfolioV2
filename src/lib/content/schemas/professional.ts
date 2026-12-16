@@ -37,36 +37,134 @@ export const metricsSchema = z.strictObject({
     .max(4, "the overview layout has room for at most 4 metrics"),
 });
 
+/** The trademark symbols a logo's owner may require beside the logo. */
+export const LOGO_SYMBOLS = ["™", "®"] as const;
+
+// A technology's own logo: the file name alone, or the file with what its owner
+// requires for this use: a link to the project's home page (the only logo use
+// some foundations allow without written permission), or a trademark symbol.
+// A plain file name is read as { file }, so every problem gets a precise message.
+const logoEntry = z.preprocess(
+  (value) => (typeof value === "string" ? { file: value } : value),
+  z.strictObject({
+    file: identifier,
+    link: z
+      .string()
+      .refine(
+        (value) => value.startsWith("https://") && isAllowedExternalUrl(value),
+        "must be an https:// URL",
+      )
+      .optional(),
+    symbol: z.enum(LOGO_SYMBOLS, { error: 'must be "™" or "®"' }).optional(),
+  }),
+);
+
+const skillGroup = z.strictObject({
+  id: identifier,
+  label: requiredText,
+  skills: uniqueTextList.min(1),
+});
+
+/** A skill name compared without case or spacing differences ("Next.js" = "next.js"). */
+function canonicalSkillName(skill: string): string {
+  return skill.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 // Skills are grouped for the résumé. The overview shows a short selection, which
 // must name skills from the groups, so each skill name is written once.
 export const skillsSchema = z
   .strictObject({
-    groups: z
-      .array(z.strictObject({ id: identifier, label: requiredText, skills: uniqueTextList.min(1) }))
-      .min(1),
+    // Technical skills: the technology stack, each with its logo or icon.
+    groups: z.array(skillGroup).min(1),
+    // Optional: Additional technical skills (practices and methods), text only,
+    // in their own résumé section below the technical skills.
+    additionalGroups: z.array(skillGroup).optional(),
     overview: uniqueTextList.min(1),
+    // Optional: a technology's own logo beside a skill name on the overview and
+    // the résumé, by skill name. The file is public/images/technologies/<file>.svg;
+    // the loader checks that it exists and is a safe, static SVG.
+    logos: z.record(requiredText, logoEntry).optional(),
+    // Optional: a neutral concept icon for a skill with no logo of its own (SQL,
+    // REST APIs, …), public/images/technologies/icons/<icon>.svg, made with
+    // scripts/generate-technology-icon.ts. A skill with neither is shown as text only.
+    icons: z.record(requiredText, identifier).optional(),
+    // The attribution and trademark notices the configured logos require, shown
+    // under the résumé's skills and linked from the footer.
+    logoCredits: uniqueTextList.optional(),
   })
-  .superRefine(({ groups, overview }, context) => {
-    const allSkills = groups.flatMap((group) => group.skills);
-    for (const skill of findDuplicates(allSkills)) {
-      context.addIssue({
-        code: "custom",
-        path: ["groups"],
-        message: `"${skill}" appears in more than one group`,
-      });
+  .superRefine(({ groups, additionalGroups = [], overview, logos = {}, icons = {} }, context) => {
+    for (const [field, entries] of [
+      ["logos", logos],
+      ["icons", icons],
+    ] as const) {
+      for (const skill of Object.keys(entries)) {
+        if (containsPlaceholder(skill)) {
+          context.addIssue({
+            code: "custom",
+            path: [field, skill],
+            message: `"${skill}" is still a placeholder; add a ${field === "logos" ? "logo" : "icon"} only once the skill is real`,
+          });
+        }
+      }
     }
-    for (const id of findDuplicates(groups.map((group) => group.id))) {
+    // One visual per skill: its own logo, or else a neutral icon, never both.
+    for (const skill of Object.keys(icons)) {
+      if (Object.hasOwn(logos, skill)) {
+        context.addIssue({
+          code: "custom",
+          path: ["icons", skill],
+          message: `"${skill}" already has a logo; remove it from logos or from icons`,
+        });
+      }
+    }
+    const allSkills = groups.flatMap((group) => group.skills);
+    // Each skill once across both sections, whatever its capitals or spacing.
+    const everySkill = [...allSkills, ...additionalGroups.flatMap((group) => group.skills)];
+    const seen = new Map<string, string>();
+    for (const skill of everySkill) {
+      const earlier = seen.get(canonicalSkillName(skill));
+      if (earlier !== undefined) {
+        context.addIssue({
+          code: "custom",
+          path: ["groups"],
+          message:
+            earlier === skill
+              ? `"${skill}" appears in more than one group`
+              : `"${skill}" appears in more than one group (also as "${earlier}")`,
+        });
+      }
+      seen.set(canonicalSkillName(skill), skill);
+    }
+    const allGroupIds = [...groups, ...additionalGroups].map((group) => group.id);
+    for (const id of findDuplicates(allGroupIds)) {
       context.addIssue({ code: "custom", path: ["groups"], message: `duplicate id "${id}"` });
     }
+    const additionalSkills = additionalGroups.flatMap((group) => group.skills);
     overview.forEach((skill, index) => {
       if (!allSkills.includes(skill)) {
         context.addIssue({
           code: "custom",
           path: ["overview", index],
-          message: `"${skill}" is not in any group (add it to a group first)`,
+          message: additionalSkills.includes(skill)
+            ? `"${skill}" is an additional skill; the overview shows technical skills (groups) only`
+            : `"${skill}" is not in any group (add it to a group first)`,
         });
       }
     });
+    for (const [field, entries] of [
+      ["logos", logos],
+      ["icons", icons],
+    ] as const) {
+      for (const skill of Object.keys(entries)) {
+        if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
+          context.addIssue({
+            code: "custom",
+            path: [field, skill],
+            message: `"${skill}" is not in any group (${field} are keyed by the exact skill name)`,
+          });
+        }
+      }
+    }
   });
 
 // A month as YYYY-MM, or a [PLACEHOLDER: …] marker until the real date is known.
@@ -175,6 +273,13 @@ export const resumeCopySchema = z.strictObject({
   achievementsLabel: requiredText,
   technologiesLabel: requiredText,
   credentialLabel: requiredText,
+  // The heading of the Additional technical skills section (skills.yaml additionalGroups).
+  additionalSkillsTitle: requiredText,
+  // The compact logo credits at the end of the skills column: a heading, one
+  // short sentence, and the control that shows the full notices.
+  logoCreditsTitle: requiredText,
+  logoCreditsSummary: requiredText,
+  logoCreditsShowAll: requiredText,
   download: z.strictObject({
     label: requiredText,
     // Shown instead of the download action until a real PDF is configured.
@@ -184,6 +289,7 @@ export const resumeCopySchema = z.strictObject({
 });
 
 export const contactCopySchema = z.strictObject({
+  eyebrow: requiredText,
   title: requiredText,
   description: requiredText,
   availabilityTitle: requiredText,

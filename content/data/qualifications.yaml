@@ -3,18 +3,13 @@
 #
 # education:      qualification, institution, optional completed (YYYY or YYYY-MM), optional description
 # certifications: name, issuer, optional issued (YYYY or YYYY-MM), optional credentialUrl (https://)
-#
-# Example certification:
-#   - id: example-certification
-#     name: Certification Name
-#     issuer: Issuing Organization
-#     issued: 2025-06
-#     credentialUrl: https://example.com/verify/123
 
 education:
-  - id: primary-education
-    qualification: "[PLACEHOLDER: Degree or qualification]"
-    institution: "[PLACEHOLDER: Institution]"
-    completed: "[PLACEHOLDER: Year]"
+  - id: college-of-staten-island
+    qualification: Associate of Arts (AA), General Education
+    institution: College of Staten Island
 
-certifications: []
+certifications:
+  - id: flatiron-software-engineering
+    name: Software Engineering Coding Bootcamp Certification
+    issuer: Flatiron School

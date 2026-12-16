@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 
 import type { SocialLink } from "@/lib/content/schemas";
 
@@ -25,8 +25,10 @@ export function SocialLinks({ label, unavailableLabel, links }: SocialLinksProps
         <li key={link.id}>
           {link.href ? (
             <a href={link.href} className={styles.link}>
+              {/* An email address opens a message, not another site, so it gets an envelope. */}
+              {link.href.startsWith("mailto:") ? <Mail size={16} /> : null}
               {link.label}
-              <ArrowUpRight size={16} />
+              {link.href.startsWith("mailto:") ? null : <ArrowUpRight size={16} />}
             </a>
           ) : (
             <span className={styles.unavailable}>

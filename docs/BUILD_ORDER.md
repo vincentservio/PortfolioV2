@@ -101,6 +101,21 @@ These findings block a public release, but not a local checkpoint: 119 placehold
 `cross-spawn` advisories (`DEPENDENCIES.md`, "Open security advisories"; SECURITY_PATCH_01 is still blocked by the
 release-age policy).
 
+## Portfolio V2 revamp (before 10)
+
+The owner approved a new visual direction (V2) after the MVP. The revamp changes the presentation layer only and
+runs in its own gated phases on the `design/portfolio-v2` branch; see
+[`design-v2/REVAMP_BUILD_ORDER.md`](design-v2/REVAMP_BUILD_ORDER.md).
+
+| Phase       | Name                                             | Status                       |
+| ----------- | ------------------------------------------------ | ---------------------------- |
+| REVAMP_01   | Design foundation and feasibility                | Accepted                     |
+| REVAMP_02   | V2 design system, application shell and Overview | Engineering PASS             |
+| REVAMP_02.1 | Targeted Overview visual refinement              | Implemented, awaiting review |
+| REVAMP_03   | Secondary screens                                | Not authorized               |
+| REVAMP_04   | Responsive refinement                            | Not authorized               |
+| REVAMP_05   | Visual verification and regression QA            | Not authorized               |
+
 ## 10 — Deployment
 
 Metadata, sitemap and robots files, the static hosting configuration, and the release check

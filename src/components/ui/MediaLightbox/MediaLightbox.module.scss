@@ -1,0 +1,102 @@
+@use "@/styles/vars" as vars;
+
+// The inline image fills its container; the whole image is the button.
+.trigger {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+
+  // The default focus outline would be clipped by the frame's overflow: hidden.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.image {
+  object-fit: contain;
+}
+
+// A small, always-visible label in the corner says the image can be enlarged.
+.badge {
+  position: absolute;
+  right: vars.$spacingSm;
+  bottom: vars.$spacingSm;
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  padding: 2px vars.$spacingSm;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusFull;
+  background: vars.$surfaceOverlay;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+  transition: border-color vars.$transitionFast vars.$transitionEase;
+
+  .trigger:hover &,
+  .trigger:focus-visible & {
+    border-color: vars.$borderActive;
+  }
+}
+
+// The native modal dialog, in the top layer: nearly the whole window on any screen.
+.dialog {
+  width: min(96vw, 1600px);
+  max-width: none;
+  height: min(92dvh, 1000px);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusCard;
+  background: vars.$background;
+  color: vars.$textPrimary;
+  box-shadow: vars.$shadowOverlay;
+
+  &::backdrop {
+    background: vars.$surfaceOverlay;
+  }
+}
+
+.content {
+  position: relative;
+  display: grid;
+  height: 100%;
+  padding: vars.$spacing2xl vars.$spacingMd vars.$spacingMd;
+}
+
+.close {
+  position: absolute;
+  top: vars.$spacingXs;
+  right: vars.$spacingXs;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: vars.$minimumTouchTarget;
+  min-height: vars.$minimumTouchTarget;
+  padding: 0;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusButton;
+  background: vars.$surface;
+  color: vars.$textPrimary;
+  cursor: pointer;
+
+  &:hover {
+    border-color: vars.$borderHover;
+  }
+}
+
+// The large image keeps its shape: it is fitted inside the stage, never cropped.
+.stage {
+  position: relative;
+  min-height: 0;
+}
+
+.largeImage {
+  object-fit: contain;
+}

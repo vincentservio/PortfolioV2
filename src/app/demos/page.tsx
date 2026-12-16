@@ -24,7 +24,11 @@ export default function DemosPage() {
 
   return (
     <>
-      <PageHeader title={copy.catalog.title} description={copy.catalog.description} />
+      <PageHeader
+        sectionLabel={copy.catalog.eyebrow}
+        title={copy.catalog.title}
+        description={copy.catalog.description}
+      />
       <ul className={styles.grid}>
         {demos.map((demo) => (
           <li key={demo.slug} className={styles.gridItem}>

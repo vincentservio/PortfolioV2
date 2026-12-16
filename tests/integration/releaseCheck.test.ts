@@ -152,6 +152,124 @@ describe("unfinished content", () => {
 describe("broken content", () => {
   it.each([
     [
+      "an unknown project icon",
+      change(({ projects }) => {
+        const [project] = projects.projects;
+        if (project) (project as { icon?: string }).icon = "rocket";
+      }),
+      'projects.0.icon: Invalid option: expected one of "shield"',
+    ],
+    [
+      "a technology logo that is not in public/",
+      change(({ files }) => {
+        delete files["public/images/technologies/react.svg"];
+      }),
+      'logos["React"] "react": public/images/technologies/react.svg does not exist',
+    ],
+    [
+      "a technology logo with a script",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+      }),
+      "is not a safe static SVG (it contains a <script> element)",
+    ],
+    [
+      "a technology logo that loads another file",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/logo.png"/></svg>';
+      }),
+      "is not a safe static SVG (it contains an embedded or linked element)",
+    ],
+    [
+      "a technology logo that is not an SVG",
+      change(({ files }) => {
+        files["public/images/technologies/react.svg"] = "<html><body>not a logo</body></html>";
+      }),
+      "is not a safe static SVG (it does not start with an <svg> element)",
+    ],
+    [
+      "a logo for a skill shown only on the résumé that is not in public/",
+      change(({ skills, files }) => {
+        skills.overview = skills.overview.filter((skill) => skill !== "Rust");
+        delete files["public/images/technologies/rust.svg"];
+      }),
+      'logos["Rust"] "rust": public/images/technologies/rust.svg does not exist',
+    ],
+    [
+      "a logo for a skill that is not in any group",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, Kotlin: "react" };
+      }),
+      '"Kotlin" is not in any group (logos are keyed by the exact skill name)',
+    ],
+    [
+      "a logo for a placeholder skill",
+      change(({ skills }) => {
+        skills.groups.push({ id: "pending", label: "Pending", skills: ["[PLACEHOLDER: Cloud]"] });
+        skills.logos = { ...skills.logos, "[PLACEHOLDER: Cloud]": "docker" };
+      }),
+      "is still a placeholder; add a logo only once the skill is real",
+    ],
+    [
+      "a neutral icon that is not in public/",
+      change(({ files }) => {
+        delete files["public/images/technologies/icons/database.svg"];
+      }),
+      'icons["PostgreSQL"] "database": public/images/technologies/icons/database.svg does not exist',
+    ],
+    [
+      "a neutral icon with a script",
+      change(({ files }) => {
+        files["public/images/technologies/icons/database.svg"] =
+          '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+      }),
+      "is not a safe static SVG (it contains a <script> element)",
+    ],
+    [
+      "a skill with both a logo and a neutral icon",
+      change(({ skills }) => {
+        skills.icons = { ...skills.icons, Rust: "database" };
+      }),
+      '"Rust" already has a logo; remove it from logos or from icons',
+    ],
+    [
+      "an icon for a skill that is not in any group",
+      change(({ skills }) => {
+        skills.icons = { ...skills.icons, Kotlin: "database" };
+      }),
+      '"Kotlin" is not in any group (icons are keyed by the exact skill name)',
+    ],
+    [
+      "a logo link that is not an https:// URL",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, React: { file: "react", link: "javascript:alert(1)" } };
+      }),
+      "must be an https:// URL",
+    ],
+    [
+      "a logo symbol that is not a trademark symbol",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, Python: { file: "python", symbol: "(c)" } };
+      }),
+      'logos.Python.symbol: must be "™" or "®"',
+    ],
+    [
+      "a logo name that is not a file name",
+      change(({ skills }) => {
+        skills.logos = { ...skills.logos, React: "../react" };
+      }),
+      "must use lowercase letters, numbers and hyphens",
+    ],
+    [
+      "a headline highlight that is not in the headline",
+      change(({ profile }) => {
+        profile.headlineHighlight = "reliable";
+      }),
+      '"reliable" does not appear in the headline',
+    ],
+    [
       "a portrait that is not in public/",
       change(({ files }) => {
         delete files["public/images/synthetic-portrait.svg"];

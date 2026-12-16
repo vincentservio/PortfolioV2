@@ -1,6 +1,7 @@
 <!--
-  Case study for the project with slug "clipboard-security-sanitizer"
-  (content/data/projects.yaml holds its name, summary, status and technologies).
+  Case study for the project with slug "clipboard-security-sanitizer", presented as
+  ScriptBoard (content/data/projects.yaml holds its name, summary, status, technologies
+  and feature previews).
 
   Writing guide:
   - Each "## " heading becomes a section and a table-of-contents entry. Keep headings
@@ -8,49 +9,43 @@
   - Replace every PLACEHOLDER paragraph with real content. A paragraph that is still a
     placeholder is shown as "To be written", and the release check lists it.
   - Label planned work as planned. Never present it as finished.
+  - Describe a feature only after confirming it works in the application. If Smart Paste
+    or Smart Favorites is not available yet, remove its section or label it as planned.
   - Raw HTML is not rendered, so this comment never appears on the site.
 -->
 
-## Overview
+## Product overview
 
-[PLACEHOLDER: Two or three sentences on what the tool does today and who it is for.]
+[PLACEHOLDER: Two or three sentences on what ScriptBoard is, who it is for and which problems it solves today.]
 
-## Problem
+## Application interface
 
-[PLACEHOLDER: The problem this project solves: what leaks, where, and why existing tools fall short.]
+[PLACEHOLDER: The main window and how it is organized: history, search, filters, actions and settings.]
 
-## Requirements
+## Smart Paste
 
-[PLACEHOLDER: The functional and non-functional requirements you designed against, as a short list.]
+[PLACEHOLDER: What happens when a structured object is copied and converted, which data types are supported and its limits. Remove this section or label it as planned if the feature is not available.]
 
-## System architecture
+## Smart Favorites & Command History
 
-[PLACEHOLDER: How the components fit together. Expand on the outline above with real component names.]
+[PLACEHOLDER: How frequently copied content and developer commands are identified, ranked, searched, filtered and masked. Remove this section or label it as planned if the feature is not available.]
 
-## Implementation approach
+## Security Sanitizer
 
-[PLACEHOLDER: The key implementation decisions and why you made them.]
+[PLACEHOLDER: What the sanitizer detects and redacts, how it is triggered and where its output goes.]
 
-## Technical challenges
+## Technical architecture
+
+[PLACEHOLDER: How the desktop shell, the interface and the native side fit together. Expand on the outline above with real component names.]
+
+## Engineering challenges
 
 [PLACEHOLDER: One or two hard problems you hit and how you debugged and solved them.]
 
-## Engineering trade-offs
+## Testing and performance
 
-[PLACEHOLDER: The alternatives you considered and what you gave up with the option you chose.]
+[PLACEHOLDER: How the application is tested and what was measured. Link each number to its evidence or leave it out.]
 
-## Testing strategy
+## Technical decisions and limitations
 
-[PLACEHOLDER: How the detection rules and the application are tested, and what the tests cover.]
-
-## Results
-
-[PLACEHOLDER: Measured outcomes only. Link each number to its evidence or leave it out.]
-
-## Known limitations
-
-[PLACEHOLDER: What the tool does not handle yet, stated plainly.]
-
-## Future improvements
-
-[PLACEHOLDER: Planned work, clearly labeled as planned.]
+[PLACEHOLDER: The alternatives you considered, what you gave up with each choice, and what the application does not handle yet.]

@@ -385,5 +385,6 @@ customer data or private repositories. Everything in `public/` is published.
 3. Update [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md) for every published claim.
 4. Run `pnpm check`.
 5. Build the deployment export on Linux (as CI does). Next.js 16.4.6 builds on Windows write the route prefetch
-   payloads to the wrong file names (QA-01 in `docs/reviews/BUILD_ORDER_09_QA_REPORT.md`).
+   payloads to the wrong file names (QA-01 in `docs/reviews/BUILD_ORDER_09_QA_REPORT.md`). A Windows build is
+   fine for local work, where the prefetch test is an expected failure, but never deploy one.
 6. Deployment is defined in BUILD_ORDER_10. Until then, do not deploy.

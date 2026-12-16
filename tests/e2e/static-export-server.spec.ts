@@ -27,6 +27,26 @@ test("never serves files outside out/", async ({ request }) => {
   }
 });
 
+// Video seeking needs HTTP Range support, as on real static hosts (QA-09, REVAMP_05).
+test("answers byte-range requests with 206 Partial Content, as static hosts do", async ({
+  request,
+}) => {
+  const whole = await (await request.get("/")).body();
+
+  const first = await request.get("/", { headers: { Range: "bytes=0-9" } });
+  expect(first.status()).toBe(206);
+  expect(first.headers()["content-range"]).toBe(`bytes 0-9/${whole.length}`);
+  expect(await first.body()).toEqual(whole.subarray(0, 10));
+
+  const last = await request.get("/", { headers: { Range: "bytes=-5" } });
+  expect(last.status()).toBe(206);
+  expect(await last.body()).toEqual(whole.subarray(whole.length - 5));
+
+  const outside = await request.get("/", { headers: { Range: `bytes=${whole.length + 10}-` } });
+  expect(outside.status()).toBe(416);
+  expect(outside.headers()["content-range"]).toBe(`bytes */${whole.length}`);
+});
+
 test("rejects malformed URL encoding without crashing", async ({ request }) => {
   const malformedResponse = await request.get("/%E0%A4%A");
   expect(malformedResponse.status()).toBe(400);

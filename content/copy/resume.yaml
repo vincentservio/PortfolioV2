@@ -4,12 +4,21 @@
 title: Résumé
 experienceTitle: Experience
 skillsTitle: Technical skills
+# Heading of the practices and methods listed under additionalGroups in
+# content/data/skills.yaml (shown only when there are any).
+additionalSkillsTitle: Additional technical skills
 educationTitle: Education
 certificationsTitle: Certifications
 projectsTitle: Selected projects
 achievementsLabel: Selected accomplishments
 technologiesLabel: Technologies
 credentialLabel: View credential
+# The logo attribution and trademark notices, at the end of the skills column
+# (shown only when content/data/skills.yaml has logoCredits): a heading, a short
+# summary, and a control that opens the full notices. The footer links here.
+logoCreditsTitle: Technology logo credits
+logoCreditsSummary: Technology logos and icons are used for identification. All trademarks belong to their respective owners; no affiliation or endorsement is implied.
+logoCreditsShowAll: View full logo credits
 
 download:
   label: Download résumé (PDF)

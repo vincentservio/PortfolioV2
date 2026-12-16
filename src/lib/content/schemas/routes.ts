@@ -26,3 +26,9 @@ export function getDemoPath(slug: string): string {
 export function getArticlePath(slug: string): string {
   return `${PRIMARY_NAVIGATION_ROUTES.writing}/${slug}`;
 }
+
+/** The id of the logo credits under the résumé's skills, which the footer links to. */
+export const LOGO_CREDITS_ID = "technology-logo-credits";
+
+/** The logo attribution and trademark notices: /resume#technology-logo-credits. */
+export const LOGO_CREDITS_PATH = `${PRIMARY_NAVIGATION_ROUTES.resume}#${LOGO_CREDITS_ID}`;

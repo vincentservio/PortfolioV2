@@ -9,7 +9,11 @@ version in `package.json`. `pnpm-lock.yaml` pins the full tree.
 2. Choose a release published at least 7 days before selection. `minimumReleaseAge` in
    `pnpm-workspace.yaml` enforces the same rule for transitive dependencies.
 3. Peer dependency and `engines` ranges must be satisfied without `--force` or legacy peer flags.
-4. `pnpm audit` must report no known vulnerabilities.
+4. `pnpm audit` must report no known vulnerabilities. CI enforces this: the "Dependency audit" job in
+   `.github/workflows/quality.yml` runs `pnpm audit` on every pull request and push to main and fails on
+   any advisory, of any severity, or if the registry cannot be reached. It reads only `pnpm-lock.yaml`;
+   nothing is installed. A new advisory can make it fail without a code change: fix it as below
+   (lockfile-only update within existing ranges where possible), never with `audit --fix --force`.
 5. Install nothing for a later build phase.
 
 ## Runtime
@@ -124,52 +128,33 @@ pnpm 12 blocks dependency install scripts by default. `pnpm-workspace.yaml` expl
 the scripts for `esbuild` and `@parcel/watcher`. Both ship prebuilt platform binaries as optional
 dependencies. The tools that use them (`tsx` and `sass`) were verified to work without the scripts.
 
-## Open security advisories
+## Security advisories
 
-### cross-spawn 7.0.6: fix blocked by the release-age policy
+**Status on 2026-12-10 (REVAMP_05): resolved.** `pnpm audit` reports no known vulnerabilities (and `pnpm audit
+--prod` none). Only `pnpm-lock.yaml` changed: 8 lines, two packages. `package.json`, `pnpm-workspace.yaml`
+(`minimumReleaseAge`, `allowBuilds`) and every direct dependency are unchanged; no override or exception was
+used.
 
-**Status on 2026-12-01 (SECURITY_PATCH_01): not fixed.** Policy item 4 is not met: `pnpm audit` reports one
-critical advisory. No dependency, override or policy setting was changed.
+| Advisory            | Package           | Severity (audit) | Affected          | Fixed in | Path (development only)                                                                                                    | Resolution |
+| ------------------- | ----------------- | ---------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| GHSA-ghv9-86vm-4v8m | cross-spawn 7.0.6 | Critical         | ≥ 7.0.0 < 7.1.0   | 7.1.0    | `eslint` → `cross-spawn` (also via `eslint-config-next` → … → `eslint`)                                                    | 7.1.2      |
+| GHSA-m6qr-m48x-3xhh | cross-spawn 7.0.6 | High             | ≥ 7.0.4 < 7.1.0   | 7.1.0    | same                                                                                                                       | 7.1.2      |
+| GHSA-w3gc-668g-rf8f | cross-spawn 7.0.6 | High             | ≥ 7.0.0 < 7.1.1   | 7.1.1    | same                                                                                                                       | 7.1.2      |
+| GHSA-3924-r96c-gp9w | minimatch 11.0.9  | Low              | ≥ 11.0.6 ≤ 11.0.9 | 11.0.10  | `eslint-config-next` → `typescript-eslint` / `eslint-plugin-import` → `@typescript-eslint/typescript-estree` → `minimatch` | 11.0.10    |
 
-Version 7.0.6 is the only resolved version. Its only direct parent is `eslint@9.39.5`, which accepts `^7.0.6`. It
-is a development tool and is not in the export (`pnpm audit --prod` is clean). All three advisories affect Windows only:
-
-| Advisory                              | Severity | Affected 7.x versions | Fixed in | In `pnpm audit` on 2026-12-01 |
-| ------------------------------------- | -------- | --------------------- | -------- | ----------------------------- |
-| GHSA-ghv9-86vm-4v8m (CVE-2026-137199) | Critical | 7.0.0 to 7.0.6        | 7.1.0    | Yes                           |
-| GHSA-w3gc-668g-rf8f (CVE-2026-137197) | High     | 7.0.0 to 7.1.0        | 7.1.1    | No                            |
-| GHSA-m6qr-m48x-3xhh (CVE-2026-137198) | Medium   | 7.0.4 to 7.0.6        | 7.1.0    | No                            |
-
-The maintainer rates the first one high. The last two are only in the maintainer's repository so far, so **a clean
-audit does not prove that all three are fixed.**
-
-**Use 7.1.2.** Version 7.1.0 is still affected by GHSA-w3gc-668g-rf8f. It also broke some Windows batch files, which
-7.1.2 fixes. Version 7.1.2 is in ESLint's range, has the same dependencies and Node.js requirement as 7.0.6, and
-has no install scripts, so no override or ESLint upgrade is needed. It has not been installed or tested here.
-
-**What blocks it:** `minimumReleaseAge` (7 days). In an isolated copy, `pnpm update` kept 7.0.6, and pnpm rejected
-an exact override to 7.1.0 with `ERR_PNPM_NO_MATURE_MATCHING_VERSION`. Version 7.1.2 is eligible from
-2026-12-06 03:57:01 UTC.
-
-**To apply it, with approval, once it is eligible:**
-
-1. Run `pnpm update cross-spawn --depth Infinity`.
-2. Compare `package.json`, `pnpm-workspace.yaml` and `pnpm-lock.yaml`. Only the lockfile's `cross-spawn` entries
-   should change, to 7.1.2. Check a later version before using it. If anything else changed, stop and review it.
-3. Run `pnpm why cross-spawn`, `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm check` and
-   `pnpm content:release-check`. The release check must still reject unfinished content.
-4. Update this section.
-
-**To apply it sooner,** approve an exception for this exact version by adding this to `pnpm-workspace.yaml`. Keep
-`minimumReleaseAge`, follow the steps above, and remove the exception after 2026-12-06 03:57:01 UTC:
-
-```yaml
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
-```
-
-**Until then,** on Windows, do not run ESLint with `--init`, `--mcp`, `--inspect-config` or `--env-info`. ESLint's
-own code uses `cross-spawn` for these options. `pnpm lint` and `pnpm check` do not use them.
+- **Exposure:** all four are transitive development dependencies of the linters. None is in the static
+  export. The cross-spawn issues are command or argument injection on Windows when spawning batch files or
+  non-plain commands (ESLint uses cross-spawn only for `--init`, `--mcp`, `--inspect-config` and
+  `--env-info`); the minimatch issue is a cache-weighting bypass in its shared matcher cache.
+- **Why these versions:** `eslint@9.39.5` declares `cross-spawn ^7.0.6` and
+  `@typescript-eslint/typescript-estree@8.73.0` declares `minimatch ^11.0.1`, so both fixes are inside the
+  existing ranges. cross-spawn 7.1.2 (published 2026-11-29) also fixes a Windows batch-file regression in
+  7.1.0. minimatch 11.0.10 (2026-11-30) is the newest version older than 7 days; 11.0.11 and 11.0.12 were
+  excluded by `minimumReleaseAge`, as intended.
+- **Commands:** `pnpm update cross-spawn`, then `pnpm update minimatch`; the `minimatch@3.1.5` copies used by
+  other packages were not changed. `pnpm install --frozen-lockfile`, `pnpm audit` and `pnpm check` pass.
+- **Not done:** `eslint` 9.39.5 is marked deprecated in favor of 10.x. A major ESLint upgrade is unrelated to
+  these advisories and was not made.
 
 ## Upgrading
 

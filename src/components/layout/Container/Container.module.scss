@@ -1,5 +1,8 @@
 @use "@/styles/vars" as vars;
 
+// Phones and tablets: full width with side padding. Desktop: a width computed
+// from the viewport (not from the parent), so the header, main and footer share
+// the same edges even though main reserves room for its scrollbar.
 .container {
   width: 100%;
   max-width: vars.$containerMaxWidth;
@@ -8,5 +11,11 @@
 
   @media (min-width: vars.$tablet) {
     padding-inline: vars.$spacingXl;
+  }
+
+  @media (min-width: vars.$desktop) {
+    width: min(100vw - 2 * #{vars.$desktopGutter}, #{vars.$containerMaxWidth});
+    max-width: none;
+    padding-inline: 0;
   }
 }

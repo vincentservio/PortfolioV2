@@ -18,6 +18,8 @@ demoActionLabels:
   planned: See the planned demo
 
 catalog:
+  # The small label above the page title (REVAMP_03).
+  eyebrow: Case studies
   title: Engineering Case Studies
   description: >-
     How each project was approached: the problem, the architecture, the trade-offs, how it was tested
@@ -29,7 +31,22 @@ catalog:
   allCategoriesLabel: All
   emptyState: No case studies in this category yet.
 
+# The featured project's feature previews (showcase in data/projects.yaml).
+showcase:
+  # The accessible name of the row of preview tabs.
+  label: Feature previews
+  # Shown in a preview's frame until its screenshot is added.
+  mediaPlaceholder: Screenshot to be added
+  # The label on a screenshot that opens it larger, and the larger view's close button.
+  expandLabel: View larger
+  closeLabel: Close larger view
+  # The link under a preview to its own recording; distinct from the card's demo link (REVAMP_03).
+  recordingLabel: Watch this feature
+
 caseStudy:
+  eyebrow: Case study
+  # The heading of the side panel with the project's status, links and stack.
+  detailsTitle: Project details
   backAction:
     label: All case studies
     href: /projects

@@ -3,6 +3,7 @@ import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
 import { Card } from "@/components/ui/Card/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
+import { joinClassNames } from "@/lib/joinClassNames";
 import styles from "./ExperienceTimeline.module.scss";
 
 const HEADING_ID = "experience-heading";
@@ -34,7 +35,11 @@ export function ExperienceTimeline({
   className,
 }: ExperienceTimelineProps) {
   return (
-    <Card as="section" aria-labelledby={HEADING_ID} className={className}>
+    <Card
+      as="section"
+      aria-labelledby={HEADING_ID}
+      className={joinClassNames(styles.card, className)}
+    >
       <SectionHeading
         id={HEADING_ID}
         title={title}
@@ -56,6 +61,7 @@ export function ExperienceTimeline({
           </li>
         ))}
       </ol>
+      {/* At the bottom of the card, which grows to the height of the column beside it. */}
       <ButtonLink href={action.href} variant="link" className={styles.action}>
         {action.label}
         <ArrowRight size={16} />

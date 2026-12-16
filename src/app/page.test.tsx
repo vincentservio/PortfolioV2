@@ -11,10 +11,12 @@ import {
   getProfile,
   getProjects,
   getProjectsCopy,
+  getOverviewSkills,
+  getShowcasePreviews,
   getTechnologies,
 } from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
-import { getProjectPath } from "@/lib/content/schemas";
+import { getProjectPath, PRIMARY_NAVIGATION_ROUTES } from "@/lib/content/schemas";
 
 import OverviewPage from "./page";
 
@@ -41,9 +43,12 @@ describe("OverviewPage", () => {
     expect(
       screen.getByRole("link", { name: copy.profile.primaryAction.label }).getAttribute("href"),
     ).toBe(copy.profile.primaryAction.href);
+    expect(
+      screen.getByRole("link", { name: copy.profile.secondaryAction.label }).getAttribute("href"),
+    ).toBe(copy.profile.secondaryAction.href);
   });
 
-  it("names every bento card region for landmark navigation", () => {
+  it("names every overview section for landmark navigation", () => {
     render(<OverviewPage />);
 
     const { featuredProject } = getProjects();
@@ -53,7 +58,6 @@ describe("OverviewPage", () => {
       copy.techStack.title,
       copy.experience.title,
       featuredProject.name,
-      copy.moreProjects.title,
       copy.philosophy.title,
     ]) {
       expect(screen.getByRole("region", { name: regionName }), regionName).toBeDefined();
@@ -86,9 +90,17 @@ describe("OverviewPage", () => {
 
     const featuredRegion = screen.getByRole("region", { name: featuredProject.name });
     expect(featuredRegion.textContent).toContain(featuredProject.summary);
-    expect(within(featuredRegion).queryAllByRole("figure")).toHaveLength(
-      featuredProject.illustration ? 1 : 0,
+    // One figure per confirmed feature preview; with none, the illustration if any.
+    const previews = getShowcasePreviews(featuredProject);
+    const illustrationFigures = featuredProject.illustration ? 1 : 0;
+    expect(within(featuredRegion).queryAllByRole("figure", { hidden: true })).toHaveLength(
+      previews.length > 0 ? previews.length : illustrationFigures,
     );
+    expect(
+      within(featuredRegion)
+        .queryAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(previews.length > 1 ? previews.map((preview) => preview.label) : []);
     const demo = getDemoForProject(featuredProject.slug);
     const demoLabels = Object.values(getProjectsCopy().demoActionLabels);
     expect(
@@ -103,6 +115,23 @@ describe("OverviewPage", () => {
         getProjectPath(project.slug),
       );
     }
+  });
+
+  it("keeps the full case study catalog one link away", () => {
+    render(<OverviewPage />);
+
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain(PRIMARY_NAVIGATION_ROUTES.projects);
+  });
+
+  it("shows a decorative logo beside exactly the skills that have one", () => {
+    render(<OverviewPage />);
+
+    const region = screen.getByRole("region", { name: copy.techStack.title });
+    const logos = [...region.querySelectorAll("img")];
+    const skillsWithLogos = getOverviewSkills().filter((skill) => skill.logoSrc !== null);
+    expect(logos).toHaveLength(skillsWithLogos.length);
+    for (const logo of logos) expect(logo.getAttribute("alt")).toBe("");
   });
 
   it("never shows a raw placeholder marker", () => {

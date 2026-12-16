@@ -2,6 +2,8 @@
 # content/data/socials.yaml; availability and role preferences from profile.yaml.
 # There is no contact form: visitors use the email and profile links directly.
 
+# The small label above the page title (REVAMP_03).
+eyebrow: Contact
 title: Get in touch
 description: >-
   Reach out by email or through the profiles below about engineering roles and projects. There is no

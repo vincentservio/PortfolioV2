@@ -272,6 +272,39 @@ real Safari and devices, compression, release check in the deployment workflow).
 | Layout defects corrected  | With finished content, a tall photograph and public evidence links made the overview too tall at three of the six sizes; regression tests fail on the old styles                        |
 | Content guidance          | `demos.yaml` comments, neutral demonstration and case study copy, and the required portrait                                                                                             |
 
+## REVAMP_02 — V2 design system, application shell and Overview
+
+**Status:** implemented on `design/portfolio-v2`, awaiting review (2026-12-02). Not committed. Report:
+`docs/reviews/REVAMP_02_IMPLEMENTATION_REPORT.md`.
+
+| Criterion            | Evidence                                                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gate 0               | All 19 V2 images present and inspected; measurements in `design-v2/DESIGN_SPEC.md` (section 1)                                                                                            |
+| V2 tokens            | `_vars.scss` palette, radii, headline size, retired emerald tokens removed; every text pairing AA (`DESIGN_SYSTEM.md`, Contrast)                                                          |
+| Shell                | Initials mark, centered links with cyan current underline, outlined contact action, five destinations, footer separators; window behavior unchanged (`application-window.spec.ts`)        |
+| Overview composition | Open hero + open 2 × 2 metrics; sidebar (Core Skills, Experience) beside featured project and lower row; More Projects removed; catalog reachable (`page.test.tsx`, `responsive.spec.ts`) |
+| Containment          | Six targets fit with placeholder, completed and focused-launch content (`overview-dashboard.spec.ts` run against each); 1366 × 768 scrolls inside main                                    |
+| Lower row            | 0, 1 and 2 supporting projects leave no gap (browser test) and no empty card (scenario tests)                                                                                             |
+| Headline highlight   | Optional `headlineHighlight`, validated against the headline; h1 name unchanged (scenario and release-check tests)                                                                        |
+| Technology logos     | Optional `skills.yaml` `logos`; missing, unsafe, non-SVG, unknown-skill, placeholder-skill and invalid-name logos rejected with actionable messages; text fallback; local only            |
+| Logo licensing       | Sources, licenses and brand rules in `design-v2/TECHNOLOGY_LOGOS.md`; no logo committed                                                                                                   |
+| Regression           | `pnpm check` exit 0 (424 Vitest, 189 Playwright); release check unchanged (119 placeholders, 3 drafts); `pnpm audit` unchanged (1 critical, cross-spawn)                                  |
+| Content restored     | All 25 content files match their checksums after the fixture builds; `public/` absent; export contains no fixture                                                                         |
+
+## REVAMP_02.1 — Targeted Overview visual refinement
+
+**Status:** implemented, awaiting review (2026-12-02). Report: `docs/reviews/REVAMP_02_1_REPORT.md`.
+
+| Criterion        | Evidence                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Content width    | 91.0 % from 1280 to 1680 px, 1640 px cap (85.4 % at 1920); header, main and footer edges identical at every size (measured) |
+| Featured surface | Opaque surface under a faint tint; the border gradient no longer shows through                                              |
+| Core Skills      | Aligned logo + name grid (2 columns at 1440, 3 where wider), no pills; validation, fallback and licensing unchanged         |
+| Project icons    | Optional `icon` per project (fixed set), decorative inside the h3; catalog unchanged; invalid icon rejected                 |
+| Evidence badge   | Accessible name, visible focus, 44 px target, label shown on keyboard focus and hover (browser test)                        |
+| Containment      | Six targets fit with placeholder, completed and focused-launch content                                                      |
+| Regression       | `pnpm check` exit 0; release check and audit unchanged; content restored by checksum                                        |
+
 ## Later phases
 
 Each phase adds its own section when it is authorized. The criteria that apply to every screen:
@@ -282,3 +315,91 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 - All copy comes from YAML or Markdown, and all styling comes from SCSS that uses the tokens.
 - Has a shareable URL and is generated statically.
 - Lighthouse mobile performance is at least 95, measured on the production export with the configuration recorded (BUILD_ORDER_09).
+
+## REVAMP_03 — Secondary screens (V2)
+
+**Status:** accepted by the owner. Report: `docs/reviews/REVAMP_03_REPORT.md`.
+
+| Criterion                   | Evidence                                                                                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared introduction         | Every secondary page shows its section label from content above the h1 (`PageHeader sectionLabel`)                                                                         |
+| Case study media            | Confirmed previews, else illustration, else placeholder; unconfirmed previews never shown (`contentScenarios.test.tsx`)                                                    |
+| Case study and article rail | Facts card above the table of contents, beside the reading column at 1440 px, contents in the first window; facts before contents on a phone (`layout-refinement.spec.ts`) |
+| Demonstration workspace     | Media first and about two thirds beside the details from 1280 px; stacked on a phone (`layout-refinement.spec.ts`)                                                         |
+| No horizontal overflow      | Every route at 390 and 320 px (`responsive.spec.ts`, screenshot review)                                                                                                    |
+| Overview unchanged          | Revised containment (four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll) passes; Overview pixels unchanged                                                        |
+| Content integrity           | Owner YAML/Markdown byte-identical apart from new interface labels; no invented facts or assets                                                                            |
+
+## REVAMP_04 — Technology logos and final responsive refinement
+
+**Status:** accepted by the owner. Report: `docs/reviews/REVAMP_04_REPORT.md`.
+
+| Criterion              | Evidence                                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One logo configuration | `skills.yaml` `logos` feeds both Core Skills and Technical skills through `withLogo` and `TechnologyName`; the same file for the same skill (`media-and-logos.spec.ts`) |
+| Only permitted logos   | Ten official files whose terms allow this use; every omission has a recorded reason (`design-v2/TECHNOLOGY_LOGOS.md`)                                                   |
+| Required notices       | `logoCredits` shown under the résumé skills; footer "Logo credits" link (`media-and-logos.spec.ts`)                                                                     |
+| Safe, local SVGs       | Loader check (`svgSafety.test.ts`, `releaseCheck.test.ts`, including résumé-only skills); no request leaves the site (`media-and-logos.spec.ts`)                        |
+| Text fallback          | Unconfigured skills show the name and an alignment dot (`SkillGroups.test.tsx`, `contentScenarios.test.tsx`)                                                            |
+| Print                  | Every skill name prints; logos and credits do not (`media-and-logos.spec.ts`)                                                                                           |
+| Valid synthetic media  | The synthetic poster is a real PNG; every image and poster on every route decodes (`media-and-logos.spec.ts`, proven to fail with the old text file)                    |
+| Overview containment   | Unchanged: four sizes fit, 1536 × 864 / 1440 × 900 / 1366 × 768 scroll (`overview-dashboard.spec.ts`)                                                                   |
+
+## REVAMP_05 — Final engineering QA, security and release readiness
+
+**Status:** accepted. Report: `docs/reviews/REVAMP_05_REPORT.md`.
+
+| Criterion                | Evidence                                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No known vulnerabilities | `pnpm audit` clean; lockfile-only change (cross-spawn 7.1.2, minimatch 11.0.10) within existing ranges and `minimumReleaseAge` (`docs/DEPENDENCIES.md`)          |
+| Other browsers           | `pnpm test:e2e:browsers` (Firefox, WebKit, WebKit phone) passes with owner content and both synthetic scenarios; documented WebKit keyboard skips (`helpers.ts`) |
+| Prefetch payloads        | A Linux build names them correctly and the prefetch test passes; the Windows expected failure stays (QA-01)                                                      |
+| Real media               | Synthetic MP4 + WebM, captions, GIF and still play, pause, seek and decode in all three engines (`media-playback.spec.ts`, `tests/fixtures/media/`)              |
+| Range requests           | The preview server answers 206/416 like a static host (`static-export-server.spec.ts`)                                                                           |
+| Accessibility            | axe on every route in three engines; keyboard walk, headings, focus, reduced motion and 200% text checked (report §9)                                            |
+| Logo licenses            | Full MIT and CC BY notices in `public/images/technologies/LICENSES.txt`; a test keeps it complete (`resume.test.ts`)                                             |
+| Production export        | No secrets, local paths, fixtures, private notes, source maps or development routes (report §12)                                                                 |
+| Release gate             | Still strict: 59 placeholders and 3 drafts reported, unchanged                                                                                                   |
+
+## REVAMP_05.1 — Final performance and release safeguards
+
+**Status:** implemented, awaiting review (2026-12-10). Report: `docs/reviews/REVAMP_05_1_REPORT.md`.
+
+| Criterion                | Evidence                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Font-loading shift ≤ 0.1 | Overview lab CLS 0.2085 → 0.0018 at 1440 × 900 (cold cache, throttled and 10 Mbps); worst of 84 route/viewport/network cases 0.2085 → 0.0214, none worse |
+| Geist and design kept    | Same Geist file, preload and `font-display: swap`; 54 of 54 page/viewport screenshots pixel-identical once Geist loads                                   |
+| Fallback stays matched   | `font-fallback.spec.ts`: each weight's fallback within 2% of Geist's width, in Chromium, Firefox and WebKit (WebKit medium weight excepted, documented)  |
+| CI dependency audit      | "Dependency audit" job runs `pnpm audit`, fails on any advisory; read-only permissions, pinned actions, no install, no new services                      |
+| No content change        | `content/` and `public/` byte-identical to the phase start (37 files); release check unchanged (59 placeholders, 3 drafts)                               |
+
+## FINAL_REFINEMENT_01 — Complete technology logo coverage
+
+**Status:** implemented, awaiting review (2026-12-14). Report: `docs/reviews/FINAL_REFINEMENT_01_REPORT.md`.
+
+| Criterion                      | Evidence                                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every skill has a visual       | 33 of 33 skills (17 logos, 16 neutral icons); 6 of 6 Core Skills have logos. `resume.test.ts` fails if a configured skill has neither                     |
+| Logos researched and permitted | Each owner's terms re-read; copyright and trademark recorded separately per logo (`TECHNOLOGY_LOGOS.md`); link and ™ requirements enforced by tests       |
+| No imitations                  | Logos are unmodified official files; icons are generic Lucide symbols in one token color (`resume.test.ts`), described as such in the credits             |
+| Shared configuration           | One `skills.yaml` entry per skill, one loader, one `TechnologyName`; Overview and résumé visuals equal (`resume.test.ts`, `media-and-logos.spec.ts`)      |
+| Safety and locality            | SVG check covers icons; leading comments allowed without weakening it (`svgSafety.test.ts`); every image is local and decodes (`media-and-logos.spec.ts`) |
+| No unintended change           | 7 other routes pixel-identical at 6 viewports; Core Skills card the same size; skill lists the same height; only the credits block grew                   |
+| Fit and print                  | No overflow at 320 and 390 px in five browser projects; containment specs pass; print shows names only                                                    |
+| Release gate                   | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                     |
+
+## REVAMP_06 — Résumé skills expansion and section reorganization
+
+**Status:** implemented, awaiting review (2026-12-15). Report: `docs/reviews/REVAMP_06_REPORT.md`.
+
+| Criterion            | Evidence                                                                                                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Section placement    | Left: Experience, Education, Certifications, Selected projects; right: Technical skills, Additional technical skills, logo credits (`resume-contact.spec.ts`, 1920 × 1080, 1536 × 864, 1440 × 900) |
+| One reading order    | Source order equals visual order on phones (390, 320) and on paper; no CSS reordering (`resume-contact.spec.ts`)                                                                                   |
+| Skills expanded      | 64 technical skills in six groups (five kept, Artificial intelligence & LLMs added), 62 additional skills in seven groups, from `skills.yaml`                                                      |
+| No duplicates        | A skill appears once across both sections, ignoring capitals and spacing; group ids unique (`resume.test.ts`)                                                                                      |
+| Visuals and licenses | Every technical skill has a logo (27) or neutral icon (37); every logo is in `LICENSES.txt`; linked logos link home (`resume.test.ts`)                                                             |
+| Compact credits      | One-sentence summary; all notices in a native disclosure on the page, reached from the footer; keyboard operable (`media-and-logos.spec.ts`)                                                       |
+| Design unchanged     | Same tokens, type, headings and grid; Overview byte-identical at nine sizes; no new dependencies                                                                                                   |
+| Print                | Qualifications, then both skill sections, all names readable; logos and credits left out                                                                                                           |
+| Release gate         | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                                              |

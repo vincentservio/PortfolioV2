@@ -43,3 +43,40 @@ describe("ProjectCard", () => {
     expect(screen.getByRole("list", { name: "Technologies" }).children).toHaveLength(2);
   });
 });
+
+describe("ProjectCard icon", () => {
+  it("shows a decorative icon inside the heading without changing its name", () => {
+    render(
+      <ProjectCard
+        name="ResponseLab"
+        summary="An API response stress lab."
+        status="planned"
+        statusLabel="Planned"
+        technologies={[]}
+        technologiesLabel="Technologies"
+        href="/projects/response-lab"
+        icon="layers"
+      />,
+    );
+
+    const heading = screen.getByRole("heading", { level: 3, name: "ResponseLab" });
+    expect(heading.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("shows no icon when none is given (the catalog)", () => {
+    render(
+      <ProjectCard
+        name="ResponseLab"
+        summary="An API response stress lab."
+        status="planned"
+        statusLabel="Planned"
+        technologies={[]}
+        technologiesLabel="Technologies"
+        href="/projects/response-lab"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { level: 3 }).querySelector("svg")).toBeNull();
+  });
+});

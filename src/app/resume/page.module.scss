@@ -1,8 +1,7 @@
-@use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
-// The résumé: experience in a wide main column, skills and qualifications beside
-// it from $desktop, one column below. It scrolls inside main on desktop, with the
+// The résumé: experience and qualifications in a wide main column, skills beside
+// them from $desktop, one column below (REVAMP_06). It scrolls inside main on desktop, with the
 // page on mobile, and prints as an ordinary paginated document (src/styles/_print.scss).
 
 // PageHeader's bottom padding is reduced, so the actions follow the introduction closely.
@@ -15,12 +14,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: vars.$spacingLg;
   padding-bottom: vars.$spacing2xl;
-}
-
-.documentTitle {
-  @include mixins.eyebrow;
-
-  color: vars.$textSecondary;
 }
 
 .actions {
@@ -52,10 +45,9 @@
   }
 }
 
-.mainColumn {
-  min-width: 0;
-}
-
+// Both columns stack their sections with the same rhythm and flow with their
+// content: neither is stretched to the other's height.
+.mainColumn,
 .sideColumn {
   display: grid;
   gap: vars.$spacing2xl;
@@ -63,6 +55,14 @@
 
   @media print {
     gap: vars.$spacingXl;
+  }
+}
+
+// On paper the experience surface is just the page: no frame or inner padding.
+.experience {
+  @media print {
+    padding: 0;
+    border: 0;
   }
 }
 
@@ -83,4 +83,70 @@
 .projectSummary {
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
+}
+
+// The logo attribution and trademark notices, last in the skills column: a short
+// summary, with every notice in a native disclosure below it. The printed résumé
+// shows no logos, so it leaves the notices out too.
+.logoCredits {
+  display: grid;
+  gap: vars.$spacingXs;
+  padding-top: vars.$spacingMd;
+  border-top: 1px solid vars.$subBorder;
+  scroll-margin-top: vars.$spacingLg;
+
+  @media print {
+    display: none;
+  }
+}
+
+.logoCreditsTitle {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+}
+
+.logoCreditsSummary,
+.logoCreditsList {
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeXs;
+  line-height: vars.$lineHeightRelaxed;
+}
+
+// A text control with a turning chevron (the default marker is replaced), at
+// least the minimum touch target tall.
+.logoCreditsToggle {
+  display: inline-flex;
+  gap: vars.$spacingXs;
+  align-items: center;
+  min-height: vars.$minimumTouchTarget;
+  color: vars.$cyan;
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.logoCreditsChevron {
+  flex-shrink: 0;
+  transition: transform vars.$transitionFast vars.$transitionEase;
+
+  .logoCreditsDetails[open] & {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.logoCreditsList {
+  display: grid;
+  gap: vars.$spacingXs;
+  padding: 0;
+  list-style: none;
 }

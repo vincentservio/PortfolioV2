@@ -32,19 +32,27 @@
   min-width: 0;
 }
 
+// A flex row, so an icon stays beside the first line of the name.
 .name {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
   font-size: vars.$fontSizeLg;
+  font-weight: vars.$fontWeightSemibold;
   overflow-wrap: anywhere;
 }
 
 // The stretched link: its ::after covers the card, which is position: relative.
 .link {
   @include mixins.stretched-link;
+
+  min-width: 0;
 }
 
 .summary {
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
   overflow-wrap: anywhere;
 }
 
@@ -62,9 +70,18 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: vars.$spacingXl;
-  height: vars.$spacingXl;
-  border: 1px solid vars.$border;
-  border-radius: vars.$radiusButton;
-  color: vars.$textSecondary;
+  width: vars.$spacingLg;
+  height: vars.$spacingLg;
+  color: vars.$cyan;
+  transition: transform vars.$transitionFast vars.$transitionEase;
+
+  .projectCard:hover & {
+    transform: translateX(2px);
+  }
+}
+
+// The optional project icon (overview): decorative, beside the name.
+.icon {
+  flex-shrink: 0;
+  color: vars.$cyan;
 }

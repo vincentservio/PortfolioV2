@@ -1,20 +1,40 @@
 @use "@/styles/vars" as vars;
 
 $dotSize: 10px;
+$dotTop: 0.4em;
+
+// A column: the action sits at the bottom when the card is stretched.
+.card {
+  display: flex;
+  flex-direction: column;
+}
 
 .totalExperience {
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
 }
 
+// The list takes the card's spare height (the card grows to the main column's
+// height), and its auto rows stretch to share it, so positions spread down the
+// card instead of leaving a blank area above the action; the connector lines
+// still reach the next dot.
 .timeline {
+  --timeline-gap: #{vars.$spacingMd};
+
   display: grid;
-  gap: vars.$spacingMd;
+  flex: 1;
+  gap: var(--timeline-gap);
   padding: 0;
   list-style: none;
+
+  @media #{vars.$compactDashboard} {
+    --timeline-gap: #{vars.$spacingSm};
+  }
 }
 
-// Each position draws its own dot and the line down to the next position.
+// Each position draws its own dot and the line down to the next position. The
+// most recent position is cyan, earlier ones violet, as in the reference; the
+// order of the list, not the color, says which is which.
 .position {
   position: relative;
   min-width: 0;
@@ -23,20 +43,23 @@ $dotSize: 10px;
   &::before {
     content: "";
     position: absolute;
-    top: 0.45em;
+    top: $dotTop;
     left: 0;
     width: $dotSize;
     height: $dotSize;
     border-radius: vars.$radiusFull;
-    background: vars.$emerald;
-    box-shadow: vars.$shadowEmeraldGlow;
+    background: vars.$violet;
+  }
+
+  &:first-child::before {
+    background: vars.$cyan;
   }
 
   &:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: calc(0.45em + #{$dotSize} + #{vars.$spacingXs});
-    bottom: calc(-1 * #{vars.$spacingMd} + #{vars.$spacingXs});
+    top: calc(#{$dotTop} + #{$dotSize} + #{vars.$spacingXs});
+    bottom: calc(-1 * var(--timeline-gap) + #{vars.$spacingXs});
     left: calc(#{$dotSize} / 2 - 0.5px);
     width: 1px;
     background: vars.$border;
@@ -45,26 +68,29 @@ $dotSize: 10px;
 
 .role {
   font-size: vars.$fontSizeMd;
+  font-weight: vars.$fontWeightSemibold;
   overflow-wrap: anywhere;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: vars.$spacingXs vars.$spacingSm;
-  margin-top: vars.$spacingXs;
+  gap: 0 vars.$spacingSm;
   color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
   overflow-wrap: anywhere;
 }
 
 .summary {
-  margin-top: vars.$spacingXs;
-  color: vars.$textMuted;
+  margin-top: 2px;
+  color: vars.$textSecondary;
   font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
   overflow-wrap: anywhere;
 }
 
 .action {
-  margin-top: vars.$spacingXs;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: vars.$spacingXs;
 }

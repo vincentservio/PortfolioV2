@@ -1,7 +1,8 @@
+@use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
-// A long-form page: it scrolls inside main on desktop and with the page on
-// mobile. It uses the roomy default card spacing, not the overview's compact tier.
+// A long-form page (V2, REVAMP_03): it scrolls inside main on desktop and with the
+// page on mobile. It uses the roomy default card spacing, not the overview's compact tier.
 
 // PageHeader's bottom padding is reduced here, so the reading workspace follows
 // the summary closely.
@@ -12,22 +13,64 @@
 
   // An explicit column, so wide content (code, long words) cannot widen the page.
   grid-template-columns: minmax(0, 1fr);
-  gap: vars.$spacingLg;
+  gap: vars.$spacingXl;
   padding-bottom: vars.$spacing2xl;
 }
 
-// The first block of the reading column: facts, actions and the media, closer
-// together than the sections that follow.
-.introduction {
+// The header and the project's media: stacked, then side by side from
+// $desktopLarge, where the media column matches the header's height.
+.hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: vars.$spacingLg;
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: vars.$spacingXl;
+    align-items: stretch;
+  }
+}
+
+// A FeatureShowcase fills the height it is given from $desktop and adds none of
+// its own, so the column gets a definite minimum; an illustration or placeholder
+// keeps its own shape and is centered in it.
+.heroMedia {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+
+  @media (min-width: vars.$desktop) {
+    min-height: 20rem;
+    padding-block: vars.$spacingLg;
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    padding-block: vars.$spacing2xl vars.$spacingMd;
+  }
+}
+
+// The rail: the project's details above the table of contents.
+.rail {
+  display: grid;
+  gap: vars.$spacingMd;
+}
+
+.details {
+  display: grid;
+  gap: vars.$spacingMd;
+}
+
+.detailsTitle {
+  @include mixins.eyebrow;
+
+  color: vars.$textMuted;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: vars.$spacingMd;
+  gap: vars.$spacingSm vars.$spacingMd;
 }
 
 .section {

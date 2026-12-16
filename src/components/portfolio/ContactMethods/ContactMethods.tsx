@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight, Link2, Mail } from "lucide-react";
 
 import type { SocialLink } from "@/lib/content/schemas";
 
@@ -21,20 +21,27 @@ export function ContactMethods({ methods, unavailableLabel }: ContactMethodsProp
     <ul className={styles.methods}>
       {methods.map((method) => {
         const isEmail = method.href?.startsWith("mailto:") ?? false;
-        const Icon = isEmail ? Mail : ArrowUpRight;
+        // A decorative tile beside the label (V2): mail for email, a link for profiles.
+        // lucide-react has no brand icons, and no logo dependency is added.
+        const TileIcon = isEmail ? Mail : Link2;
         const shownDestination = method.href?.replace(/^mailto:/, "").replace(/^https:\/\//, "");
 
         return (
           <li key={method.id} className={styles.method}>
-            <p className={styles.label}>{method.label}</p>
-            {method.href ? (
-              <a href={method.href} className={styles.link}>
-                <span className={styles.destination}>{shownDestination}</span>
-                <Icon size={16} className={styles.icon} />
-              </a>
-            ) : (
-              <p className={styles.unavailable}>{unavailableLabel}</p>
-            )}
+            <span className={styles.tile} aria-hidden="true">
+              <TileIcon size={20} />
+            </span>
+            <div className={styles.text}>
+              <p className={styles.label}>{method.label}</p>
+              {method.href ? (
+                <a href={method.href} className={styles.link}>
+                  <span className={styles.destination}>{shownDestination}</span>
+                  <ArrowUpRight size={16} className={styles.icon} />
+                </a>
+              ) : (
+                <p className={styles.unavailable}>{unavailableLabel}</p>
+              )}
+            </div>
           </li>
         );
       })}

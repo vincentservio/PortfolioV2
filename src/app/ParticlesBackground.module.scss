@@ -1,0 +1,21 @@
+@use "@/styles/vars" as vars;
+
+// Fixed behind everything: a negative z-index paints the layer above the html
+// background and below all page content (body is transparent for this; see
+// globals.scss). It never receives the pointer; tsParticles reads events from
+// the window instead.
+.layer {
+  position: fixed;
+  z-index: vars.$zIndexBackdrop;
+  inset: 0;
+  pointer-events: none;
+
+  @media print {
+    display: none;
+  }
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}

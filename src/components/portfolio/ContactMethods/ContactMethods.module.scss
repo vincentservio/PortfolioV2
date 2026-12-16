@@ -1,23 +1,39 @@
 @use "@/styles/vars" as vars;
 
+// One row per method (V2, REVAMP_03): an icon tile, the method's name, and its
+// destination as the link text.
 .methods {
   display: grid;
+  gap: vars.$spacingSm;
   padding: 0;
   list-style: none;
 }
 
 .method {
   display: flex;
-  flex-wrap: wrap;
-  gap: vars.$spacingXs vars.$spacingMd;
+  gap: vars.$spacingMd;
   align-items: center;
-  justify-content: space-between;
-  padding-block: vars.$spacingSm;
-  border-bottom: 1px solid vars.$subBorder;
+  padding: vars.$spacingSm vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
+  border-radius: vars.$radiusCard;
+  background: vars.$surface;
+}
 
-  &:last-child {
-    border-bottom: 0;
-  }
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: vars.$minimumTouchTarget;
+  height: vars.$minimumTouchTarget;
+  border-radius: vars.$radiusButton;
+  background: vars.$cyanOverlay;
+  color: vars.$cyan;
+}
+
+.text {
+  display: grid;
+  min-width: 0;
 }
 
 .label {
@@ -32,7 +48,7 @@
   align-items: center;
   min-width: 0;
   min-height: vars.$minimumTouchTarget;
-  color: vars.$mint;
+  color: vars.$cyan;
   text-decoration: none;
 
   &:hover {

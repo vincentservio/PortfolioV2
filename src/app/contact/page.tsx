@@ -41,15 +41,16 @@ export default function ContactPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title={copy.title} description={copy.description} />
+      <PageHeader sectionLabel={copy.eyebrow} title={copy.title} description={copy.description} />
 
       <div className={styles.columns}>
-        <Card as="section" aria-labelledby={METHODS_HEADING_ID}>
+        {/* Each method is its own row (V2), so the section is open, not a card. */}
+        <section aria-labelledby={METHODS_HEADING_ID} className={styles.methods}>
           <SectionHeading id={METHODS_HEADING_ID} title={copy.methodsTitle} level={2} />
           <ContactMethods methods={contactMethods} unavailableLabel={copy.unavailableMethod} />
-        </Card>
+        </section>
 
-        <Card as="section" aria-labelledby={AVAILABILITY_HEADING_ID}>
+        <Card as="section" variant="tinted" aria-labelledby={AVAILABILITY_HEADING_ID}>
           <SectionHeading id={AVAILABILITY_HEADING_ID} title={copy.availabilityTitle} />
           <StatusBadge tone={profile.availability.isOpenToOpportunities ? "success" : "neutral"}>
             {profile.availability.label}

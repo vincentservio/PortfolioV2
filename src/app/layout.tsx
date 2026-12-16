@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/layout/Container/Container";
@@ -9,12 +8,15 @@ import { Header } from "@/components/layout/Header/Header";
 import { SkipLink } from "@/components/layout/SkipLink/SkipLink";
 import {
   getCommonCopy,
+  getLogoCredits,
   getNavigationCopy,
   getProfile,
   getSocialLinks,
 } from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
+import { LOGO_CREDITS_PATH } from "@/lib/content/schemas";
 
+import { geistSans } from "./fonts";
 import styles from "./layout.module.scss";
 import "@/styles/globals.scss";
 
@@ -42,7 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const socialLinks = getSocialLinks();
 
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`${geistSans.variable} ${GeistMono.variable}`}>
       <body className={styles.body}>
         <SkipLink label={commonCopy.skipLinkLabel} targetId={MAIN_CONTENT_ID} />
         <Header
@@ -60,6 +62,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           socialLinksLabel={commonCopy.footer.socialLinksLabel}
           unavailableLinkLabel={commonCopy.footer.unavailableLinkLabel}
           socialLinks={socialLinks}
+          logoCreditsLink={
+            getLogoCredits().length > 0
+              ? { label: commonCopy.footer.logoCreditsLabel, href: LOGO_CREDITS_PATH }
+              : undefined
+          }
         />
       </body>
     </html>

@@ -1,11 +1,13 @@
 @use "@/styles/vars" as vars;
 
-// From this width the tab labels fit on one line (see .label).
+// The width from which every tab label fits on one line at the smallest size
+// (four labels plus "Case Studies" in five equal columns). Below it, labels may
+// wrap rather than overflow.
 $oneLineLabelsMinWidth: 20em;
+$indicatorHeight: 2px;
 
-// Mobile and tablet first: a fixed tab bar at the bottom of the viewport.
-// The body reserves the same height (src/app/layout.module.scss), so the bar
-// never covers content.
+// One menu, two presentations (see PrimaryNavigation.tsx):
+// below $desktop a fixed bottom tab bar, from $desktop plain links in the header.
 .navigation {
   position: fixed;
   right: 0;
@@ -19,6 +21,7 @@ $oneLineLabelsMinWidth: 20em;
 
   @media (min-width: vars.$desktop) {
     position: static;
+    align-self: stretch;
     padding-bottom: 0;
     border-top: 0;
     background: transparent;
@@ -26,9 +29,6 @@ $oneLineLabelsMinWidth: 20em;
   }
 }
 
-// 1fr (not minmax(0, 1fr)): a tab is never narrower than its one-line label, so
-// "Case Studies" takes the few extra pixels it needs and the other tabs share
-// the rest equally.
 .list {
   display: grid;
   grid-auto-columns: 1fr;
@@ -39,12 +39,12 @@ $oneLineLabelsMinWidth: 20em;
 
   @media (min-width: vars.$desktop) {
     display: flex;
-    gap: vars.$spacingXs;
-    height: auto;
-    padding: vars.$spacingXs;
-    border: 1px solid vars.$border;
-    border-radius: vars.$radiusCard;
-    background: vars.$surface;
+    gap: vars.$spacingLg;
+    height: 100%;
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    gap: vars.$spacingXl;
   }
 }
 
@@ -52,7 +52,11 @@ $oneLineLabelsMinWidth: 20em;
   display: flex;
 }
 
+// The current page: cyan text and a short cyan bar (at the top edge of the tab
+// bar, under the label in the header). aria-current also marks it, so color is
+// not the only signal.
 .link {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -60,63 +64,57 @@ $oneLineLabelsMinWidth: 20em;
   align-items: center;
   justify-content: center;
   min-height: vars.$minimumTouchTarget;
-  margin: vars.$spacingXs 2px;
   padding: vars.$spacingXs 2px;
-  border: 1px solid transparent;
-  border-radius: vars.$radiusButton;
   color: vars.$textMuted;
   font-size: vars.$fontSizeXs;
   line-height: vars.$lineHeightTight;
   text-align: center;
   text-decoration: none;
-  transition:
-    color vars.$transitionFast vars.$transitionEase,
-    background-color vars.$transitionFast vars.$transitionEase;
+  transition: color vars.$transitionFast vars.$transitionEase;
 
   &:hover {
     color: vars.$textPrimary;
   }
 
-  // The active page is marked by color and by the semantic aria-current
-  // attribute, which screen readers announce as "current page".
   &[aria-current="page"] {
-    border-color: vars.$border;
-    background: vars.$emeraldOverlay;
-    color: vars.$mint;
+    color: vars.$cyan;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 25%;
+      width: 50%;
+      height: $indicatorHeight;
+      border-radius: vars.$radiusFull;
+      background: vars.$cyan;
+    }
   }
 
   @media (min-width: vars.$desktop) {
-    flex-direction: row;
-    gap: vars.$spacingSm;
-    margin: 0;
-    padding: vars.$spacingSm vars.$spacingMd;
-    font-size: vars.$fontSizeSm;
+    padding: 0;
+    color: vars.$textSecondary;
+    font-size: vars.$fontSizeMd;
     font-weight: vars.$fontWeightMedium;
 
-    &[aria-current="page"] {
-      border-color: vars.$borderHover;
-      color: vars.$textPrimary;
+    &[aria-current="page"]::after {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 100%;
     }
   }
 }
 
-// Icons label the tab bar. In the header they fit only from $desktopLarge;
-// between $desktop and $desktopLarge they would squeeze the labels.
 .icon {
   flex-shrink: 0;
 
+  // The reference header shows labels only; the icons label the phone tabs.
   @media (min-width: vars.$desktop) {
     display: none;
   }
-
-  @media (min-width: vars.$desktopLarge) {
-    display: block;
-  }
 }
 
-// One line from 20em: the five labels need about 285px at the default text size,
-// so they fit a 320px screen. The breakpoint is in em, so with a larger text
-// size the labels wrap again before they could overflow a narrow screen.
 .label {
   overflow-wrap: anywhere;
 

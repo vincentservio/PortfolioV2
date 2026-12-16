@@ -1,16 +1,16 @@
 @use "@/styles/vars" as vars;
 
+// V2: a quiet sans-serif pill. Tags label things; they are never the focus of a card.
 .tag {
   display: inline-flex;
   gap: vars.$spacingSm;
   align-items: center;
-  padding: vars.$spacingXs vars.$spacingSm;
-  border: 1px solid vars.$border;
+  padding: vars.$spacingXs vars.$spacingMd;
+  border: 1px solid vars.$subBorder;
   border-radius: vars.$radiusFull;
-  background: vars.$surface;
+  background: vars.$surfaceElevated;
   color: vars.$textSecondary;
-  font-family: vars.$fontFamilyMono;
-  font-size: vars.$fontSizeXs;
+  font-size: vars.$fontSizeSm;
   line-height: vars.$lineHeightNormal;
 
   // In a wrapping list, short labels move to the next line whole. A label longer

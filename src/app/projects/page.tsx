@@ -1,17 +1,24 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import {
   ProjectCatalog,
   type CatalogEntry,
 } from "@/components/portfolio/ProjectCatalog/ProjectCatalog";
 import { DemoLink } from "@/components/portfolio/DemoLink/DemoLink";
+import { FeatureShowcase } from "@/components/portfolio/FeatureShowcase/FeatureShowcase";
 import { FeaturedProject } from "@/components/portfolio/FeaturedProject/FeaturedProject";
 import { ProjectCard } from "@/components/portfolio/ProjectCard/ProjectCard";
 import { RedactionPreview } from "@/components/portfolio/RedactionPreview/RedactionPreview";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
 import { PageHeader } from "@/components/ui/PageHeader/PageHeader";
-import { getDemoForProject, getProjects, getProjectsCopy } from "@/lib/content/loadContent";
+import {
+  getDemoForProject,
+  getProjects,
+  getProjectsCopy,
+  getShowcasePreviews,
+} from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
 import { getDemoPath, getProjectPath } from "@/lib/content/schemas";
 
@@ -32,6 +39,23 @@ export default function ProjectsPage() {
   const availableCategories = categories.filter((category) => usedCategoryIds.has(category.id));
 
   const featuredDemo = getDemoForProject(featuredProject.slug);
+  // As on the overview: confirmed feature previews, else the illustration, else nothing.
+  const showcasePreviews = getShowcasePreviews(featuredProject);
+  let featuredPreview: ReactNode = featuredProject.illustration ? (
+    <RedactionPreview {...featuredProject.illustration} />
+  ) : undefined;
+  if (showcasePreviews.length > 0) {
+    featuredPreview = (
+      <FeatureShowcase
+        label={copy.showcase.label}
+        previews={showcasePreviews}
+        placeholderMessage={copy.showcase.mediaPlaceholder}
+        recordingLabel={copy.showcase.recordingLabel}
+        expandLabel={copy.showcase.expandLabel}
+        closeLabel={copy.showcase.closeLabel}
+      />
+    );
+  }
 
   const featuredEntry: CatalogEntry = {
     slug: featuredProject.slug,
@@ -58,11 +82,7 @@ export default function ProjectsPage() {
             ) : null}
           </>
         }
-        preview={
-          featuredProject.illustration ? (
-            <RedactionPreview {...featuredProject.illustration} />
-          ) : undefined
-        }
+        preview={featuredPreview}
       />
     ),
   };
@@ -79,13 +99,18 @@ export default function ProjectsPage() {
         technologies={project.technologies}
         technologiesLabel={copy.technologiesLabel}
         href={getProjectPath(project.slug)}
+        icon={project.icon}
       />
     ),
   }));
 
   return (
     <>
-      <PageHeader title={copy.catalog.title} description={copy.catalog.description} />
+      <PageHeader
+        sectionLabel={copy.catalog.eyebrow}
+        title={copy.catalog.title}
+        description={copy.catalog.description}
+      />
       <ProjectCatalog
         filterLabel={copy.catalog.filterLabel}
         allCategoriesLabel={copy.catalog.allCategoriesLabel}

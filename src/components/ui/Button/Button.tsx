@@ -4,7 +4,7 @@ import { joinClassNames } from "@/lib/joinClassNames";
 
 import styles from "./Button.module.scss";
 
-export type ButtonVariant = "primary" | "secondary" | "subtle" | "link";
+export type ButtonVariant = "primary" | "secondary" | "accent" | "subtle" | "link";
 
 /**
  * The one place that maps a variant to its classes. Button, ButtonLink and

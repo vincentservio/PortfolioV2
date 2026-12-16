@@ -1,39 +1,72 @@
 # Professional experience, most recent first: the one source for the overview
 # timeline and the résumé. The résumé shows every position; the overview shows
 # only the positions listed under "overview". Never invent employers, titles,
-# dates or accomplishments (docs/CLAIMS_LEDGER.md). During development each
-# placeholder is shown as its short description.
+# dates or accomplishments (docs/CLAIMS_LEDGER.md).
 #
-# start / end: months as YYYY-MM (end may be "present"); placeholders until known.
+# start / end: months as YYYY-MM (end may be "present").
 # summary:     one line, shown on the overview when the position is selected.
 # Résumé only, all optional (delete a line you do not need): location,
 # employmentType, description, achievements, technologies.
 
 # Optional, for example "5+ years". Delete this line if you prefer not to show a total.
-totalExperience: "[PLACEHOLDER: —]"
+totalExperience: 4+ years
 
 # The overview's selection: one or two position ids from the list below, in the order shown.
 overview:
-  - current-position
-  - previous-position
+  - fanduel-software-engineer-ii
+  - fanduel-software-engineer
 
 positions:
-  - id: current-position
-    role: "[PLACEHOLDER: Job Title]"
-    organization: "[PLACEHOLDER: Company Name]"
-    start: "[PLACEHOLDER: Start Date]"
-    end: "[PLACEHOLDER: End Date]"
-    summary: "[PLACEHOLDER: One-line summary of your role and impact.]"
-    description: "[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]"
+  - id: fanduel-software-engineer-ii
+    role: Software Engineer II
+    organization: FanDuel
+    location: New York, NY
+    start: 2023-03
+    end: 2026-06
+    summary: Delivered customer-facing features, Rewards System work and Dark Mode for a platform serving 1.5M+ daily users.
+    description: Oversaw technical delivery of customer-facing features within FanDuel's digital product environment, addressing functional requirements, production reliability and application enhancements. Investigated complex software issues and supported releases with engineering and product teams. Mentored and trained 2 engineers.
     achievements:
-      - "[PLACEHOLDER: An accomplishment you can stand behind, with its result.]"
-      - "[PLACEHOLDER: Another accomplishment, with its result.]"
-  - id: previous-position
-    role: "[PLACEHOLDER: Job Title]"
-    organization: "[PLACEHOLDER: Company Name]"
-    start: "[PLACEHOLDER: Start Date]"
-    end: "[PLACEHOLDER: End Date]"
-    summary: "[PLACEHOLDER: One-line summary of your role and impact.]"
-    description: "[PLACEHOLDER: Two or three sentences on your responsibilities and the systems you worked on.]"
+      - Engineered Rewards System components and application layouts with other engineers, integrated OAuth 2.0 authentication, and led implementation and release of Dark Mode.
+      - Contributed to codebases supporting ~70% of FanDuel's application portfolio, advancing cross-product standardization. Dedicated ~9 months to accessibility revamps, shared tokens and cross-team support to comply with Section 508 standards.
+      - Instrumented end-to-end user funnel tracking through Amplitude and Datadog, helping teams identify friction points as monthly active users grew 300% over 4 years.
+      - Led a 2-month error-handling refresh as technical owner, using Datadog to trace failed rewards transfers to missing user ID associations; the fix reduced related errors to fewer than 15 per day across 4.5M+ daily users.
+    technologies:
+      - React
+      - TypeScript
+      - OAuth 2.0
+      - Datadog
+      - Amplitude
+  - id: fanduel-software-engineer
+    role: Software Engineer
+    organization: FanDuel
+    location: New York, NY
+    start: 2023-03
+    end: 2026-06
+    summary: Built and scaled client-facing React apps on Node.js and Python services, with hundreds of reusable UI components.
+    description: Supported frontend and backend engineering initiatives involving application architecture, database connectivity and infrastructure configuration. Addressed software maintenance needs and took part in performance improvement efforts to strengthen product functionality and code quality.
     achievements:
-      - "[PLACEHOLDER: An accomplishment you can stand behind, with its result.]"
+      - Built and scaled client-facing web applications using React, GraphQL and Redis, extending Node.js and Python backend services with PostgreSQL and Infrastructure as Code.
+      - Designed hundreds of reusable UI components, integrated REST and GraphQL APIs into core product features, and drove adoption across engineering teams, reducing duplicate development effort.
+      - Reduced frontend bundle sizes and optimized rendering cycles with React profiling tools while maintaining 85%+ unit test coverage with Jest.
+    technologies:
+      - React
+      - GraphQL
+      - Redis
+      - Node.js
+      - Python
+      - PostgreSQL
+      - Infrastructure as Code
+      - Jest
+  - id: fanduel-software-engineer-intern
+    role: Software Engineer Intern
+    organization: FanDuel
+    location: New York, NY
+    employmentType: Internship
+    start: 2021-11
+    end: 2022-05
+    summary: Shipped bug fixes, localized dashboards and internal tools; won multiple internal hackathons.
+    description: Contributed to software development assignments under the guidance of senior engineers, gaining practical experience with Agile methodologies, sprint planning and code reviews.
+    achievements:
+      - Enhanced localized dashboards across 3+ spoken languages and collaborated with senior engineers on internal tools and targeted improvements that streamlined team workflows.
+      - Won multiple internal hackathons for rapid software prototyping, including one concept later launched in production.
+      - Delivered production-ready bug fixes and feature enhancements through Agile development cycles, incorporating code review feedback.

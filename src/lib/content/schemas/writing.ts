@@ -102,12 +102,15 @@ export const writingCopySchema = z.strictObject({
   updatedOnLabel: requiredText,
   projectLabel: requiredText,
   catalog: z.strictObject({
+    eyebrow: requiredText,
     title: requiredText,
     description: requiredText,
     featuredEyebrow: requiredText,
     moreArticlesTitle: requiredText,
   }),
   article: z.strictObject({
+    eyebrow: requiredText,
+    detailsTitle: requiredText,
     backAction: linkAction,
     // Shown at the top of a draft, so it is never read as a finished publication.
     draftNotice: requiredText,

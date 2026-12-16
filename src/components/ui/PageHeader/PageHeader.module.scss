@@ -1,3 +1,4 @@
+@use "@/styles/mixins" as mixins;
 @use "@/styles/vars" as vars;
 
 // --page-header-padding-end: set by a page to reduce the space below the
@@ -25,6 +26,14 @@
   flex-wrap: wrap;
   gap: vars.$spacingSm vars.$spacingMd;
   align-items: center;
+}
+
+// The page's section in small cyan capitals, as on the V2 references (REVAMP_03).
+.sectionLabel {
+  @include mixins.eyebrow;
+
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightSemibold;
 }
 
 .title {

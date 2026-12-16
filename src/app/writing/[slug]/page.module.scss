@@ -16,10 +16,21 @@
   padding-bottom: vars.$spacing2xl;
 }
 
-// The first block of the reading column: the facts and, for a draft, its notice.
-.introduction {
+// The rail: the article's details above the table of contents (REVAMP_03).
+.rail {
   display: grid;
   gap: vars.$spacingMd;
+}
+
+.details {
+  display: grid;
+  gap: vars.$spacingMd;
+}
+
+.detailsTitle {
+  @include mixins.eyebrow;
+
+  color: vars.$textMuted;
 }
 
 .draftNotice {

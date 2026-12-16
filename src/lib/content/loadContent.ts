@@ -1,4 +1,4 @@
-import { closeSync, openSync, readSync } from "node:fs";
+import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import path from "node:path";
 
 import { CONTENT_FILES, isPublicFile, PUBLIC_DIRECTORY, readContentFile } from "./contentFiles";
@@ -25,9 +25,11 @@ import {
   type ContactCopy,
   type Qualifications,
   type ResumeCopy,
+  type ShowcasePreview,
   type Skills,
   type SocialLink,
   type WritingCopy,
+  getDemoPath,
 } from "./schemas";
 
 // Server-only module: it reads the filesystem at build time. Import it from
@@ -118,9 +120,141 @@ export function getTechnologies(): string[] {
   return readContentFile(CONTENT_FILES.skills).overview;
 }
 
-/** Every skill, in its groups, for the résumé. */
-export function getSkillGroups(): Skills["groups"] {
-  return readContentFile(CONTENT_FILES.skills).groups;
+/** How a skill is identified beside its name: its own logo or a neutral concept icon. */
+export type SkillVisualKind = "logo" | "icon";
+
+/** A skill with the public path of its logo or icon, or null for text only. */
+export interface SkillWithLogo {
+  name: string;
+  logoSrc: string | null;
+  /** "logo": the technology's own logo. "icon": a neutral concept icon. Null: text only. */
+  kind: SkillVisualKind | null;
+  /** The project home page the logo links to, where its owner allows the logo only as a link. */
+  link: string | null;
+  /** The trademark symbol its owner requires beside the logo (™ or ®), if any. */
+  symbol: string | null;
+}
+
+/** A résumé skill group, each skill with its logo or icon when one is configured. */
+export interface SkillGroup {
+  id: string;
+  label: string;
+  skills: SkillWithLogo[];
+}
+
+/** Technology logos live here, as public/images/technologies/<logo>.svg. */
+export const TECHNOLOGY_LOGO_DIRECTORY = "/images/technologies";
+/** Neutral concept icons live here, as public/images/technologies/icons/<icon>.svg. */
+export const TECHNOLOGY_ICON_DIRECTORY = "/images/technologies/icons";
+const MAX_LOGO_BYTES = 32 * 1024;
+
+// A logo must be a plain drawing. Anything that can run code, load another file
+// or reach the network is rejected, even though browsers do not run scripts in
+// an SVG shown with <img>: the file is also served on its own, where they would.
+const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
+  [/<script/i, "a <script> element"],
+  [/<foreignObject/i, "a <foreignObject> element"],
+  [/<(?:iframe|embed|object|image|audio|video|a)\b/i, "an embedded or linked element"],
+  [/\son[a-z]+\s*=/i, "an event handler attribute (on…=)"],
+  // A reference inside the same file ("#id", quoted or not) is allowed; the
+  // lookahead covers the optional quote, so it cannot be skipped by backtracking.
+  [/(?:href|src)\s*=(?!\s*["']?#)/i, "a reference to another file or URL"],
+  [/url\((?!\s*["']?#)/i, "a url() reference to another file or URL"],
+  [/@import/i, "an @import rule"],
+  [/javascript:/i, "a javascript: URL"],
+  [/<!(?:DOCTYPE|ENTITY)/i, "a DOCTYPE or ENTITY declaration"],
+];
+
+/** Why an SVG source is not a safe, static logo, or null when it is. */
+export function findUnsafeSvgContent(source: string): string | null {
+  // An XML declaration and comments (an editor's "Created with …" line) may come
+  // first; they cannot run or load anything.
+  if (!/^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<svg[\s>]/.test(source)) {
+    return "it does not start with an <svg> element";
+  }
+  for (const [pattern, description] of UNSAFE_SVG_PATTERNS) {
+    if (pattern.test(source)) return `it contains ${description}`;
+  }
+  return null;
+}
+
+/**
+ * The public path of a configured technology logo (or, with kind "icon", a
+ * neutral concept icon). A file that is missing, too large or not a safe,
+ * static SVG fails the build with the reason.
+ */
+export function checkTechnologyLogo(
+  skill: string,
+  logo: string,
+  kind: SkillVisualKind = "logo",
+): string {
+  const directory = kind === "logo" ? TECHNOLOGY_LOGO_DIRECTORY : TECHNOLOGY_ICON_DIRECTORY;
+  const logoSrc = `${directory}/${logo}.svg`;
+  const field = kind === "logo" ? "logos" : "icons";
+  const source = `content/${CONTENT_FILES.skills.path}: ${field}["${skill}"] "${logo}"`;
+  if (!isPublicFile(logoSrc)) {
+    throw new ContentError(`${source}: public${logoSrc} does not exist (add the SVG file first)`);
+  }
+  const svg = readFileSync(path.join(PUBLIC_DIRECTORY, logoSrc), "utf8");
+  if (Buffer.byteLength(svg) > MAX_LOGO_BYTES) {
+    throw new ContentError(`${source}: public${logoSrc} is larger than 32 KB`);
+  }
+  const problem = findUnsafeSvgContent(svg);
+  if (problem) {
+    throw new ContentError(`${source}: public${logoSrc} is not a safe static SVG (${problem})`);
+  }
+  return logoSrc;
+}
+
+// The one place a skill name is matched to its logo or icon, so the overview
+// and the résumé always show the same visual for the same skill.
+function withLogo(name: string, { logos = {}, icons = {} }: Skills): SkillWithLogo {
+  const logo = logos[name];
+  if (logo) {
+    return {
+      name,
+      logoSrc: checkTechnologyLogo(name, logo.file),
+      kind: "logo",
+      link: logo.link ?? null,
+      symbol: logo.symbol ?? null,
+    };
+  }
+  const icon = icons[name];
+  if (icon) {
+    return {
+      name,
+      logoSrc: checkTechnologyLogo(name, icon, "icon"),
+      kind: "icon",
+      link: null,
+      symbol: null,
+    };
+  }
+  return { name, logoSrc: null, kind: null, link: null, symbol: null };
+}
+
+/** The overview's skills selection, each with its logo or icon when one is configured. */
+export function getOverviewSkills(): SkillWithLogo[] {
+  const skills = readContentFile(CONTENT_FILES.skills);
+  return skills.overview.map((name) => withLogo(name, skills));
+}
+
+/** Every skill, in its groups, for the résumé, each with its logo or icon when one is configured. */
+export function getSkillGroups(): SkillGroup[] {
+  const skills = readContentFile(CONTENT_FILES.skills);
+  return skills.groups.map((group) => ({
+    ...group,
+    skills: group.skills.map((name) => withLogo(name, skills)),
+  }));
+}
+
+/** Additional technical skills (practices and methods), in their groups, as plain names. */
+export function getAdditionalSkillGroups(): Skills["groups"] {
+  return readContentFile(CONTENT_FILES.skills).additionalGroups ?? [];
+}
+
+/** The attribution and trademark notices for the configured logos, if any. */
+export function getLogoCredits(): string[] {
+  return readContentFile(CONTENT_FILES.skills).logoCredits ?? [];
 }
 
 /** The complete employment history, for the résumé. */
@@ -221,6 +355,61 @@ export function getDemo(slug: string): Demo | undefined {
 /** The first demonstration of a project, used for the project's "demo" link. */
 export function getDemoForProject(projectSlug: string): Demo | undefined {
   return getDemos().find((demo) => demo.project === projectSlug);
+}
+
+/**
+ * One message per broken reference in a project's feature previews: a screenshot
+ * that is not in public/, or a demo that is unknown or shows another project.
+ * Unconfirmed previews are checked too, so they are ready when confirmed.
+ */
+export function findShowcaseReferenceErrors(project: Project, demos: Demo[]): string[] {
+  const source = `content/${CONTENT_FILES.projects.path}: "${project.slug}" showcase`;
+  return (project.showcase ?? []).flatMap((feature) => {
+    const errors: string[] = [];
+    if (feature.image && !isPublicFile(feature.image.src)) {
+      errors.push(
+        `${source} "${feature.id}" refers to "${feature.image.src}", which is not in public/`,
+      );
+    }
+    if (feature.demo) {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      if (!demo) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" is not a demonstration slug`,
+        );
+      } else if (demo.project !== project.slug) {
+        errors.push(
+          `${source} "${feature.id}": demo "${feature.demo}" shows the project "${demo.project}"`,
+        );
+      }
+    }
+    return errors;
+  });
+}
+
+/**
+ * The feature previews a project's card may show: only those the owner has
+ * confirmed, in content order, each with its recording's address once that
+ * recording is available. A broken screenshot or demo reference fails the build,
+ * so a broken image or link is never published.
+ */
+export function getShowcasePreviews(project: Project): ShowcasePreview[] {
+  const demos = getDemos();
+  const errors = findShowcaseReferenceErrors(project, demos);
+  if (errors.length > 0) throw new ContentError(errors.join("\n"));
+
+  return (project.showcase ?? [])
+    .filter((feature) => feature.availability === "confirmed")
+    .map((feature) => {
+      const demo = demos.find((candidate) => candidate.slug === feature.demo);
+      return {
+        id: feature.id,
+        label: feature.label,
+        description: feature.description,
+        image: feature.image ?? null,
+        recordingHref: demo?.availability === "available" ? getDemoPath(demo.slug) : null,
+      };
+    });
 }
 
 export function getWritingCopy(): WritingCopy {

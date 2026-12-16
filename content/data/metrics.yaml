@@ -11,32 +11,26 @@
 # project (optional) is the slug of the project this metric is evidence for; its case
 # study page shows the metric under "Engineering evidence".
 #
-# During development an unresolved value is shown as an em dash, and a label
-# placeholder is shown as its short description (for example "Passing tests").
 # Never invent a number. Record each published metric in docs/CLAIMS_LEDGER.md.
 
 metrics:
-  - id: passing-tests
-    icon: tests
-    value: "[PLACEHOLDER: Count]"
-    label: "[PLACEHOLDER: Passing tests]"
-    project: clipboard-security-sanitizer
-    claimStatus: placeholder
-  - id: property-test-cases
+  - id: daily-users
     icon: scale
-    value: "[PLACEHOLDER: Count]"
-    label: "[PLACEHOLDER: Property test cases]"
-    project: clipboard-security-sanitizer
-    claimStatus: placeholder
-  - id: sanitizer-latency
+    value: 4.5M+
+    label: Daily users on the FanDuel platform I built for
+    claimStatus: reported
+  - id: portfolio-reach
     icon: speed
-    value: "[PLACEHOLDER: Duration]"
-    label: "[PLACEHOLDER: Latency (p95)]"
-    project: clipboard-security-sanitizer
-    claimStatus: placeholder
-  - id: test-coverage
+    value: ~70%
+    label: Of FanDuel's app portfolio I contributed code to
+    claimStatus: reported
+  - id: unit-test-coverage
     icon: coverage
-    value: "[PLACEHOLDER: Percent]"
-    label: "[PLACEHOLDER: Test coverage]"
-    project: clipboard-security-sanitizer
-    claimStatus: placeholder
+    value: 85%+
+    label: Unit test coverage maintained with Jest
+    claimStatus: reported
+  - id: rewards-errors
+    icon: quality
+    value: <15/day
+    label: Rewards transfer errors after my error-handling refresh
+    claimStatus: reported

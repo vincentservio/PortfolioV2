@@ -1,17 +1,16 @@
 @use "@/styles/vars" as vars;
 
+// An aligned grid of logo + name pairs (REVAMP_02.1; the pair itself is the
+// shared TechnologyName). Columns are at least 7rem wide, so the sidebar shows
+// two at 1440 px, three where it is wider, and one on the narrowest phones.
 .list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: vars.$spacingSm;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  gap: vars.$spacingSm vars.$spacingMd;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  max-width: 100%;
-}
-
-.action {
-  margin-top: vars.$spacingXs;
+.skill {
+  min-width: 0;
 }

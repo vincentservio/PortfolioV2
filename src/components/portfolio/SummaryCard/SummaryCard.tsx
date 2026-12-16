@@ -16,10 +16,13 @@ interface SummaryCardProps {
   className?: string;
 }
 
-/** A short titled statement with a link to more, such as "More Projects" or "Engineering Philosophy". */
+/**
+ * A short reflective statement with a link to more, such as "Engineering
+ * Philosophy". Its quiet violet tint sets it apart from the project cards.
+ */
 export function SummaryCard({ id, icon, title, description, action, className }: SummaryCardProps) {
   return (
-    <Card as="section" aria-labelledby={id} className={className}>
+    <Card as="section" variant="tinted" aria-labelledby={id} className={className}>
       <div className={styles.layout}>
         <SectionHeading id={id} title={title} icon={icon} />
         <p className={styles.description}>{description}</p>

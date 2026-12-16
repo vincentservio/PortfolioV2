@@ -1,11 +1,13 @@
 import { CONTENT_FILES, readContentFile } from "./contentFiles";
 import {
   findMissingDemoMedia,
+  findShowcaseReferenceErrors,
   getArticles,
   getMetrics,
   getPortrait,
   getProjects,
   getResumeFile,
+  getSkillGroups,
 } from "./loadContent";
 import {
   ARTICLE_DIRECTORY,
@@ -70,6 +72,7 @@ export function findContentReferenceErrors(): string[] {
     }
   });
   errors.push(...findMissingDemoMedia(demos));
+  for (const project of projects) errors.push(...findShowcaseReferenceErrors(project, demos));
 
   const { articles } = readContentFile(CONTENT_FILES.articles);
   articles.forEach((article, index) => {
@@ -89,7 +92,11 @@ export function findContentReferenceErrors(): string[] {
     ),
   );
 
-  errors.push(...findLoadErrors(getPortrait), ...findLoadErrors(getResumeFile));
+  errors.push(
+    ...findLoadErrors(getPortrait),
+    ...findLoadErrors(getResumeFile),
+    ...findLoadErrors(getSkillGroups),
+  );
 
   getMetrics().forEach((metric, index) => {
     if (metric.project && !slugs.includes(metric.project)) {

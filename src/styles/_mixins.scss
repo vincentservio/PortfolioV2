@@ -15,6 +15,18 @@
   text-transform: uppercase;
 }
 
+// Text for screen readers (and getByText) that takes no space on screen, such
+// as the label of an icon-only link. Never use it to hide content from sighted
+// users that they need: pair it with a visible icon and a title tooltip.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 // A card's title link whose ::after covers the whole card, so the card is one
 // click target with one accessible link name. The card must be position: relative.
 @mixin stretched-link {

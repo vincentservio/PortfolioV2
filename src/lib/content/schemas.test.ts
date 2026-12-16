@@ -280,6 +280,97 @@ describe("claim-bearing records", () => {
 
     expect(projectIssues([project])).not.toEqual([]);
   });
+
+  // REVAMP_02.2: feature previews.
+  describe("showcase", () => {
+    const FEATURE = {
+      id: "workspace",
+      label: "Workspace",
+      description: "The main window.",
+      availability: "confirmed",
+    };
+
+    function showcaseMessages(showcase: unknown) {
+      return projectIssues([projectWith({ isFeatured: true, showcase })]).map(
+        (issue) => issue.message,
+      );
+    }
+
+    it("accepts confirmed and unconfirmed previews, with or without a screenshot and demo", () => {
+      expect(
+        showcaseMessages([
+          FEATURE,
+          { ...FEATURE, id: "later", availability: "unconfirmed" },
+          {
+            ...FEATURE,
+            id: "shot",
+            image: { src: "/images/projects/response-lab/main-window.webp", alt: "Main window" },
+            demo: "response-lab-overview",
+          },
+        ]),
+      ).toEqual([]);
+    });
+
+    it.each([
+      "/images/projects/response-lab/shot.png",
+      "/images/projects/response-lab/shot.jpg",
+      "/images/projects/response-lab/shot.jpeg",
+    ])("accepts the screenshot path %j", (src) => {
+      expect(showcaseMessages([{ ...FEATURE, image: { src, alt: "Shot" } }])).toEqual([]);
+    });
+
+    it.each([
+      ["a remote URL", "https://example.com/images/projects/app/shot.webp"],
+      ["a path outside the projects folder", "/images/shot.webp"],
+      ["a nested folder", "/images/projects/app/extra/shot.webp"],
+      ["a parent reference", "/images/projects/../portrait.webp"],
+      ["capital letters", "/images/projects/app/Shot.webp"],
+      ["an unsupported format", "/images/projects/app/shot.gif"],
+      ["an SVG", "/images/projects/app/shot.svg"],
+    ])("rejects %s as a screenshot", (_description, src) => {
+      expect(showcaseMessages([{ ...FEATURE, image: { src, alt: "Shot" } }])).toContain(
+        "must be a kebab-case file in public/images/projects/<folder>/ ending in .webp, .png, .jpg or .jpeg",
+      );
+    });
+
+    it("requires alternative text for a screenshot", () => {
+      const src = "/images/projects/app/shot.webp";
+      expect(showcaseMessages([{ ...FEATURE, image: { src } }])).not.toEqual([]);
+      expect(showcaseMessages([{ ...FEATURE, image: { src, alt: " " } }])).toContain(
+        "must not be empty",
+      );
+    });
+
+    it("rejects an unknown availability, so nothing is published by accident", () => {
+      expect(showcaseMessages([{ ...FEATURE, availability: "available" }])).not.toEqual([]);
+      const withoutAvailability = {
+        id: FEATURE.id,
+        label: FEATURE.label,
+        description: FEATURE.description,
+      };
+      expect(showcaseMessages([withoutAvailability])).not.toEqual([]);
+    });
+
+    it("rejects duplicate ids, an empty list and more previews than the card holds", () => {
+      expect(showcaseMessages([FEATURE, FEATURE])).toContain('duplicate id "workspace"');
+      expect(showcaseMessages([])).not.toEqual([]);
+      const five = ["a", "b", "c", "d", "e"].map((id) => ({ ...FEATURE, id }));
+      expect(showcaseMessages(five)).toContain("the card has room for at most 4 feature previews");
+    });
+
+    it("keeps labels and descriptions short enough for the card", () => {
+      expect(showcaseMessages([{ ...FEATURE, label: "A".repeat(17) }])).toContain(
+        "must be at most 16 characters",
+      );
+      expect(showcaseMessages([{ ...FEATURE, description: "A".repeat(121) }])).toContain(
+        "must be at most 120 characters",
+      );
+    });
+
+    it("rejects unknown keys, such as a misspelled field", () => {
+      expect(showcaseMessages([{ ...FEATURE, availabilty: "confirmed" }])).not.toEqual([]);
+    });
+  });
 });
 
 describe("profileSchema portrait", () => {

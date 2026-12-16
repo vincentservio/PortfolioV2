@@ -1,38 +1,307 @@
-# Technical skills: the one source for the overview "Tech Stack" card and the
+# Technical skills: the one source for the overview "Core Skills" card and the
 # résumé. List only technologies you use in real work; no levels, percentages or
-# years. Each skill name appears once, in one group. During development each
-# placeholder is shown as its short description.
+# years. Each skill name appears once, in one group.
 #
-# groups:   shown on the résumé, in order. Add, rename or remove groups freely.
+# groups:   Technical skills: the technology stack, shown on the résumé in order,
+#           each with its logo or icon. Add, rename, reorder or remove groups freely.
+# additionalGroups: optional. Additional technical skills: practices, methods and
+#           supporting tools, shown as plain names in their own résumé section
+#           below the technical skills. Same shape as groups. A skill name may
+#           appear only once across groups and additionalGroups.
 # overview: the short selection for the overview card; each name must also be in a group.
+# logos:    optional. A technology's own logo beside a skill name, on the overview
+#           and the résumé, keyed by the exact skill name, for example:
+#             logos:
+#               TypeScript: typescript   # public/images/technologies/typescript.svg
+#               React: { file: react, link: "https://react.dev" }
+#               Python: { file: python, symbol: "™" }
+#           link: the project home page, for owners that allow their logo only as a
+#           link (React, GraphQL, Node.js, Jest). symbol: a trademark symbol the
+#           owner requires beside the logo (Python). Add a logo only after checking
+#           the brand's logo rules, and add any notice it requires to logoCredits.
+#           Sources and brand rules: docs/design-v2/TECHNOLOGY_LOGOS.md.
+#           See docs/OWNER_CONTENT_GUIDE.md, "Technology logos".
+# icons:    optional. A neutral concept icon for a skill without a logo of its own
+#           (public/images/technologies/icons/<icon>.svg, made with
+#           scripts/generate-technology-icon.ts). A skill with neither shows its
+#           name only.
+# logoCredits: the attribution and trademark notices for those logos. The résumé
+#           shows a short summary at the end of the skills column, with these in
+#           full one click below it; the footer links there.
 
 groups:
   - id: languages
     label: Programming languages
     skills:
-      - "[PLACEHOLDER: Language]"
+      - JavaScript (ES6+)
+      - TypeScript
+      - Python
+      - SQL
+      - HTML5
+      - CSS
+      - Java
+      - Ruby
+      - Rust
   - id: frontend
-    label: Frontend development
+    label: Frontend technologies
     skills:
-      - "[PLACEHOLDER: Framework]"
-  - id: databases
-    label: Databases
+      - React
+      - Next.js
+      - Redux
+      - Tailwind CSS
+      - GraphQL
+      - Storybook
+      - Vue.js
+      - Webpack
+      - Vite
+      - Sass / SCSS
+      - TanStack Query
+      - Zod
+  - id: backend
+    label: Backend and API development
     skills:
-      - "[PLACEHOLDER: Database]"
-  - id: testing
-    label: Testing and quality
-    skills:
-      - "[PLACEHOLDER: Testing]"
+      - Node.js
+      - Ruby on Rails
+      - FastAPI
+      - LLM APIs
+      - REST APIs
+      - PostgreSQL
+      - OAuth 2.0
+      - Express.js
+      - Django
+      - Spring Boot
   - id: infrastructure
-    label: Infrastructure
+    label: Cloud and development tools
     skills:
-      - "[PLACEHOLDER: Cloud]"
-      - "[PLACEHOLDER: CI/CD]"
+      - AWS (S3, EC2, Lambda)
+      - Docker
+      - Infrastructure as Code (IaC)
+      - Buildkite
+      - Git
+      - GitHub Actions
+      - Google Cloud Platform (GCP)
+      - Kubernetes
+      - Jenkins
+      - Tauri
+  - id: testing
+    label: Testing, analytics and observability
+    skills:
+      - Jest
+      - React Testing Library
+      - Cypress
+      - Postman
+      - Datadog
+      - Amplitude
+      - Web Vitals
+      - WCAG
+      - Playwright
+      - Vitest
+      - PagerDuty
+      - Optimizely
+  - id: ai
+    label: Artificial intelligence & LLMs
+    skills:
+      - OpenAI GPT / ChatGPT
+      - Anthropic Claude
+      - Google Gemini
+      - Meta Llama
+      - DeepSeek
+      - Qwen
+      - Atlassian Rovo
+      - GitHub Copilot
+      - Cursor
+      - OpenAI Codex
+      - Ollama
+
+# Additional technical skills (REVAMP_06): proposed by the owner, to be confirmed
+# before release (docs/reviews/REVAMP_06_REPORT.md, "Skills requiring owner confirmation").
+additionalGroups:
+  - id: engineering-architecture
+    label: Software engineering & architecture
+    skills:
+      - API Design
+      - Component Architecture
+      - Design Patterns
+      - Object-Oriented Programming
+      - System Design
+      - Separation of Concerns
+      - Modular Architecture
+      - Code Refactoring
+      - SOLID Principles
+      - Technical Documentation
+  - id: frontend-engineering
+    label: Frontend engineering
+    skills:
+      - Responsive Web Design
+      - Design Systems
+      - Frontend Performance Optimization
+      - State Management
+      - Cross-Browser Compatibility
+      - Web Accessibility
+      - Reusable Component Development
+      - Server-Side Rendering
+      - Static Site Generation
+      - Client-Side Rendering
+  - id: quality-testing
+    label: Software quality & testing
+    skills:
+      - Unit Testing
+      - Integration Testing
+      - End-to-End Testing
+      - Regression Testing
+      - Test-Driven Development
+      - Property-Based Testing
+      - Automated Testing
+      - Code Reviews
+      - Debugging & Troubleshooting
+      - Performance Benchmarking
+  - id: devops-delivery
+    label: DevOps & software delivery
+    skills:
+      - CI/CD
+      - Dependency Management
+      - Release Management
+      - Containerization
+      - Version Control
+      - Automated Builds
+      - Environment Configuration
+      - Incident Management
+  - id: ai-engineering
+    label: AI engineering & automation
+    skills:
+      - LLM API Integration
+      - Prompt Engineering
+      - Model Context Protocol (MCP)
+      - AI Agent Workflows
+      - Structured LLM Outputs
+      - Retrieval-Augmented Generation (RAG)
+      - Embeddings
+      - Local LLM Deployment
+      - AI-Assisted Development
+      - Workflow Automation
+      - Human-in-the-Loop Workflows
+      - Multi-Agent Systems
+  - id: product-analytics
+    label: Product analytics & experimentation
+    skills:
+      - A/B Testing
+      - Feature Flags
+      - Event Tracking
+      - Product Analytics
+      - Google AdSense
+      - Error Monitoring
+  - id: project-collaboration
+    label: Project management & collaboration
+    skills:
+      - Atlassian Jira
+      - Atlassian Confluence
+      - Agile / Scrum
+      - Sprint Planning
+      - Technical Requirements Analysis
+      - Cross-Functional Collaboration
 
 overview:
-  - "[PLACEHOLDER: Language]"
-  - "[PLACEHOLDER: Framework]"
-  - "[PLACEHOLDER: Database]"
-  - "[PLACEHOLDER: Testing]"
-  - "[PLACEHOLDER: Cloud]"
-  - "[PLACEHOLDER: CI/CD]"
+  - TypeScript
+  - React
+  - Next.js
+  - Node.js
+  - Python
+  - GraphQL
+
+# Official logo files whose owners allow this use (REVAMP_04, FINAL_REFINEMENT_01, REVAMP_06).
+# Docker, AWS, PostgreSQL and the others use a neutral icon instead; the reasons
+# are in docs/design-v2/TECHNOLOGY_LOGOS.md.
+logos:
+  JavaScript (ES6+): javascript
+  TypeScript: typescript
+  Python: { file: python, symbol: "™" }
+  HTML5: html5
+  CSS: css
+  Ruby: ruby
+  Rust: rust
+  React: { file: react, link: "https://react.dev" }
+  Next.js: nextjs
+  Redux: redux
+  Tailwind CSS: tailwindcss
+  GraphQL: { file: graphql, link: "https://graphql.org" }
+  Storybook: storybook
+  Vue.js: vue
+  Webpack: { file: webpack, link: "https://webpack.js.org" }
+  Vite: vite
+  TanStack Query: tanstack-query
+  Node.js: { file: nodejs, link: "https://nodejs.org" }
+  FastAPI: fastapi
+  Express.js: { file: express, link: "https://expressjs.com" }
+  Buildkite: buildkite
+  Git: git
+  Kubernetes: { file: kubernetes, link: "https://kubernetes.io" }
+  Jenkins: jenkins
+  Jest: { file: jest, link: "https://jestjs.io" }
+  Datadog: datadog
+  Vitest: vitest
+
+# Neutral icons (Lucide) for concepts and for brands whose logos are not
+# available for this use: generic symbols, never imitations of a logo.
+icons:
+  SQL: database-search
+  Java: braces
+  Ruby on Rails: train-track
+  LLM APIs: brain-circuit
+  REST APIs: network
+  PostgreSQL: database
+  OAuth 2.0: key-round
+  Sass / SCSS: paintbrush
+  Zod: list-checks
+  Django: globe
+  Spring Boot: server-cog
+  Google Cloud Platform (GCP): cloud-cog
+  Tauri: app-window
+  AWS (S3, EC2, Lambda): cloud
+  Docker: container
+  Infrastructure as Code (IaC): layers
+  GitHub Actions: workflow
+  React Testing Library: test-tube-diagonal
+  Cypress: monitor-check
+  Postman: send
+  Amplitude: chart-line
+  Web Vitals: gauge
+  WCAG: accessibility
+  Playwright: mouse-pointer-click
+  PagerDuty: siren
+  Optimizely: split
+  OpenAI GPT / ChatGPT: message-square-text
+  Anthropic Claude: message-square-text
+  Google Gemini: message-square-text
+  Meta Llama: cpu
+  DeepSeek: cpu
+  Qwen: cpu
+  Atlassian Rovo: bot
+  GitHub Copilot: code-xml
+  Cursor: code-xml
+  OpenAI Codex: square-terminal
+  Ollama: server
+
+logoCredits:
+  - "Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries."
+  - "HTML5 logo by the W3C (w3.org/html/logo), licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0). Unmodified."
+  - "Git logo by Jason Long (git-scm.com/community/logos), licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0). Unmodified."
+  - "JavaScript logo © 2011 Christopher Williams and Manuel Strehl (github.com/voodootikigod/logo.js), MIT License."
+  - "Storybook icon © 2017 Storybooks (github.com/storybookjs/brand), MIT License."
+  - "FastAPI icon © 2018 Sebastián Ramírez (github.com/fastapi/fastapi), MIT License."
+  - "Redux logo by Matthew Johnston, dedicated to the public domain (CC0 1.0)."
+  - "React logo from react.dev (github.com/reactjs/react.dev), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Unmodified. React® is a registered trademark of LF Projects, LLC."
+  - "GraphQL logo © GraphQL Contributors (github.com/graphql/graphql.github.io), MIT License. GraphQL™ is a trademark of LF Projects, LLC, managed by the GraphQL Foundation."
+  - "Node.js® is a registered trademark of the OpenJS Foundation. Jest is an OpenJS Foundation project; Jest logo © Meta Platforms, Inc. and affiliates and Jest contributors (github.com/jestjs/jest), MIT License."
+  - '"Python" and the Python logos are trademarks of the Python Software Foundation (PSF). This site is not affiliated with the PSF.'
+  - "CSS logo by the CSS-Next Community Group (github.com/CSS-Next/logo.css), dedicated to the public domain (CC0 1.0)."
+  - "Datadog and the Datadog logo are trademarks of Datadog, Inc."
+  - "Ruby logo © 2006 Yukihiro Matsumoto (ruby-lang.org/en/about/logo), licensed under CC BY-SA 2.5 (creativecommons.org/licenses/by-sa/2.5). Unmodified."
+  - "Rust logo © the Rust Foundation (github.com/rust-lang/rust-artwork), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Unmodified. Rust is a trademark of the Rust Foundation."
+  - "Vue logo designed by Evan You (github.com/vuejs/art), licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0) with the project's conditions, which allow it in portfolios. Unmodified."
+  - "Vite and Vitest logos © VoidZero Inc. and contributors (github.com/vitejs/vite, github.com/vitest-dev/vitest), MIT License. TanStack logo © Tanner Linsley (github.com/TanStack/query), MIT License."
+  - "Webpack® is a registered trademark of the OpenJS Foundation; Express is an OpenJS Foundation project. Their logos link to each project's home page under the OpenJS Foundation trademark policy."
+  - "Kubernetes® is a registered trademark of The Linux Foundation; its logo (github.com/cncf/artwork) links to kubernetes.io under the Linux Foundation trademark usage guidelines."
+  - "Jenkins logo by the Jenkins project (jenkins.io), licensed under CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). Unmodified. Jenkins® is a registered trademark of LF Charities Inc."
+  - "Neutral icons (SQL, Java, Docker, the AI tools and others) from Lucide (lucide.dev), ISC License; the database icon derives from Feather, MIT License. They are generic symbols, not the logos of those technologies."
+  - "The full license texts are in /images/technologies/LICENSES.txt."
+  - "All other names and logos are trademarks of their respective owners. They identify technologies used in this work; no affiliation or endorsement is implied."

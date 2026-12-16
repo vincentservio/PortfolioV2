@@ -1,10 +1,16 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
-import { checkResumeFile, getSkillGroups, getTechnologies } from "@/lib/content/loadContent";
+import {
+  checkResumeFile,
+  getLogoCredits,
+  getOverviewSkills,
+  getSkillGroups,
+  getTechnologies,
+} from "@/lib/content/loadContent";
 import { ContentError } from "@/lib/content/parseContent";
 import { findContentReferenceErrors } from "@/lib/content/releaseChecks";
 import {
@@ -121,6 +127,60 @@ describe("skillsSchema", () => {
 
     expect(issues).toContain('"Rust" appears in more than one group');
     expect(issues).toContain('"Go" is not in any group (add it to a group first)');
+  });
+
+  // REVAMP_06: Additional technical skills, text only, in their own section.
+  const technical = { id: "languages", label: "Languages", skills: ["Rust", "Next.js"] };
+
+  it("accepts additional groups of practices beside the technical groups", () => {
+    expect(
+      skillIssues({
+        groups: [technical],
+        additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
+        overview: ["Rust"],
+      }),
+    ).toEqual([]);
+  });
+
+  it("rejects a skill in both sections, even with different capitals or spacing", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [
+        { id: "practices", label: "Practices", skills: ["Rust", "NEXT.JS", "Code Reviews"] },
+        { id: "more", label: "More", skills: ["code  reviews"] },
+      ],
+      overview: ["Rust"],
+    });
+
+    expect(issues).toContain('"Rust" appears in more than one group');
+    expect(issues).toContain('"NEXT.JS" appears in more than one group (also as "Next.js")');
+    expect(issues).toContain(
+      '"code  reviews" appears in more than one group (also as "Code Reviews")',
+    );
+  });
+
+  it("rejects a group id used in both sections", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [{ id: "languages", label: "Practices", skills: ["Code Reviews"] }],
+      overview: ["Rust"],
+    });
+    expect(issues).toContain('duplicate id "languages"');
+  });
+
+  it("keeps the overview and logos to technical skills", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
+      overview: ["Code Reviews"],
+      icons: { "Code Reviews": "list-checks" },
+    });
+    expect(issues).toContain(
+      '"Code Reviews" is an additional skill; the overview shows technical skills (groups) only',
+    );
+    expect(issues).toContain(
+      '"Code Reviews" is not in any group (icons are keyed by the exact skill name)',
+    );
   });
 });
 
@@ -246,8 +306,91 @@ describe("shared professional content", () => {
   });
 
   it("gives the overview a selection of the same skills the résumé lists", () => {
-    const allSkills = getSkillGroups().flatMap((group) => group.skills);
+    const allSkills = getSkillGroups().flatMap((group) => group.skills.map((skill) => skill.name));
 
     for (const skill of getTechnologies()) expect(allSkills).toContain(skill);
+  });
+});
+
+describe("technology logo notices", () => {
+  const resumeSkills = getSkillGroups().flatMap((group) => group.skills);
+  const notices = readFileSync(
+    path.join(process.cwd(), "public", "images", "technologies", "LICENSES.txt"),
+    "utf8",
+  );
+
+  // Every logo file the site shows must have its license text and notices beside
+  // it (MIT and CC BY ask for them with each copy), and the credits must say where.
+  it("lists every configured logo in public/images/technologies/LICENSES.txt", () => {
+    const logos = resumeSkills.flatMap((skill) =>
+      skill.kind === "logo" && skill.logoSrc ? [path.basename(skill.logoSrc)] : [],
+    );
+    if (logos.length === 0) return;
+
+    for (const logo of logos) expect(notices, logo).toContain(logo);
+    expect(getLogoCredits().join(" ")).toContain("/images/technologies/LICENSES.txt");
+  });
+
+  // The neutral icons are Lucide drawings: ISC asks for its notice with each copy.
+  it("carries the Lucide license for the neutral icons", () => {
+    if (!resumeSkills.some((skill) => skill.kind === "icon")) return;
+
+    expect(notices).toContain("icons/*.svg");
+    expect(notices).toContain("Copyright (c) 2026 Lucide Icons and Contributors");
+    expect(getLogoCredits().join(" ")).toContain("Lucide");
+  });
+});
+
+describe("technology visuals in the owner's skills (FINAL_REFINEMENT_01)", () => {
+  const resumeSkills = getSkillGroups().flatMap((group) => group.skills);
+
+  it("gives every skill on the résumé and the overview a logo or a neutral icon", () => {
+    const withoutVisual = [...resumeSkills, ...getOverviewSkills()]
+      .filter((skill) => skill.logoSrc === null)
+      .map((skill) => skill.name);
+    // A new skill needs a logo (logos) or a neutral icon (icons) in skills.yaml.
+    expect(withoutVisual).toEqual([]);
+  });
+
+  it("uses the same visual for an overview skill as on the résumé", () => {
+    const resumeVisuals = new Map(resumeSkills.map((skill) => [skill.name, skill]));
+    for (const skill of getOverviewSkills()) expect(resumeVisuals.get(skill.name)).toEqual(skill);
+  });
+
+  // Their owners allow these logos without written permission only as a link to
+  // the project's home page (LF Projects and OpenJS Foundation trademark policies),
+  // and the Python logo only with its ™ (PSF trademark policy).
+  it.each([
+    ["React", "https://react.dev"],
+    ["GraphQL", "https://graphql.org"],
+    ["Node.js", "https://nodejs.org"],
+    ["Jest", "https://jestjs.io"],
+    ["Webpack", "https://webpack.js.org"],
+    ["Express.js", "https://expressjs.com"],
+    ["Kubernetes", "https://kubernetes.io"],
+  ])("links the %s logo, when it is shown, to %s", (name, homePage) => {
+    const skill = resumeSkills.find((candidate) => candidate.name === name);
+    if (skill?.kind === "logo") expect(skill.link).toBe(homePage);
+  });
+
+  it("shows the Python logo, when it is shown, with its ™", () => {
+    const python = resumeSkills.find((skill) => skill.name === "Python");
+    if (python?.kind === "logo") expect(python.symbol).toBe("™");
+  });
+
+  // Neutral icons must never pass for a brand's logo: one stroke color, the
+  // $textSecondary token, and no fills of their own.
+  it("draws every neutral icon in the $textSecondary token only", () => {
+    const tokens = readFileSync(path.join(process.cwd(), "src", "styles", "_vars.scss"), "utf8");
+    const textSecondary = /^\$textSecondary:\s*(#[0-9a-f]+);/im.exec(tokens)?.[1]?.toLowerCase();
+    expect(textSecondary).toBeDefined();
+
+    for (const skill of resumeSkills.filter((candidate) => candidate.kind === "icon")) {
+      const svg = readFileSync(path.join(process.cwd(), "public", skill.logoSrc ?? ""), "utf8");
+      const colors = [...svg.matchAll(/(?:stroke|fill)="([^"]+)"/g)].map(([, color]) =>
+        color?.toLowerCase(),
+      );
+      expect(new Set(colors), skill.name).toEqual(new Set(["none", textSecondary]));
+    }
   });
 });

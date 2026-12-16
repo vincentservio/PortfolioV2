@@ -38,7 +38,13 @@
 
 .details {
   display: grid;
-  gap: vars.$spacingLg;
+  gap: vars.$spacingMd;
+}
+
+.detailsTitle {
+  @include mixins.eyebrow;
+
+  color: vars.$textMuted;
 }
 
 .singleColumn {

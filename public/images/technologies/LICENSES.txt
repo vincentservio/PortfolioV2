@@ -1,0 +1,438 @@
+Technology logo licenses and notices
+
+The logo files in this folder are shown beside skill names on this site only to
+identify technologies the site's author has used. Each logo file is an unmodified
+copy of the owner's or project's official artwork. The files in icons/ are not
+logos: they are generic Lucide symbols for skills shown without a logo (see the
+end of this file). All names and logos are trademarks of their respective
+owners; their use does not imply affiliation or endorsement.
+
+
+==============================================================================
+nextjs.svg  (Next.js symbol, white variant for dark backgrounds)
+Source: https://vercel.com/design/brands
+Vercel, the Vercel design, Next.js and related marks, designs and logos are
+trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US
+and other countries.
+
+
+==============================================================================
+typescript.svg  (TypeScript logo)
+Source: https://www.typescriptlang.org/branding
+TypeScript and the TypeScript logo are trademarks of Microsoft Corporation.
+
+
+==============================================================================
+tailwindcss.svg  (Tailwind CSS mark)
+Source: https://tailwindcss.com/brand
+The Tailwind name and logos are trademarks of Tailwind Labs Inc.
+
+
+==============================================================================
+buildkite.svg  (Buildkite mark)
+Source: https://buildkite.com/brand-assets
+The Buildkite logo and mark are trademarks of Buildkite Pty Ltd.
+
+
+==============================================================================
+html5.svg  (HTML5 logo badge)
+Source: https://www.w3.org/html/logo/
+HTML5 Logo by W3C (https://www.w3.org/), licensed under the Creative Commons
+Attribution 3.0 Unported License: https://creativecommons.org/licenses/by/3.0/
+No changes were made.
+
+
+==============================================================================
+git.svg  (Git logomark)
+Source: https://git-scm.com/community/logos
+Git Logo by Jason Long, licensed under the Creative Commons Attribution 3.0
+Unported License: https://creativecommons.org/licenses/by/3.0/
+No changes were made.
+
+
+==============================================================================
+redux.svg  (Redux logo)
+Source: https://github.com/reduxjs/redux/tree/master/logo
+The Redux logo, designed by Matthew Johnston, is dedicated to the public domain
+under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+
+==============================================================================
+javascript.svg  (the community JavaScript logo; the notice is also inside the file)
+Source: https://github.com/voodootikigod/logo.js
+
+The MIT License (MIT)
+
+Copyright (c) 2011 Christopher Williams <chris@iterativedesigns.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+==============================================================================
+storybook.svg  (Storybook icon)
+Source: https://github.com/storybookjs/brand
+
+MIT License
+
+Copyright (c) 2017 Storybooks
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+fastapi.svg  (FastAPI icon)
+Source: https://github.com/fastapi/fastapi
+
+The MIT License (MIT)
+
+Copyright (c) 2018 Sebastián Ramírez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+==============================================================================
+react.svg  (React logo, the react.dev variant for dark backgrounds)
+Source: https://github.com/reactjs/react.dev/blob/main/public/images/brand/logo_dark.svg
+(served at https://react.dev/images/brand/logo_dark.svg)
+react.dev content is licensed under the Creative Commons Attribution 4.0
+International License: https://creativecommons.org/licenses/by/4.0/
+No changes were made.
+React® is a registered trademark of LF Projects, LLC. Under the LF Projects
+trademark policy (https://lfprojects.org/policies/trademark-policy/) the logo is
+used as a link to the project home page, https://react.dev.
+
+
+==============================================================================
+graphql.svg  (GraphQL logo, the "hexagraph", in Rhodamine)
+Source: https://github.com/graphql/graphql.github.io/blob/source/public/img/brand/logos/logo.svg
+(the file https://graphql.org/brand offers)
+GraphQL™ is a trademark of LF Projects, LLC, managed by the GraphQL Foundation.
+Under the LF Projects trademark policy the logo is used as a link to the project
+home page, https://graphql.org.
+
+MIT License
+
+Copyright (c) GraphQL Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+nodejs.svg  (Node.js "JS" icon, green)
+Source: https://github.com/openjs-foundation/artwork/blob/main/projects/nodejs/nodejs-js-icon-green.svg
+(identical to https://nodejs.org/static/logos/jsIconGreen.svg)
+Node.js® is a registered trademark of the OpenJS Foundation. Under the OpenJS
+Foundation trademark policy (https://trademark-policy.openjsf.org) the logo is
+used as a link to the project home page, https://nodejs.org.
+
+
+==============================================================================
+jest.svg  (Jest logo, the official outline variant)
+Source: https://github.com/jestjs/jest/blob/main/website/static/img/jest-outline.svg
+Jest is an OpenJS Foundation project. Under the OpenJS Foundation trademark
+policy the logo is used as a link to the project home page, https://jestjs.io.
+
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Copyright Contributors to the Jest project.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+python.svg  (Python logo device, "two snakes", shown with the required ™)
+Source: https://www.python.org/community/logos/ ("SVG format of only \"two snakes\"")
+"Python" and the Python logos are trademarks of the Python Software Foundation
+(PSF). This site is not affiliated with the PSF. Used unaltered under the PSF
+Trademark Usage Policy (https://www.python.org/psf/trademarks/).
+
+
+==============================================================================
+css.svg  (CSS logo, small)
+Source: https://github.com/CSS-Next/logo.css/blob/main/css.small.svg
+By the CSS-Next Community Group, dedicated to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+==============================================================================
+datadog.svg  (Datadog icon, "Bits", white variant for dark backgrounds)
+Source: https://www.datadoghq.com/about/resources/ -> Logo_Assets.zip ->
+DD Vector Logos/Icon/SVG/dd_icon_white.svg
+Datadog and the Datadog logo are trademarks of Datadog, Inc.
+
+
+==============================================================================
+icons/*.svg  (neutral concept icons, not logos)
+Drawn from Lucide (https://lucide.dev, the lucide-react package this site
+already uses) in the site's text color by scripts/generate-technology-icon.ts.
+They are generic symbols for skills shown without a logo of their own.
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+ruby.svg  (Ruby logo)
+Source: https://www.ruby-lang.org/images/header-ruby-logo.svg (the logo as
+ruby-lang.org serves it; the logo kit at https://www.ruby-lang.org/en/about/logo/
+has no SVG)
+The Ruby logo is Copyright (c) 2006, Yukihiro Matsumoto, licensed under the
+Creative Commons Attribution-ShareAlike 2.5 License:
+https://creativecommons.org/licenses/by-sa/2.5/
+No changes were made.
+
+
+==============================================================================
+rust.svg  (Rust logo, the white-outline variant for dark backgrounds)
+Source: https://github.com/rust-lang/rust-artwork/blob/main/logo/rust-logo-white-outline.svg
+The Rust logo is owned by the Rust Foundation and distributed under the Creative
+Commons Attribution license: https://creativecommons.org/licenses/by/4.0/
+No changes were made. Rust is a trademark of the Rust Foundation, used here under
+the Rust trademark policy (https://rustfoundation.org/policy/rust-trademark-policy/).
+
+
+==============================================================================
+vue.svg  (Vue logo)
+Source: https://github.com/vuejs/art/blob/master/logo.svg
+Designed by Evan You. Vue.js artworks are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License
+(https://creativecommons.org/licenses/by-nc-sa/4.0/), with the project's extra
+conditions, which allow the logo "to illustrate professional expertise in
+portfolios, resumes, and personal websites". No changes were made.
+
+
+==============================================================================
+vite.svg  (Vite logo)
+Source: https://github.com/vitejs/vite/blob/main/docs/public/logo.svg
+
+MIT License
+
+Copyright (c) 2019-present, VoidZero Inc. and Vite contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+vitest.svg  (Vitest logo)
+Source: https://github.com/vitest-dev/vitest/blob/main/docs/public/logo.svg
+
+MIT License
+
+Copyright (c) 2021-Present VoidZero Inc. and Vitest contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+tanstack-query.svg  (TanStack emblem)
+Source: https://github.com/TanStack/query/blob/main/media/emblem-light.svg
+
+MIT License
+
+Copyright (c) 2021-present Tanner Linsley
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+webpack.svg  (webpack icon)
+Source: https://github.com/openjs-foundation/artwork/blob/main/projects/webpack/webpack-icon-color.svg
+Webpack(R) and the webpack logo are registered trademarks of the OpenJS
+Foundation; "the logo and the project name are not part of the MIT license".
+Under the OpenJS Foundation trademark policy (https://trademark-policy.openjsf.org)
+the logo is used as a link to the project home page, https://webpack.js.org.
+
+
+==============================================================================
+express.svg  (Express icon, white, for dark backgrounds)
+Source: https://github.com/openjs-foundation/artwork/blob/main/projects/express/express-icon-white.svg
+Express is an OpenJS Foundation project. Under the OpenJS Foundation trademark
+policy the logo is used as a link to the project home page, https://expressjs.com.
+
+
+==============================================================================
+kubernetes.svg  (Kubernetes icon, colour)
+Source: https://github.com/cncf/artwork/blob/main/projects/kubernetes/icon/color/kubernetes-icon-color.svg
+"All artwork in this repo is made available under the Linux Foundation trademark
+usage guidelines." Kubernetes(R) is a registered trademark of The Linux
+Foundation. Under those guidelines the logo is used as a link to the project home
+page, https://kubernetes.io.
+
+
+==============================================================================
+jenkins.svg  (Jenkins logo)
+Source: https://www.jenkins.io/images/logos/jenkins/jenkins.svg (https://www.jenkins.io/artwork/)
+By the Jenkins project (https://www.jenkins.io/), licensed under the Creative
+Commons Attribution-ShareAlike 3.0 Unported License:
+https://creativecommons.org/licenses/by-sa/3.0/
+No changes were made. Jenkins(R) is a registered trademark of LF Charities Inc.

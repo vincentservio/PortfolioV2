@@ -36,7 +36,7 @@
   padding: vars.$spacingMd;
   border: 1px solid vars.$border;
   border-radius: vars.$radiusButton;
-  background: vars.$surfaceGradient;
+  background: vars.$surfaceElevated;
 }
 
 .name {
@@ -55,7 +55,7 @@
 // Decorative: the list order already says which stage follows which.
 .arrow {
   flex-shrink: 0;
-  color: vars.$emerald;
+  color: vars.$cyan;
   transform: rotate(90deg);
 
   @media (min-width: vars.$tablet) {
