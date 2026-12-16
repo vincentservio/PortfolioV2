@@ -234,7 +234,15 @@ test("the footer links to the logo credits only when logos need them", async ({ 
   await expect(page).toHaveURL(new RegExp(`/resume#${LOGO_CREDITS_ID}$`));
   const credits = page.locator(`#${LOGO_CREDITS_ID}`);
   await expect(credits).toBeInViewport();
-  await expect(credits.getByRole("listitem")).toHaveCount(logoCredits.length);
+  // REVAMP_06: a short summary is shown, and every notice is one control away.
+  await expect(credits.getByText(resumeCopy.logoCreditsSummary)).toBeVisible();
+  // Located as elements: while closed, the notices are not in the accessibility tree.
+  const notices = credits.locator("li");
+  await expect(notices).toHaveCount(logoCredits.length);
+  await expect(notices.first()).toBeHidden();
+  await credits.getByText(resumeCopy.logoCreditsShowAll).click();
+  for (const notice of await notices.all()) await expect(notice).toBeVisible();
+  await expect(notices).toHaveText(logoCredits);
 });
 
 // The decorative particle backdrop (Overview) either runs, covering the window,

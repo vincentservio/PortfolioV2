@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader/PageHeader";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge/StatusBadge";
 import {
+  getAdditionalSkillGroups,
   getCommonCopy,
   getExperience,
   getLogoCredits,
@@ -29,6 +31,8 @@ import styles from "./page.module.scss";
 
 const EXPERIENCE_HEADING_ID = "resume-experience";
 const SKILLS_HEADING_ID = "resume-skills";
+const ADDITIONAL_SKILLS_HEADING_ID = "resume-additional-skills";
+const LOGO_CREDITS_HEADING_ID = "resume-logo-credits";
 const EDUCATION_HEADING_ID = "resume-education";
 const CERTIFICATIONS_HEADING_ID = "resume-certifications";
 const PROJECTS_HEADING_ID = "resume-projects";
@@ -45,6 +49,7 @@ export default function ResumePage() {
   const profile = formatContentForDisplay(getProfile());
   const experience = formatContentForDisplay(getExperience());
   const skillGroups = formatContentForDisplay(getSkillGroups());
+  const additionalSkillGroups = formatContentForDisplay(getAdditionalSkillGroups());
   const logoCredits = getLogoCredits();
   const { education, certifications } = formatContentForDisplay(getQualifications());
   const { projects } = formatContentForDisplay(getProjects());
@@ -79,33 +84,22 @@ export default function ResumePage() {
         </ButtonLink>
       </div>
 
+      {/* Two columns from $desktop, one below and on paper. The source order is the
+          reading order everywhere: experience and qualifications, then skills. */}
       <div className={styles.columns}>
-        {/* The experience reads as one document surface (V2 reference); the side
-            column stays open, so no card sits inside another. */}
-        <Card as="section" aria-labelledby={EXPERIENCE_HEADING_ID} className={styles.mainColumn}>
-          <SectionHeading id={EXPERIENCE_HEADING_ID} title={copy.experienceTitle} />
-          <ExperienceDetails
-            positions={positions}
-            labels={{ achievements: copy.achievementsLabel, technologies: copy.technologiesLabel }}
-          />
-        </Card>
-
-        <div className={styles.sideColumn}>
-          <section aria-labelledby={SKILLS_HEADING_ID}>
-            <SectionHeading id={SKILLS_HEADING_ID} title={copy.skillsTitle} />
-            <SkillGroups groups={skillGroups} />
-            {/* The notices the technology logos require; the footer links here. */}
-            {logoCredits.length > 0 ? (
-              <div id={LOGO_CREDITS_ID} className={styles.logoCredits}>
-                <h3 className={styles.logoCreditsTitle}>{copy.logoCreditsTitle}</h3>
-                <ul className={styles.logoCreditsList}>
-                  {logoCredits.map((credit) => (
-                    <li key={credit}>{credit}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </section>
+        <div className={styles.mainColumn}>
+          {/* The experience reads as one document surface (V2 reference); the
+              sections after it stay open, so no card sits inside another. */}
+          <Card as="section" aria-labelledby={EXPERIENCE_HEADING_ID} className={styles.experience}>
+            <SectionHeading id={EXPERIENCE_HEADING_ID} title={copy.experienceTitle} />
+            <ExperienceDetails
+              positions={positions}
+              labels={{
+                achievements: copy.achievementsLabel,
+                technologies: copy.technologiesLabel,
+              }}
+            />
+          </Card>
 
           {education.length > 0 ? (
             <section aria-labelledby={EDUCATION_HEADING_ID}>
@@ -154,6 +148,53 @@ export default function ResumePage() {
               ))}
             </ul>
           </section>
+        </div>
+
+        <div className={styles.sideColumn}>
+          <section aria-labelledby={SKILLS_HEADING_ID}>
+            <SectionHeading id={SKILLS_HEADING_ID} title={copy.skillsTitle} />
+            <SkillGroups groups={skillGroups} />
+          </section>
+
+          {additionalSkillGroups.length > 0 ? (
+            <section aria-labelledby={ADDITIONAL_SKILLS_HEADING_ID}>
+              <SectionHeading
+                id={ADDITIONAL_SKILLS_HEADING_ID}
+                title={copy.additionalSkillsTitle}
+              />
+              <SkillGroups variant="text" groups={additionalSkillGroups} />
+            </section>
+          ) : null}
+
+          {/* The notices the technology logos require: a short summary, with every
+              notice one click away on this page. The footer links here. */}
+          {logoCredits.length > 0 ? (
+            <section
+              id={LOGO_CREDITS_ID}
+              aria-labelledby={LOGO_CREDITS_HEADING_ID}
+              className={styles.logoCredits}
+            >
+              <h2 id={LOGO_CREDITS_HEADING_ID} className={styles.logoCreditsTitle}>
+                {copy.logoCreditsTitle}
+              </h2>
+              <p className={styles.logoCreditsSummary}>{copy.logoCreditsSummary}</p>
+              <details className={styles.logoCreditsDetails}>
+                <summary className={styles.logoCreditsToggle}>
+                  {copy.logoCreditsShowAll}
+                  <ChevronRight
+                    size={14}
+                    aria-hidden="true"
+                    className={styles.logoCreditsChevron}
+                  />
+                </summary>
+                <ul className={styles.logoCreditsList}>
+                  {logoCredits.map((credit) => (
+                    <li key={credit}>{credit}</li>
+                  ))}
+                </ul>
+              </details>
+            </section>
+          ) : null}
         </div>
       </div>
     </div>

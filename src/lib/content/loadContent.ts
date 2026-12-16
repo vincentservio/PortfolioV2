@@ -247,6 +247,11 @@ export function getSkillGroups(): SkillGroup[] {
   }));
 }
 
+/** Additional technical skills (practices and methods), in their groups, as plain names. */
+export function getAdditionalSkillGroups(): Skills["groups"] {
+  return readContentFile(CONTENT_FILES.skills).additionalGroups ?? [];
+}
+
 /** The attribution and trademark notices for the configured logos, if any. */
 export function getLogoCredits(): string[] {
   return readContentFile(CONTENT_FILES.skills).logoCredits ?? [];

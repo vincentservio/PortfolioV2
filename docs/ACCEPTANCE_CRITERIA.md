@@ -387,3 +387,19 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 | No unintended change           | 7 other routes pixel-identical at 6 viewports; Core Skills card the same size; skill lists the same height; only the credits block grew                   |
 | Fit and print                  | No overflow at 320 and 390 px in five browser projects; containment specs pass; print shows names only                                                    |
 | Release gate                   | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                     |
+
+## REVAMP_06 — Résumé skills expansion and section reorganization
+
+**Status:** implemented, awaiting review (2026-12-15). Report: `docs/reviews/REVAMP_06_REPORT.md`.
+
+| Criterion            | Evidence                                                                                                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Section placement    | Left: Experience, Education, Certifications, Selected projects; right: Technical skills, Additional technical skills, logo credits (`resume-contact.spec.ts`, 1920 × 1080, 1536 × 864, 1440 × 900) |
+| One reading order    | Source order equals visual order on phones (390, 320) and on paper; no CSS reordering (`resume-contact.spec.ts`)                                                                                   |
+| Skills expanded      | 64 technical skills in six groups (five kept, Artificial intelligence & LLMs added), 62 additional skills in seven groups, from `skills.yaml`                                                      |
+| No duplicates        | A skill appears once across both sections, ignoring capitals and spacing; group ids unique (`resume.test.ts`)                                                                                      |
+| Visuals and licenses | Every technical skill has a logo (27) or neutral icon (37); every logo is in `LICENSES.txt`; linked logos link home (`resume.test.ts`)                                                             |
+| Compact credits      | One-sentence summary; all notices in a native disclosure on the page, reached from the footer; keyboard operable (`media-and-logos.spec.ts`)                                                       |
+| Design unchanged     | Same tokens, type, headings and grid; Overview byte-identical at nine sizes; no new dependencies                                                                                                   |
+| Print                | Qualifications, then both skill sections, all names readable; logos and credits left out                                                                                                           |
+| Release gate         | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                                              |

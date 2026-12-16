@@ -2,9 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import {
+  getAdditionalSkillGroups,
   getContactCopy,
   getExperience,
+  getLogoCredits,
   getNavigationCopy,
+  getQualifications,
   getResumeCopy,
   getResumeFile,
   getSkillGroups,
@@ -208,3 +211,129 @@ for (const width of [320, 390, 768, 1024, 1366, 1440, 1920]) {
     }
   });
 }
+
+// REVAMP_06: experience and qualifications on the left, skills on the right,
+// and one reading order (the source order) on every width and on paper.
+const additionalSkillGroups = formatContentForDisplay(getAdditionalSkillGroups());
+const qualifications = getQualifications();
+const LEFT_SECTIONS = [
+  resumeCopy.experienceTitle,
+  ...(qualifications.education.length > 0 ? [resumeCopy.educationTitle] : []),
+  ...(qualifications.certifications.length > 0 ? [resumeCopy.certificationsTitle] : []),
+  resumeCopy.projectsTitle,
+];
+const RIGHT_SECTIONS = [
+  resumeCopy.skillsTitle,
+  ...(additionalSkillGroups.length > 0 ? [resumeCopy.additionalSkillsTitle] : []),
+  ...(getLogoCredits().length > 0 ? [resumeCopy.logoCreditsTitle] : []),
+];
+
+/** Each named résumé region's box, in the order given. */
+async function measureRegions(page: import("@playwright/test").Page, names: string[]) {
+  const boxes = [];
+  for (const name of names) {
+    const box = await page.getByRole("region", { name, exact: true }).boundingBox();
+    if (!box) throw new Error(`The "${name}" section is not rendered`);
+    boxes.push(box);
+  }
+  return boxes;
+}
+
+for (const size of [
+  { width: 1920, height: 1080 },
+  { width: 1536, height: 864 },
+  { width: 1440, height: 900 },
+]) {
+  test(`at ${size.width}×${size.height} qualifications follow experience on the left and skills fill the right`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/resume");
+    const left = await measureRegions(page, LEFT_SECTIONS);
+    const right = await measureRegions(page, RIGHT_SECTIONS);
+    const [experienceBox] = left;
+    const [skillsBox] = right;
+    if (!experienceBox || !skillsBox) throw new Error("The columns are not rendered");
+
+    // Every left section starts at the experience card's left edge, below the one before.
+    for (const [index, box] of left.entries()) {
+      expect(box.x, LEFT_SECTIONS[index]).toBeCloseTo(experienceBox.x, 0);
+      if (index > 0) expect(box.y).toBeGreaterThan(left[index - 1]?.y ?? 0);
+    }
+    // The skills column is to the right of the whole left column, in its own order.
+    const leftEdgeOfRight = Math.min(...right.map((box) => box.x));
+    for (const box of left) expect(box.x + box.width).toBeLessThan(leftEdgeOfRight);
+    for (const [index, box] of right.entries()) {
+      expect(box.x, RIGHT_SECTIONS[index]).toBeCloseTo(skillsBox.x, 0);
+      if (index > 0) expect(box.y).toBeGreaterThan(right[index - 1]?.y ?? 0);
+    }
+    // Both columns start level: no column is pushed down or stretched to match.
+    expect(skillsBox.y).toBeCloseTo(experienceBox.y, -1);
+  });
+}
+
+for (const width of [390, 320]) {
+  test(`on a ${width}px phone the sections follow the reading order`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/resume");
+    const order = [...LEFT_SECTIONS, ...RIGHT_SECTIONS];
+    const boxes = await measureRegions(page, order);
+    for (const [index, box] of boxes.entries()) {
+      if (index > 0) expect(box.y, order[index]).toBeGreaterThan(boxes[index - 1]?.y ?? 0);
+    }
+    // The visual order is the source order, so keyboard and screen readers agree.
+    const headings = await page
+      .getByRole("main")
+      .getByRole("heading", { level: 2 })
+      .allTextContents();
+    expect(headings.filter((heading) => order.includes(heading))).toEqual(order);
+  });
+}
+
+test("additional technical skills list each group's names as plain text", async ({ page }) => {
+  test.skip(additionalSkillGroups.length === 0, "No additional skills are configured");
+  await page.setViewportSize(DESKTOP_WINDOW);
+  await page.goto("/resume");
+  const section = page.getByRole("region", { name: resumeCopy.additionalSkillsTitle, exact: true });
+  for (const group of additionalSkillGroups) {
+    await expect(section.getByRole("heading", { level: 3, name: group.label })).toBeVisible();
+    const list = section.getByRole("list", { name: group.label, exact: true });
+    await expect(list.getByRole("listitem")).toHaveText(group.skills);
+  }
+  // Practices and methods have no logos or icons.
+  await expect(section.locator("img")).toHaveCount(0);
+});
+
+test("the logo credits close the skills column and open with the keyboard", async ({ page }) => {
+  test.skip(getLogoCredits().length === 0, "No logo credits are configured");
+  await page.setViewportSize(DESKTOP_WINDOW);
+  await page.goto("/resume");
+  const credits = page.getByRole("region", { name: resumeCopy.logoCreditsTitle, exact: true });
+  const toggle = credits.getByText(resumeCopy.logoCreditsShowAll);
+  const notices = credits.locator("li");
+  await expect(notices.first()).toBeHidden();
+
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(notices.first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(notices.first()).toBeHidden();
+});
+
+test("the printed résumé lists both skill sections after the qualifications", async ({ page }) => {
+  await page.setViewportSize(DESKTOP_WINDOW);
+  await page.goto("/resume");
+  await page.emulateMedia({ media: "print" });
+  const printedHeadings = await page.evaluate(() =>
+    [...document.querySelectorAll("main h2")]
+      .filter((heading) => heading.getClientRects().length > 0)
+      .map((heading) => heading.textContent),
+  );
+  // The credits notices do not print: the printed résumé shows no logos.
+  expect(printedHeadings).toEqual([...LEFT_SECTIONS, ...RIGHT_SECTIONS.slice(0, -1)]);
+  for (const group of additionalSkillGroups) {
+    for (const skill of group.skills) {
+      await expect(page.getByText(skill, { exact: true }).first()).toBeVisible();
+    }
+  }
+});

@@ -176,6 +176,14 @@ export function createCompletedContent(): TestContent {
         { id: "platform", label: "Platform", skills: ["PostgreSQL", "Docker"] },
         { id: "quality", label: "Quality", skills: ["Playwright"] },
       ],
+      // Practices shown as plain names in their own section (REVAMP_06).
+      additionalGroups: [
+        {
+          id: "practices",
+          label: "Practices",
+          skills: ["Code Reviews", "Test-Driven Development"],
+        },
+      ],
       overview: [
         "TypeScript",
         "React",

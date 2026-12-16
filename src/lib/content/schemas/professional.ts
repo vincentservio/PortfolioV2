@@ -59,13 +59,26 @@ const logoEntry = z.preprocess(
   }),
 );
 
+const skillGroup = z.strictObject({
+  id: identifier,
+  label: requiredText,
+  skills: uniqueTextList.min(1),
+});
+
+/** A skill name compared without case or spacing differences ("Next.js" = "next.js"). */
+function canonicalSkillName(skill: string): string {
+  return skill.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 // Skills are grouped for the résumé. The overview shows a short selection, which
 // must name skills from the groups, so each skill name is written once.
 export const skillsSchema = z
   .strictObject({
-    groups: z
-      .array(z.strictObject({ id: identifier, label: requiredText, skills: uniqueTextList.min(1) }))
-      .min(1),
+    // Technical skills: the technology stack, each with its logo or icon.
+    groups: z.array(skillGroup).min(1),
+    // Optional: Additional technical skills (practices and methods), text only,
+    // in their own résumé section below the technical skills.
+    additionalGroups: z.array(skillGroup).optional(),
     overview: uniqueTextList.min(1),
     // Optional: a technology's own logo beside a skill name on the overview and
     // the résumé, by skill name. The file is public/images/technologies/<file>.svg;
@@ -79,7 +92,7 @@ export const skillsSchema = z
     // under the résumé's skills and linked from the footer.
     logoCredits: uniqueTextList.optional(),
   })
-  .superRefine(({ groups, overview, logos = {}, icons = {} }, context) => {
+  .superRefine(({ groups, additionalGroups = [], overview, logos = {}, icons = {} }, context) => {
     for (const [field, entries] of [
       ["logos", logos],
       ["icons", icons],
@@ -105,22 +118,36 @@ export const skillsSchema = z
       }
     }
     const allSkills = groups.flatMap((group) => group.skills);
-    for (const skill of findDuplicates(allSkills)) {
-      context.addIssue({
-        code: "custom",
-        path: ["groups"],
-        message: `"${skill}" appears in more than one group`,
-      });
+    // Each skill once across both sections, whatever its capitals or spacing.
+    const everySkill = [...allSkills, ...additionalGroups.flatMap((group) => group.skills)];
+    const seen = new Map<string, string>();
+    for (const skill of everySkill) {
+      const earlier = seen.get(canonicalSkillName(skill));
+      if (earlier !== undefined) {
+        context.addIssue({
+          code: "custom",
+          path: ["groups"],
+          message:
+            earlier === skill
+              ? `"${skill}" appears in more than one group`
+              : `"${skill}" appears in more than one group (also as "${earlier}")`,
+        });
+      }
+      seen.set(canonicalSkillName(skill), skill);
     }
-    for (const id of findDuplicates(groups.map((group) => group.id))) {
+    const allGroupIds = [...groups, ...additionalGroups].map((group) => group.id);
+    for (const id of findDuplicates(allGroupIds)) {
       context.addIssue({ code: "custom", path: ["groups"], message: `duplicate id "${id}"` });
     }
+    const additionalSkills = additionalGroups.flatMap((group) => group.skills);
     overview.forEach((skill, index) => {
       if (!allSkills.includes(skill)) {
         context.addIssue({
           code: "custom",
           path: ["overview", index],
-          message: `"${skill}" is not in any group (add it to a group first)`,
+          message: additionalSkills.includes(skill)
+            ? `"${skill}" is an additional skill; the overview shows technical skills (groups) only`
+            : `"${skill}" is not in any group (add it to a group first)`,
         });
       }
     });
@@ -246,8 +273,13 @@ export const resumeCopySchema = z.strictObject({
   achievementsLabel: requiredText,
   technologiesLabel: requiredText,
   credentialLabel: requiredText,
-  // The heading of the logo attribution and trademark notices under the skills.
+  // The heading of the Additional technical skills section (skills.yaml additionalGroups).
+  additionalSkillsTitle: requiredText,
+  // The compact logo credits at the end of the skills column: a heading, one
+  // short sentence, and the control that shows the full notices.
   logoCreditsTitle: requiredText,
+  logoCreditsSummary: requiredText,
+  logoCreditsShowAll: requiredText,
   download: z.strictObject({
     label: requiredText,
     // Shown instead of the download action until a real PDF is configured.

@@ -34,3 +34,17 @@
 .skill {
   min-width: 0;
 }
+
+// A name without a logo slot (Additional technical skills): the same type as a
+// technology's name in TechnologyName, so both sections read alike.
+.textSkill {
+  display: flex;
+  align-items: center;
+
+  // The same row height as a technology with its 20 px logo.
+  min-height: vars.$technologyLogoSize;
+  color: vars.$textPrimary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightTight;
+  overflow-wrap: break-word;
+}

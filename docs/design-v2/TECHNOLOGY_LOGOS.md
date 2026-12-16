@@ -1,8 +1,10 @@
 # Technology logos and icons: sources, licenses and brand rules
 
-**Status (FINAL_REFINEMENT_01, 2026-12-14):** every one of the 33 skills in `content/data/skills.yaml` has a visual
-beside its name: **17 official logos** and **16 neutral concept icons**, configured once and shared by the Overview's
-Core Skills and the résumé. All 6 Core Skills have a logo. Brand pages and policies were re-read on 2026-12-14.
+**Status (REVAMP_06, 2026-12-15):** every one of the 64 technical skills in `content/data/skills.yaml` has a visual
+beside its name: **27 official logos** and **37 neutral concept icons**, configured once and shared by the Overview's
+Core Skills and the résumé. All 6 Core Skills have a logo. The 33 FINAL_REFINEMENT_01 skills were researched on
+2026-12-14; the 31 REVAMP_06 additions on 2026-12-15 ([below](#revamp_06-additions-31-skills)). Additional technical
+skills (practices and methods) are text only and have no logos.
 
 This is a record of what was checked, not legal advice. Brand rules change; re-read them before adding or
 keeping a logo.
@@ -118,6 +120,56 @@ Lucide icons (`lucide-react` 1.74.0, ISC; `database` derives from Feather, MIT),
 | Amplitude                    | `chart-line`         | Press kit: "Check with Amplitude before using our logo on websites"                                                                                                                                   |
 | Web Vitals                   | `gauge`              | A Google initiative with no logo offered for third-party use                                                                                                                                          |
 | WCAG                         | `accessibility`      | A W3C standard; the W3C logo and WCAG conformance badges claim conformance, which would mislead here                                                                                                  |
+
+## REVAMP_06 additions (31 skills)
+
+Researched on 2026-12-15 with the same method: the owner's own trademark or brand page and the artwork's license,
+read separately. Where the terms require permission, are silent with no official file, or conflict, the skill has
+a neutral icon. New files are unmodified downloads; their notices are in `LICENSES.txt` and `logoCredits`.
+
+### Logos added (10)
+
+| Skill          | File                 | Source (official)                                                                  | SHA-256             | Copyright / license                              | Trademark terms relied on                                                                                                                                                                                    |
+| -------------- | -------------------- | ---------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ruby           | `ruby.svg`           | `ruby-lang.org/images/header-ruby-logo.svg` (the logo kit has no SVG)              | `128ab0befae77abb…` | CC BY-SA 2.5, © 2006 Yukihiro Matsumoto          | No usage restrictions published beyond the license                                                                                                                                                           |
+| Rust           | `rust.svg`           | `rust-lang/rust-artwork` `logo/rust-logo-white-outline.svg` (for dark backgrounds) | `c7a5fb03c8c4dded…` | CC BY 4.0, Rust Foundation                       | Rust trademark policy: use that does not appear official or endorsed; most non-commercial uses need no permission                                                                                            |
+| Vue.js         | `vue.svg`            | `vuejs/art` `logo.svg`                                                             | `2367ae20c4a1fe95…` | CC BY-NC-SA 4.0 with conditions, by Evan You     | Explicitly OK "to illustrate professional expertise in portfolios, resumes, and personal websites"                                                                                                           |
+| Webpack        | `webpack.svg`        | `openjs-foundation/artwork` `projects/webpack/webpack-icon-color.svg`              | `40ec5a7e734d9109…` | Not MIT ("not part of the MIT license")          | OpenJS policy: logo as a link to the project home page (**`link: https://webpack.js.org`**). Webpack® registered                                                                                             |
+| Vite           | `vite.svg`           | `vitejs/vite` `docs/public/logo.svg`                                               | `4494223d51e62bc6…` | MIT (VoidZero Inc. and Vite contributors)        | No logo or brand rules published (vite.dev/brand: 404) — judgement call, as FastAPI                                                                                                                          |
+| TanStack Query | `tanstack-query.svg` | `TanStack/query` `media/emblem-light.svg`                                          | `933024a1cd5f312f…` | MIT (Tanner Linsley)                             | No logo or brand rules published (tanstack.com/brand: 404) — judgement call                                                                                                                                  |
+| Express.js     | `express.svg`        | `openjs-foundation/artwork` `projects/express/express-icon-white.svg`              | `1255d3131e1375d3…` | No artwork license; OpenJS policy                | OpenJS policy: link to the home page (**`link: https://expressjs.com`**)                                                                                                                                     |
+| Kubernetes     | `kubernetes.svg`     | `cncf/artwork` `projects/kubernetes/icon/color/kubernetes-icon-color.svg`          | `ff5427cfeeff39e8…` | Under the LF trademark usage guidelines          | LF guidelines: "as a link to the home page of the applicable project" (**`link: https://kubernetes.io`**). Judgement call: CNCF's brand page asks to "check in" before using "our logo" (CNCF's) on websites |
+| Jenkins        | `jenkins.svg`        | `jenkins.io/images/logos/jenkins/jenkins.svg` (jenkins.io/artwork)                 | `5afd00080797a056…` | CC BY-SA 3.0, attribution to the Jenkins project | Trademark policy applies to use as your own brand; Jenkins® notice in credits                                                                                                                                |
+| Vitest         | `vitest.svg`         | `vitest-dev/vitest` `docs/public/logo.svg`                                         | `b2f9ebd9aa52a5c3…` | MIT (VoidZero Inc. and Vitest contributors)      | No logo or brand rules published — judgement call                                                                                                                                                            |
+
+### Neutral icons added (21)
+
+| Skill                       | Icon                  | Why not the technology's logo                                                                                              |
+| --------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Java                        | `braces`              | Oracle's trademark pages refused automated reading (HTTP 403); Oracle licenses the Java logo, so uncertain                 |
+| Sass / SCSS                 | `paintbrush`          | Official files are a wordmark and EPS seals only; the brand page's CC BY-NC-SA notice is ambiguous for the logo            |
+| Zod                         | `list-checks`         | The repository's `logo.svg` embeds a raster image and a DOCTYPE (fails the safety check) and is 45 KB; no clean vector     |
+| Django                      | `globe`               | Use is allowed as a link, but the official logo is a wide wordmark: unreadable at 20 px                                    |
+| Spring Boot                 | `server-cog`          | "Use of any Spring Marks logo is reserved solely for use by Broadcom"                                                      |
+| Google Cloud Platform (GCP) | `cloud-cog`           | Google brand features and product icons need approval through Partner Marketing Hub                                        |
+| Tauri                       | `app-window`          | Conflicting terms: README "Logo: CC-BY-NC-ND", site footer "CC-BY / MIT"; no brand page                                    |
+| Playwright                  | `mouse-pointer-click` | Microsoft: logos "can never be used without an express license"                                                            |
+| PagerDuty                   | `siren`               | Brand guide could not be read (cookie wall); unresolved                                                                    |
+| Optimizely                  | `split`               | Website terms: "you may not make use of the Materials" without authorization; no logo terms                                |
+| OpenAI GPT / ChatGPT        | `message-square-text` | "Don't use the logo without permission or outside OpenAI's terms"                                                          |
+| Anthropic Claude            | `message-square-text` | No public logo-use terms found (press kit is a download with no stated terms)                                              |
+| Google Gemini               | `message-square-text` | Google brand approval required, as GCP                                                                                     |
+| Meta Llama                  | `cpu`                 | Llama license: "No trademark licenses are granted"; no logo terms                                                          |
+| DeepSeek                    | `cpu`                 | No brand or logo terms and no official logo file published                                                                 |
+| Qwen                        | `cpu`                 | No brand or logo terms and no official logo file published                                                                 |
+| Atlassian Rovo              | `bot`                 | Atlassian trademark terms could not be read; attribution logos are for marketing contexts with rules not covering this use |
+| GitHub Copilot              | `code-xml`            | GitHub: no use "without GitHub's prior written permission"; the standalone Copilot icon is retired                         |
+| Cursor                      | `code-xml`            | Brand page offers assets but no usage terms                                                                                |
+| OpenAI Codex                | `square-terminal`     | OpenAI logo terms, as above                                                                                                |
+| Ollama                      | `server`              | No brand terms and no official logo file published (only site assets)                                                      |
+
+Icons are grouped by kind, not by brand: hosted chat models share `message-square-text`, open-weight model families
+`cpu`, coding assistants `code-xml`. They identify nothing on their own; the name beside them does.
 
 ## Before adding or keeping a logo
 

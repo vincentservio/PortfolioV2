@@ -2,7 +2,12 @@
 # résumé. List only technologies you use in real work; no levels, percentages or
 # years. Each skill name appears once, in one group.
 #
-# groups:   shown on the résumé, in order. Add, rename or remove groups freely.
+# groups:   Technical skills: the technology stack, shown on the résumé in order,
+#           each with its logo or icon. Add, rename, reorder or remove groups freely.
+# additionalGroups: optional. Additional technical skills: practices, methods and
+#           supporting tools, shown as plain names in their own résumé section
+#           below the technical skills. Same shape as groups. A skill name may
+#           appear only once across groups and additionalGroups.
 # overview: the short selection for the overview card; each name must also be in a group.
 # logos:    optional. A technology's own logo beside a skill name, on the overview
 #           and the résumé, keyed by the exact skill name, for example:
@@ -20,8 +25,9 @@
 #           (public/images/technologies/icons/<icon>.svg, made with
 #           scripts/generate-technology-icon.ts). A skill with neither shows its
 #           name only.
-# logoCredits: the attribution and trademark notices for those logos, shown under
-#           the résumé's skills and linked from the footer.
+# logoCredits: the attribution and trademark notices for those logos. The résumé
+#           shows a short summary at the end of the skills column, with these in
+#           full one click below it; the footer links there.
 
 groups:
   - id: languages
@@ -33,6 +39,9 @@ groups:
       - SQL
       - HTML5
       - CSS
+      - Java
+      - Ruby
+      - Rust
   - id: frontend
     label: Frontend technologies
     skills:
@@ -42,6 +51,12 @@ groups:
       - Tailwind CSS
       - GraphQL
       - Storybook
+      - Vue.js
+      - Webpack
+      - Vite
+      - Sass / SCSS
+      - TanStack Query
+      - Zod
   - id: backend
     label: Backend and API development
     skills:
@@ -52,6 +67,9 @@ groups:
       - REST APIs
       - PostgreSQL
       - OAuth 2.0
+      - Express.js
+      - Django
+      - Spring Boot
   - id: infrastructure
     label: Cloud and development tools
     skills:
@@ -61,6 +79,10 @@ groups:
       - Buildkite
       - Git
       - GitHub Actions
+      - Google Cloud Platform (GCP)
+      - Kubernetes
+      - Jenkins
+      - Tauri
   - id: testing
     label: Testing, analytics and observability
     skills:
@@ -72,6 +94,111 @@ groups:
       - Amplitude
       - Web Vitals
       - WCAG
+      - Playwright
+      - Vitest
+      - PagerDuty
+      - Optimizely
+  - id: ai
+    label: Artificial intelligence & LLMs
+    skills:
+      - OpenAI GPT / ChatGPT
+      - Anthropic Claude
+      - Google Gemini
+      - Meta Llama
+      - DeepSeek
+      - Qwen
+      - Atlassian Rovo
+      - GitHub Copilot
+      - Cursor
+      - OpenAI Codex
+      - Ollama
+
+# Additional technical skills (REVAMP_06): proposed by the owner, to be confirmed
+# before release (docs/reviews/REVAMP_06_REPORT.md, "Skills requiring owner confirmation").
+additionalGroups:
+  - id: engineering-architecture
+    label: Software engineering & architecture
+    skills:
+      - API Design
+      - Component Architecture
+      - Design Patterns
+      - Object-Oriented Programming
+      - System Design
+      - Separation of Concerns
+      - Modular Architecture
+      - Code Refactoring
+      - SOLID Principles
+      - Technical Documentation
+  - id: frontend-engineering
+    label: Frontend engineering
+    skills:
+      - Responsive Web Design
+      - Design Systems
+      - Frontend Performance Optimization
+      - State Management
+      - Cross-Browser Compatibility
+      - Web Accessibility
+      - Reusable Component Development
+      - Server-Side Rendering
+      - Static Site Generation
+      - Client-Side Rendering
+  - id: quality-testing
+    label: Software quality & testing
+    skills:
+      - Unit Testing
+      - Integration Testing
+      - End-to-End Testing
+      - Regression Testing
+      - Test-Driven Development
+      - Property-Based Testing
+      - Automated Testing
+      - Code Reviews
+      - Debugging & Troubleshooting
+      - Performance Benchmarking
+  - id: devops-delivery
+    label: DevOps & software delivery
+    skills:
+      - CI/CD
+      - Dependency Management
+      - Release Management
+      - Containerization
+      - Version Control
+      - Automated Builds
+      - Environment Configuration
+      - Incident Management
+  - id: ai-engineering
+    label: AI engineering & automation
+    skills:
+      - LLM API Integration
+      - Prompt Engineering
+      - Model Context Protocol (MCP)
+      - AI Agent Workflows
+      - Structured LLM Outputs
+      - Retrieval-Augmented Generation (RAG)
+      - Embeddings
+      - Local LLM Deployment
+      - AI-Assisted Development
+      - Workflow Automation
+      - Human-in-the-Loop Workflows
+      - Multi-Agent Systems
+  - id: product-analytics
+    label: Product analytics & experimentation
+    skills:
+      - A/B Testing
+      - Feature Flags
+      - Event Tracking
+      - Product Analytics
+      - Google AdSense
+      - Error Monitoring
+  - id: project-collaboration
+    label: Project management & collaboration
+    skills:
+      - Atlassian Jira
+      - Atlassian Confluence
+      - Agile / Scrum
+      - Sprint Planning
+      - Technical Requirements Analysis
+      - Cross-Functional Collaboration
 
 overview:
   - TypeScript
@@ -81,7 +208,7 @@ overview:
   - Python
   - GraphQL
 
-# Official logo files whose owners allow this use (REVAMP_04, FINAL_REFINEMENT_01).
+# Official logo files whose owners allow this use (REVAMP_04, FINAL_REFINEMENT_01, REVAMP_06).
 # Docker, AWS, PostgreSQL and the others use a neutral icon instead; the reasons
 # are in docs/design-v2/TECHNOLOGY_LOGOS.md.
 logos:
@@ -90,28 +217,45 @@ logos:
   Python: { file: python, symbol: "™" }
   HTML5: html5
   CSS: css
+  Ruby: ruby
+  Rust: rust
   React: { file: react, link: "https://react.dev" }
   Next.js: nextjs
   Redux: redux
   Tailwind CSS: tailwindcss
   GraphQL: { file: graphql, link: "https://graphql.org" }
   Storybook: storybook
+  Vue.js: vue
+  Webpack: { file: webpack, link: "https://webpack.js.org" }
+  Vite: vite
+  TanStack Query: tanstack-query
   Node.js: { file: nodejs, link: "https://nodejs.org" }
   FastAPI: fastapi
+  Express.js: { file: express, link: "https://expressjs.com" }
   Buildkite: buildkite
   Git: git
+  Kubernetes: { file: kubernetes, link: "https://kubernetes.io" }
+  Jenkins: jenkins
   Jest: { file: jest, link: "https://jestjs.io" }
   Datadog: datadog
+  Vitest: vitest
 
 # Neutral icons (Lucide) for concepts and for brands whose logos are not
 # available for this use: generic symbols, never imitations of a logo.
 icons:
   SQL: database-search
+  Java: braces
   Ruby on Rails: train-track
   LLM APIs: brain-circuit
   REST APIs: network
   PostgreSQL: database
   OAuth 2.0: key-round
+  Sass / SCSS: paintbrush
+  Zod: list-checks
+  Django: globe
+  Spring Boot: server-cog
+  Google Cloud Platform (GCP): cloud-cog
+  Tauri: app-window
   AWS (S3, EC2, Lambda): cloud
   Docker: container
   Infrastructure as Code (IaC): layers
@@ -122,6 +266,20 @@ icons:
   Amplitude: chart-line
   Web Vitals: gauge
   WCAG: accessibility
+  Playwright: mouse-pointer-click
+  PagerDuty: siren
+  Optimizely: split
+  OpenAI GPT / ChatGPT: message-square-text
+  Anthropic Claude: message-square-text
+  Google Gemini: message-square-text
+  Meta Llama: cpu
+  DeepSeek: cpu
+  Qwen: cpu
+  Atlassian Rovo: bot
+  GitHub Copilot: code-xml
+  Cursor: code-xml
+  OpenAI Codex: square-terminal
+  Ollama: server
 
 logoCredits:
   - "Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries."
@@ -137,6 +295,13 @@ logoCredits:
   - '"Python" and the Python logos are trademarks of the Python Software Foundation (PSF). This site is not affiliated with the PSF.'
   - "CSS logo by the CSS-Next Community Group (github.com/CSS-Next/logo.css), dedicated to the public domain (CC0 1.0)."
   - "Datadog and the Datadog logo are trademarks of Datadog, Inc."
-  - "Neutral icons (SQL, PostgreSQL, Docker and others) from Lucide (lucide.dev), ISC License; the database icon derives from Feather, MIT License. They are generic symbols, not the logos of those technologies."
+  - "Ruby logo © 2006 Yukihiro Matsumoto (ruby-lang.org/en/about/logo), licensed under CC BY-SA 2.5 (creativecommons.org/licenses/by-sa/2.5). Unmodified."
+  - "Rust logo © the Rust Foundation (github.com/rust-lang/rust-artwork), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Unmodified. Rust is a trademark of the Rust Foundation."
+  - "Vue logo designed by Evan You (github.com/vuejs/art), licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0) with the project's conditions, which allow it in portfolios. Unmodified."
+  - "Vite and Vitest logos © VoidZero Inc. and contributors (github.com/vitejs/vite, github.com/vitest-dev/vitest), MIT License. TanStack logo © Tanner Linsley (github.com/TanStack/query), MIT License."
+  - "Webpack® is a registered trademark of the OpenJS Foundation; Express is an OpenJS Foundation project. Their logos link to each project's home page under the OpenJS Foundation trademark policy."
+  - "Kubernetes® is a registered trademark of The Linux Foundation; its logo (github.com/cncf/artwork) links to kubernetes.io under the Linux Foundation trademark usage guidelines."
+  - "Jenkins logo by the Jenkins project (jenkins.io), licensed under CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). Unmodified. Jenkins® is a registered trademark of LF Charities Inc."
+  - "Neutral icons (SQL, Java, Docker, the AI tools and others) from Lucide (lucide.dev), ISC License; the database icon derives from Feather, MIT License. They are generic symbols, not the logos of those technologies."
   - "The full license texts are in /images/technologies/LICENSES.txt."
   - "All other names and logos are trademarks of their respective owners. They identify technologies used in this work; no affiliation or endorsement is implied."

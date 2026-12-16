@@ -17,7 +17,8 @@ without the owner's instruction.
 | REVAMP_04           | Responsive refinement                    | Accepted                     |
 | REVAMP_05           | Visual verification and regression QA    | Accepted                     |
 | REVAMP_05.1         | Final performance and release safeguards | Committed (`f603415`)        |
-| FINAL_REFINEMENT_01 | Complete technology logo coverage        | Implemented, awaiting review |
+| FINAL_REFINEMENT_01 | Complete technology logo coverage        | Committed (`0050036`)        |
+| REVAMP_06           | Résumé skills expansion and sections     | Implemented, awaiting review |
 
 ## Gate 0 — Reference inspection (before REVAMP_02)
 
@@ -94,6 +95,14 @@ loads). CI gains a "Dependency audit" job (`pnpm audit`). Report: `docs/reviews/
 Node.js, GraphQL, CSS, Jest and Datadog added after re-reading each owner's terms) and 16 neutral Lucide icons,
 from one shared configuration. No redesign. Sources and reasons: `TECHNOLOGY_LOGOS.md`. Report:
 `docs/reviews/FINAL_REFINEMENT_01_REPORT.md`.
+
+## REVAMP_06 — Résumé skills expansion and section reorganization
+
+**Implemented (2026-12-15), awaiting review.** Education, Certifications and Selected projects move under
+Experience on the left; Technical skills (six groups, 64 skills, each with a logo or neutral icon), a new
+Additional technical skills section (seven groups, text only) and compact logo credits fill the right column.
+Same design, tokens and type; the Overview is unchanged (byte-identical screenshots). Report:
+`docs/reviews/REVAMP_06_REPORT.md`.
 
 ## Tests
 

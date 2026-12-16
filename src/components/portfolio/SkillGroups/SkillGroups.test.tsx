@@ -54,4 +54,21 @@ describe("SkillGroups", () => {
     expect(textOnly?.textContent).toBe("SQL");
     expect(textOnly?.querySelector("img")).toBeNull();
   });
+
+  it("lists names alone in the text variant, in the same group and grid markup", () => {
+    const { container } = render(
+      <SkillGroups
+        variant="text"
+        groups={[
+          { id: "practices", label: "Practices", skills: ["Code Reviews", "System Design"] },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { level: 3, name: "Practices" })).toBeDefined();
+    const items = within(screen.getByRole("list", { name: "Practices" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Code Reviews", "System Design"]);
+    // No logo, icon or empty logo slot: the names start at the column edge.
+    expect(container.querySelector("img, [aria-hidden]")).toBeNull();
+  });
 });

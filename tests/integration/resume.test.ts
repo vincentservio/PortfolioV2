@@ -128,6 +128,60 @@ describe("skillsSchema", () => {
     expect(issues).toContain('"Rust" appears in more than one group');
     expect(issues).toContain('"Go" is not in any group (add it to a group first)');
   });
+
+  // REVAMP_06: Additional technical skills, text only, in their own section.
+  const technical = { id: "languages", label: "Languages", skills: ["Rust", "Next.js"] };
+
+  it("accepts additional groups of practices beside the technical groups", () => {
+    expect(
+      skillIssues({
+        groups: [technical],
+        additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
+        overview: ["Rust"],
+      }),
+    ).toEqual([]);
+  });
+
+  it("rejects a skill in both sections, even with different capitals or spacing", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [
+        { id: "practices", label: "Practices", skills: ["Rust", "NEXT.JS", "Code Reviews"] },
+        { id: "more", label: "More", skills: ["code  reviews"] },
+      ],
+      overview: ["Rust"],
+    });
+
+    expect(issues).toContain('"Rust" appears in more than one group');
+    expect(issues).toContain('"NEXT.JS" appears in more than one group (also as "Next.js")');
+    expect(issues).toContain(
+      '"code  reviews" appears in more than one group (also as "Code Reviews")',
+    );
+  });
+
+  it("rejects a group id used in both sections", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [{ id: "languages", label: "Practices", skills: ["Code Reviews"] }],
+      overview: ["Rust"],
+    });
+    expect(issues).toContain('duplicate id "languages"');
+  });
+
+  it("keeps the overview and logos to technical skills", () => {
+    const issues = skillIssues({
+      groups: [technical],
+      additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
+      overview: ["Code Reviews"],
+      icons: { "Code Reviews": "list-checks" },
+    });
+    expect(issues).toContain(
+      '"Code Reviews" is an additional skill; the overview shows technical skills (groups) only',
+    );
+    expect(issues).toContain(
+      '"Code Reviews" is not in any group (icons are keyed by the exact skill name)',
+    );
+  });
 });
 
 describe("qualificationsSchema", () => {
@@ -311,6 +365,9 @@ describe("technology visuals in the owner's skills (FINAL_REFINEMENT_01)", () =>
     ["GraphQL", "https://graphql.org"],
     ["Node.js", "https://nodejs.org"],
     ["Jest", "https://jestjs.io"],
+    ["Webpack", "https://webpack.js.org"],
+    ["Express.js", "https://expressjs.com"],
+    ["Kubernetes", "https://kubernetes.io"],
   ])("links the %s logo, when it is shown, to %s", (name, homePage) => {
     const skill = resumeSkills.find((candidate) => candidate.name === name);
     if (skill?.kind === "logo") expect(skill.link).toBe(homePage);

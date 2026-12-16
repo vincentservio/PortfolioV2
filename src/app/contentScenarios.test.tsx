@@ -15,7 +15,7 @@ import {
   getResumeCopy,
   getWritingCopy,
 } from "@/lib/content/loadContent";
-import { PRIMARY_NAVIGATION_ROUTES } from "@/lib/content/schemas";
+import { LOGO_CREDITS_ID, PRIMARY_NAVIGATION_ROUTES } from "@/lib/content/schemas";
 
 import {
   createCompletedContent,
@@ -627,6 +627,48 @@ describe("résumé page", () => {
     expect(download.hasAttribute("download")).toBe(true);
     expect(screen.queryByRole("region", { name: resumeCopy.educationTitle })).toBeNull();
     expect(screen.queryByRole("region", { name: resumeCopy.certificationsTitle })).toBeNull();
+  });
+
+  it("shows additional skills as names in their own section after the technical skills", async () => {
+    const { container } = await renderResume(createCompletedContent());
+
+    const section = screen.getByRole("region", { name: resumeCopy.additionalSkillsTitle });
+    const items = within(within(section).getByRole("list", { name: "Practices" })).getAllByRole(
+      "listitem",
+    );
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Code Reviews",
+      "Test-Driven Development",
+    ]);
+    expect(section.querySelector("img")).toBeNull();
+    // Source order: technical skills, additional skills, then the credits.
+    const headings = [...container.querySelectorAll("h2")].map((heading) => heading.textContent);
+    expect(headings.indexOf(resumeCopy.additionalSkillsTitle)).toBe(
+      headings.indexOf(resumeCopy.skillsTitle) + 1,
+    );
+    expect(headings.at(-1)).toBe(resumeCopy.logoCreditsTitle);
+  });
+
+  it("leaves the additional skills section out when none are configured", async () => {
+    const content = createCompletedContent();
+    delete content.skills.additionalGroups;
+    await renderResume(content);
+
+    expect(screen.queryByRole("region", { name: resumeCopy.additionalSkillsTitle })).toBeNull();
+  });
+
+  it("summarises the logo credits and keeps every notice in a disclosure", async () => {
+    const content = createCompletedContent();
+    await renderResume(content);
+
+    const credits = screen.getByRole("region", { name: resumeCopy.logoCreditsTitle });
+    expect(credits.id).toBe(LOGO_CREDITS_ID);
+    expect(within(credits).getByText(resumeCopy.logoCreditsSummary)).toBeDefined();
+    const details = credits.querySelector("details");
+    expect(details?.querySelector("summary")?.textContent).toBe(resumeCopy.logoCreditsShowAll);
+    expect([...(details?.querySelectorAll("li") ?? [])].map((item) => item.textContent)).toEqual(
+      content.skills.logoCredits,
+    );
   });
 
   it("offers no download link without a PDF, and shows the qualifications it has", async () => {

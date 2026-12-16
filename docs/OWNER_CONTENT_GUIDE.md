@@ -323,14 +323,30 @@ positions:
 
 **Edit:** `content/data/skills.yaml`
 
-- `groups` (required): every skill shown on the résumé. Each group needs a unique `id`, a `label` and
-  at least one skill. Each skill can appear in only one group.
-- `overview` (required): the skills to show on the Overview. Each must match a name in `groups`
-  exactly, including capital letters, with no repeats.
+- `groups` (required): the résumé's **Technical skills**, the technologies you work with. Each group needs
+  a unique `id`, a `label` and at least one skill. Each technical skill should have a logo or icon (below).
+- `additionalGroups` (optional): the résumé's **Additional technical skills**, practices, methods and
+  supporting tools, shown as plain names (no logos) in their own section below the technical skills. Same
+  shape as `groups`. Leave it out and the section disappears.
+- `overview` (required): the skills to show on the Overview. Each must match a name in `groups` (not
+  `additionalGroups`) exactly, including capital letters, with no repeats.
 
-There are no optional fields inside a group, but you can add, rename, reorder or remove whole groups.
-When you rename or remove a skill, update both lists (and its `logos` or `icons` entry). Only list technologies you
-really use.
+Each skill name may appear only once across `groups` and `additionalGroups`; the check also catches the
+same name written with different capitals or spacing ("Next.js" and "next.js"). Group `id`s must be unique
+across both lists.
+
+How to change the lists (then run `pnpm content:validate`):
+
+- **Add a skill:** add its name to a group's `skills`. For a technical skill, also give it a `logos` or
+  `icons` entry (a test lists any technical skill without one).
+- **Remove or rename a skill:** change it in its group, and in `overview`, `logos` or `icons` if it is there.
+- **Reorder:** skills and groups appear in the order written; move the lines.
+- **Recategorize:** move the name to another group, or between `groups` and `additionalGroups` (a skill
+  moved to `additionalGroups` must leave `overview`, `logos` and `icons`).
+- **Add a group:** add `id` (lowercase, hyphenated), `label` and `skills` to either list.
+
+The headings "Technical skills" and "Additional technical skills" are in `content/copy/resume.yaml`
+(`skillsTitle`, `additionalSkillsTitle`). Only list skills you really use; there are no levels or years.
 
 ### Technology logos and icons (optional)
 
@@ -343,15 +359,13 @@ Technical skills. Both read the same entry, so it is configured once:
 
 A skill with neither shows its name alone, which is always safe, but every current skill has one.
 
-**Configured now (FINAL_REFINEMENT_01):** 17 logos (JavaScript, TypeScript, Python, HTML5, CSS, React, Next.js,
-Redux, Tailwind CSS, GraphQL, Storybook, Node.js, FastAPI, Buildkite, Git, Jest, Datadog) and 16 neutral icons
-(SQL, Ruby on Rails, LLM APIs, REST APIs, PostgreSQL, OAuth 2.0, AWS, Docker, Infrastructure as Code, GitHub
-Actions, React Testing Library, Cypress, Postman, Amplitude, Web Vitals, WCAG). Sources, licenses and the reason
-for each icon are in [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md).
+**Configured now (REVAMP_06):** all 64 technical skills have one: 27 logos and 37 neutral icons. The
+additional technical skills are names only. Sources, licenses and the reason for each icon are in [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md).
 
 Two logo options come from the owners' rules, not from design:
 
-- `link`: React and GraphQL (LF Projects) and Node.js and Jest (OpenJS Foundation) allow their logo without
+- `link`: React and GraphQL (LF Projects), Kubernetes (Linux Foundation) and Node.js, Jest, Webpack and Express
+  (OpenJS Foundation) allow their logo without
   written permission only **as a link to the project's home page**. Keep their `link` while the logo is shown.
 - `symbol`: the Python logo must always carry **™** (PSF trademark policy). It is drawn small beside the logo.
 
@@ -384,8 +398,9 @@ To add or change a logo:
      - "Example logo by Example Author, licensed under CC BY 3.0."
    ```
 
-   The credits appear in small print under the résumé's Technical skills (not on paper), and the footer shows
-   a "Logo credits" link to them on every page while the list is not empty.
+   The credits close the résumé's skills column (not on paper): a one-sentence summary
+   (`logoCreditsSummary` in `content/copy/resume.yaml`) with every notice under "View full logo credits".
+   The footer shows a "Logo credits" link to them on every page while the list is not empty.
 
 6. **Add its license and notices** to `public/images/technologies/LICENSES.txt`, served next to the
    logos: the full license text for MIT or similar licenses, the credit and license link for CC BY, and
