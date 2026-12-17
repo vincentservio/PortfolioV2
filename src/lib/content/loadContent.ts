@@ -4,6 +4,7 @@ import path from "node:path";
 import { CONTENT_FILES, isPublicFile, PUBLIC_DIRECTORY, readContentFile } from "./contentFiles";
 import { ContentError } from "./parseContent";
 import { containsPlaceholder } from "./placeholders";
+import { type PracticeTopicView, resolvePracticeTopics } from "./practiceTopics";
 import {
   type Article,
   type ArticleTopic,
@@ -292,16 +293,27 @@ export function getSkillCategories(): ResumeCategories<SkillGroup> & {
   };
 }
 
+/** The résumé's Engineering practices: the records, and the topics that arrange them. */
+export interface EngineeringPracticesView {
+  /** Every practice record in its category, for the printed résumé. Empty categories are left out. */
+  categories: PracticeCategory[];
+  /** The topic buttons and their rows, for the screen (REVAMP_07.1). */
+  topics: PracticeTopicView[];
+  /** Always the id of one of the topics. */
+  defaultTopicId: string;
+}
+
 /**
- * The résumé's Engineering practices, in their categories. A category with no
- * practices is left out, so the page never shows an empty one.
+ * The résumé's Engineering practices: the practice records in their categories,
+ * and the topics that present them three groups at a time on screen.
  */
-export function getEngineeringPractices(): ResumeCategories<PracticeCategory> {
-  const { categories, defaultCategory } = readContentFile(CONTENT_FILES.engineeringPractices);
-  const populatedCategories = categories.filter((category) => category.practices.length > 0);
+export function getEngineeringPractices(): EngineeringPracticesView {
+  const content = readContentFile(CONTENT_FILES.engineeringPractices);
+  const topics = resolvePracticeTopics(content);
   return {
-    categories: populatedCategories,
-    defaultCategoryId: chooseDefaultCategory(populatedCategories, defaultCategory),
+    categories: content.categories.filter((category) => category.practices.length > 0),
+    topics,
+    defaultTopicId: chooseDefaultCategory(topics, content.defaultTopic),
   };
 }
 

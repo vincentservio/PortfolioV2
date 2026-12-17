@@ -419,3 +419,32 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 | Print                | Every populated category of both cards prints once (Core stack omitted as a repeat); controls and credits hidden; 4 Letter pages                                            |
 | No unintended change | Overview byte-identical at 12 sizes; no new dependencies                                                                                                                    |
 | Release gate         | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                       |
+
+Note (REVAMP_07.1): the "4 Letter pages" PDF above was captured with screen media, and the print styles also
+had defects (fading panels, dark page canvas, skip link, blank first-page space). Both are corrected below.
+
+## REVAMP_07.1 — Approved "All topics" Engineering practices and print verification
+
+**Status:** visual design accepted after independent review (2026-12-17); keyboard correction REVAMP_07.2 applied (below). Report: `docs/reviews/REVAMP_07_1_REPORT.md`.
+
+| Criterion           | Evidence                                                                                                                                                                                                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Eight direct topics | Two rows of four `aria-pressed` buttons (Highlights, Frontend, Architecture, Testing / DevOps, AI, Analytics, Team) in a labelled group; Highlights first; one activation each; ids drive logic (`practice-topics.spec.ts`, `TopicSwitcher.test.tsx`)                                                          |
+| Stability           | Card, all eight buttons, row boxes, dividers and text starts move ≤ 1 CSS px across every topic and back to Highlights at 390, 768, 1024, 1280 and 1440 px; also with injected longest copy, 200 % text and touch; scroll unchanged; Technical skills untouched (`practice-topics.spec.ts`, geometry attached) |
+| Accessibility       | Inactive topics `visibility: hidden` + `inert` + `aria-hidden` (absent from the accessibility tree); named region; Left/Right, Up/Down by row, Home, End, Tab, Enter, Space; reduced motion removes transitions; axe passes                                                                                    |
+| Content             | All 26 practice records presented once in a category topic; Highlights only reuses records and their wording; validated in the schema (`resume.test.ts`)                                                                                                                                                       |
+| Technical skills    | Tab roles only with the tab list; a named region with the select; focus follows a layout change; 14 px labels at 1280 and 1366 px without clipping                                                                                                                                                             |
+| Résumé introduction | Actions beside the introduction from 1024 px; no unavailable-PDF note on `/resume` (contact keeps it); "Jump to" links below 1024 px, not printed; direct hash loads work                                                                                                                                      |
+| Print               | Real Chromium Letter PDFs from the export with print media (`pnpm qa:resume-print`): white paper, 67 / 67 technologies once, 26 / 26 practices with descriptions and tags, no Highlights, controls, chrome, credits or logos; identical text after changing both selections                                    |
+| Release gate        | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                                                                                                                                                          |
+
+## REVAMP_07.2 — Topic keyboard correction
+
+**Status:** corrected (2026-12-17). Report: `docs/reviews/REVAMP_07_2_REPORT.md`. No visual change.
+
+| Criterion            | Evidence                                                                                                                                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keys move from focus | The arrow keys, Home and End move from the focused topic button, which may differ from the selected one after Tab or Shift+Tab; the reached button is focused and selected (`TopicSwitcher.test.tsx`)                   |
+| Regression first     | Tab → ArrowRight, Shift+Tab → ArrowLeft, ArrowDown and ArrowUp from an unselected button, wraparound and two columns failed before the fix and pass after it, in jsdom and in three engines (`practice-topics.spec.ts`) |
+| Unchanged behaviour  | Enter and Space stay native; Home, End, four and two columns and wraparound use the existing `gridKeyboard` helper; `selectedId` alone decides the shown topic; no new state, hook or DOM measurement                   |
+| No visual change     | Résumé, Overview and contact screenshots byte-identical before and after the correction; topic geometry stability unchanged                                                                                             |

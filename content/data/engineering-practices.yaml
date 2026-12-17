@@ -1,12 +1,16 @@
-# Engineering practices: the résumé's second sidebar card (REVAMP_07). How you
-# work, grouped into categories; one category is shown at a time. Technologies
-# themselves stay in skills.yaml.
+# Engineering practices: the résumé's second sidebar card (REVAMP_07, REVAMP_07.1).
+# How you work. Technologies themselves stay in skills.yaml. The file has two
+# parts:
 #
-# defaultCategory: the category selected when the page opens (a category id).
-#                  If it has no practices, the first category that has some is used.
-# categories:      shown in this order. A category with no practices is not shown.
-#   id, label:     a kebab-case id and the label shown in the category list.
-#   icon:          a line icon beside the label (names: docs/OWNER_CONTENT_GUIDE.md,
+# categories: the practice records, the complete inventory. The printed résumé
+#             lists every one, under its category, exactly as written here.
+# topics:     how the screen presents those records: eight topic buttons, each
+#             showing three groups. A group only refers to records by id; it
+#             never adds a practice or new wording.
+#
+# categories:      in print order. A category with no practices is not printed.
+#   id, label:     a kebab-case id and the category's printed label.
+#   icon:          a line icon (names: docs/OWNER_CONTENT_GUIDE.md,
 #                  "Engineering practices").
 #   practices:     the notes in this category, in order:
 #     id:          kebab-case, unique in this file.
@@ -22,8 +26,6 @@
 # enlarging it. Practices without a description are listed by the owner
 # (REVAMP_06) and still need the owner's confirmation and wording
 # (docs/reviews/REVAMP_07_REPORT.md, "Professional claims requiring owner confirmation").
-
-defaultCategory: frontend-ui
 
 categories:
   - id: architecture
@@ -202,4 +204,149 @@ categories:
           - Code reviews
       - id: technical-documentation
         title: Technical documentation
+        icon: file-text
+
+# The topic buttons, two rows of four in this order, and what each one shows
+# (REVAMP_07.1). The records above stay the source; a topic only arranges them.
+#
+# defaultTopic:    the topic shown when the page opens (a topic id).
+# topics:
+#   id:            kebab-case, unique. Logic uses the id, never the label.
+#   label:         the short text on the button.
+#   name:          the full name, read by screen readers for the button and the
+#                  rows. It must contain the label (speech users say what they see).
+#   category:      the category whose practices this topic shows. Every practice
+#                  must appear in exactly one category topic, in one of its groups.
+#                  A topic without a category is a curated view (Highlights): it
+#                  repeats practices from their own topics and adds none.
+#   groups:        exactly three rows:
+#     practices:   the practice ids the row shows. In a category topic the row
+#                  takes the first practice's title, every description, and the
+#                  other titles and all tags as its supporting terms.
+#     title:       curated topics only: the row's heading.
+#     summary:     curated topics only, optional: a passage copied from one of the
+#                  practices' descriptions (checked). Without it, the row shows
+#                  the practices' descriptions.
+#     illustration: the line drawing beside the row: switch, trace, layers,
+#                  window, chart (complete drawings), or focus, orbit, frame,
+#                  which frame the row's icon.
+#     icon:        the icon inside a focus, orbit or frame drawing.
+
+defaultTopic: highlights
+
+topics:
+  - id: highlights
+    label: Highlights
+    name: Highlights
+    groups:
+      - practices: [release-management]
+        title: Feature ownership
+        summary: Led the implementation and release of Dark Mode.
+        illustration: switch
+      - practices: [error-monitoring]
+        title: Production debugging
+        illustration: trace
+      - practices: [reusable-components]
+        title: Component reuse
+        illustration: layers
+
+  - id: frontend
+    label: Frontend
+    name: Frontend UI
+    category: frontend-ui
+    groups:
+      - practices: [reusable-components]
+        illustration: window
+      - practices: [web-accessibility]
+        illustration: focus
+        icon: accessibility
+      - practices: [frontend-performance]
+        illustration: orbit
+        icon: gauge
+
+  - id: architecture
+    label: Architecture
+    name: Architecture
+    category: architecture
+    groups:
+      - practices: [component-architecture]
+        illustration: layers
+      - practices: [api-design]
+        illustration: frame
+        icon: braces
+      - practices: [code-refactoring, object-oriented-programming]
+        illustration: orbit
+        icon: refresh-cw
+
+  - id: testing
+    label: Testing
+    name: Quality & testing
+    category: quality-testing
+    groups:
+      - practices: [unit-testing, test-driven-development]
+        illustration: focus
+        icon: shield-check
+      - practices: [end-to-end-testing]
+        illustration: frame
+        icon: list-checks
+      - practices: [debugging, performance-benchmarking]
+        illustration: trace
+
+  - id: devops
+    label: DevOps
+    name: DevOps
+    category: devops
+    groups:
+      - practices: [release-management]
+        illustration: orbit
+        icon: git-merge
+      - practices: [environment-configuration]
+        illustration: frame
+        icon: server
+      - practices: [incident-management]
+        illustration: focus
+        icon: activity
+
+  - id: ai
+    label: AI
+    name: AI & automation
+    category: ai-automation
+    groups:
+      - practices: [llm-api-integration, ai-assisted-development]
+        illustration: frame
+        icon: terminal
+      - practices: [ai-agent-workflows]
+        illustration: trace
+      - practices: [retrieval-augmented-generation, local-llm-deployment]
+        illustration: focus
+        icon: database
+
+  - id: analytics
+    label: Analytics
+    name: Product analytics
+    category: product-analytics
+    groups:
+      - practices: [event-tracking]
+        illustration: chart
+      - practices: [error-monitoring]
+        illustration: orbit
+        icon: bell-ring
+      - practices: [ab-testing]
+        illustration: frame
+        icon: split
+
+  - id: team
+    label: Team
+    # "Collaboration" alone would not contain the visible "Team" (WCAG 2.5.3).
+    name: Team collaboration
+    category: collaboration
+    groups:
+      - practices: [cross-functional-collaboration]
+        illustration: orbit
+        icon: users
+      - practices: [agile-scrum]
+        illustration: focus
+        icon: git-pull-request
+      - practices: [technical-documentation]
+        illustration: frame
         icon: file-text

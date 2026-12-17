@@ -19,7 +19,8 @@ See `docs/ARCHITECTURE.md`, `docs/adr/0001-static-first-rendering.md` and `docs/
   and `children` over boolean-flag configuration. Do not wrap native elements without adding behavior.
 - Colocate files: `Name/Name.tsx`, `Name.module.scss`, `Name.test.tsx`. Use named exports and no `index.ts`.
 - Update `docs/COMPONENT_INVENTORY.md` when you add a component, and add its variants to the dev-only preview (`src/app/preview/page.dev.tsx`).
-- Reuse the existing primitives (Button, ButtonLink, IconButton, Card, Tag, StatusBadge, SectionHeading, PageHeader, Container, BentoGrid, Tabs, CategoryBrowser) before writing new markup. Tab lists share `src/lib/tabKeyboard.ts`.
+- Reuse the existing primitives (Button, ButtonLink, IconButton, Card, Tag, StatusBadge, SectionHeading, PageHeader, Container, BentoGrid, Tabs, CategoryBrowser, TopicSwitcher) before writing new markup. Tab lists share `src/lib/tabKeyboard.ts`;
+  button grids share `src/lib/gridKeyboard.ts`.
 - Use named `variant` props, never boolean style flags. Accept `className` only for page placement, and never `style`.
 - Navigation labels and order come only from `content/copy/navigation.yaml`. Primary routes come only from `PRIMARY_NAVIGATION_ROUTES` (`src/lib/content/schemas/routes.ts`). Never duplicate either.
 - Every link destination follows `src/lib/destinations.ts`: internal paths, `https:` or `mailto:` only.

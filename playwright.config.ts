@@ -14,6 +14,7 @@ const DESKTOP_ONLY_FILES = [
   "demos.spec.ts",
   "writing.spec.ts",
   "resume-contact.spec.ts",
+  "practice-topics.spec.ts",
   "layout-refinement.spec.ts",
 ];
 const isCI = Boolean(process.env.CI);

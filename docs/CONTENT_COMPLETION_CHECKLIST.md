@@ -81,7 +81,9 @@ ScriptBoard is `projects[0]` (`slug: clipboard-security-sanitizer`).
 - [ ] **Engineering practices (REVAMP_07):** every practice, description and tag in
       `content/data/engineering-practices.yaml` is true and something you can discuss; descriptions match
       `experience.yaml`. Work through "Professional claims requiring owner confirmation" in
-      [reviews/REVAMP_07_REPORT.md](reviews/REVAMP_07_REPORT.md).
+      [reviews/REVAMP_07_REPORT.md](reviews/REVAMP_07_REPORT.md). The Highlights titles and
+      summary (REVAMP_07.1) and the proposals in [reviews/REVAMP_07_1_REPORT.md](reviews/REVAMP_07_1_REPORT.md)
+      also need your approval.
 - [ ] **Contact:** each link in `content/data/socials.yaml` (GitHub, LinkedIn, email) opens the right
       destination while signed out.
 - [ ] **ScriptBoard feature previews** (`projects[0].showcase`): only App UI and Sanitizer are

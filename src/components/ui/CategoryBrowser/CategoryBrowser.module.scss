@@ -1,17 +1,17 @@
 @use "@/styles/vars" as vars;
 @use "@/styles/mixins" as mixins;
 
-// The icons are drawn at 16 px (ResumeIcon). The longest single word of a
-// category label ("Collaboration") needs about 88 px at $fontSizeSm, so the
-// category list adapts to the browser's own width, in rem so that a larger
-// text size moves every step earlier. Narrower than $iconsMinWidth the
-// decorative icons go first (the desktop sidebar up to about 1600 px); narrower
-// than $smallLabelsMaxWidth (the 1280 px sidebar) the labels step down to
-// $fontSizeXs; narrower than $listMinWidth (reached only with enlarged text)
-// the select replaces the list, as on phones. A word is never broken or cut off.
+// The icons are drawn at 16 px (ResumeIcon). The category list adapts to the
+// browser's own width, in rem so that a larger text size moves every step
+// earlier. Narrower than $iconsMinWidth the decorative icons go first (the
+// desktop sidebar up to about 1600 px); narrower than $listMinWidth (reached
+// only with enlarged text) the select replaces the list, as on phones. Labels
+// stay at $fontSizeSm everywhere and wrap between words when they need to: the
+// longest single word ("Languages", about 70 px) fits the narrowest list, in the
+// 1280 px sidebar (REVAMP_07.1; it used to step down to $fontSizeXs there). A
+// word is never broken or cut off.
 $iconSize: 16px;
 $iconsMinWidth: 25.625rem; // 410 px at the default text size
-$smallLabelsMaxWidth: 20rem; // 320 px
 $listMinWidth: 18rem; // 288 px
 
 // REVAMP_07: categories beside the selected panel, under a hairline that
@@ -130,10 +130,6 @@ $listMinWidth: 18rem; // 288 px
 
 .tabLabel {
   min-width: 0;
-
-  @container (max-width: #{$smallLabelsMaxWidth}) {
-    font-size: vars.$fontSizeXs;
-  }
 }
 
 // The select, with the selected category's icon on its left and a chevron on its
@@ -240,9 +236,13 @@ $selectIconSpace: calc(#{vars.$spacingMd} + #{$iconSize} + #{vars.$spacingSm});
     animation: none;
   }
 
-  // Every category prints, hidden or not, each under its label.
+  // Every category prints, hidden or not, each under its label. A panel shown
+  // only for print would start its fade again and be captured at opacity 0
+  // (REVAMP_07.1: the "faint" or missing categories in the printed PDF), so print
+  // has no animation. A long category may break across pages; its label stays
+  // with its first row.
   @media print {
-    break-inside: avoid;
+    animation: none;
 
     &[hidden] {
       display: block;
@@ -268,5 +268,6 @@ $selectIconSpace: calc(#{vars.$spacingMd} + #{$iconSize} + #{vars.$spacingSm});
     margin-bottom: vars.$spacingXs;
     font-size: vars.$fontSizeSm;
     font-weight: vars.$fontWeightSemibold;
+    break-after: avoid;
   }
 }

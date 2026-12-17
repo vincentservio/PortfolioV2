@@ -77,6 +77,25 @@ $categorySelectedBackground: rgba($info, 0.1);
 $tagCompactBackground: rgba($info, 0.1);
 $tagCompactBorder: rgba($info, 0.28);
 
+// Engineering practices topics (REVAMP_07.1): a quiet blue tint under a hovered
+// topic button, and a cyan tint with a fine cyan outline under the selected one.
+$topicHoverBackground: rgba($info, 0.07);
+$topicSelectedBackground: rgba($cyan, 0.1);
+$topicSelectedBorder: rgba($cyan, 0.32);
+
+// Practice illustrations (REVAMP_07.1): understated blue line drawings with one
+// cyan accent, over a faint dot grid. $illustrationPaper is the card surface, so a
+// filled shape hides the lines behind it; $illustrationMask is any opaque color
+// (a CSS mask reads only its alpha).
+$illustrationLine: $info;
+$illustrationLineSoft: rgba($info, 0.78);
+$illustrationLineFaint: rgba($info, 0.55);
+$illustrationAccent: $cyan;
+$illustrationAccentFill: rgba($cyan, 0.16);
+$illustrationGrid: rgba($info, 0.4);
+$illustrationPaper: $surface;
+$illustrationMask: $dark;
+
 // Shadows (use sparingly: only the illustration window and raised cards have one)
 $shadowSmall: 0 1px 2px $shadowColor;
 $shadowMedium: 0 4px 16px $shadowColor;

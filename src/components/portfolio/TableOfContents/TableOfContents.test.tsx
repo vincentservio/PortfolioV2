@@ -23,6 +23,25 @@ describe("TableOfContents", () => {
     ]);
   });
 
+  it("offers a compact row with the same links and landmark", () => {
+    render(
+      <TableOfContents
+        variant="row"
+        title="Jump to"
+        entries={[
+          { id: "experience", label: "Experience" },
+          { id: "skills", label: "Skills" },
+        ]}
+      />,
+    );
+
+    const navigation = screen.getByRole("navigation", { name: "Jump to" });
+    expect([...navigation.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+      "#experience",
+      "#skills",
+    ]);
+  });
+
   it("renders nothing when there are no sections", () => {
     const { container } = render(<TableOfContents title="On this page" entries={[]} />);
 

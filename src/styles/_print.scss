@@ -10,8 +10,11 @@
     margin: 16mm;
   }
 
-  // "html body" outranks the screen rules for body in globals.scss, which come later.
-  html,
+  // ":root" and "html body" outrank the screen rules for html and body in
+  // globals.scss, which come later. (A plain "html" tied with them and lost: the
+  // root's black background then filled the page margins and the space after
+  // the content, REVAMP_07.1.)
+  :root,
   html body {
     background: vars.$printBackground;
     color: vars.$printText;

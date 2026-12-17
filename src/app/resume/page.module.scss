@@ -18,6 +18,31 @@
   grid-template-columns: minmax(0, 1fr);
   gap: vars.$spacingLg;
   padding-bottom: vars.$spacing2xl;
+
+  @media print {
+    padding-bottom: 0;
+  }
+
+  // REVAMP_07.1: on desktop the actions sit beside the introduction, so the
+  // experience starts higher; the space after the header shrinks to match.
+  @media (min-width: vars.$desktop) {
+    --page-header-padding-end: #{vars.$spacingSm};
+  }
+}
+
+// The introduction and its actions: stacked on phones and tablets; from $desktop
+// the actions take the room to the right of the introduction (which is at most
+// 60ch wide), level with its last line.
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: vars.$spacingXl;
+    align-items: end;
+  }
 }
 
 .actions {
@@ -26,7 +51,26 @@
   gap: vars.$spacingMd;
   align-items: center;
 
+  @media (min-width: vars.$desktop) {
+    justify-content: flex-end;
+    padding-bottom: var(--page-header-padding-end);
+  }
+
   // Download and contact actions mean nothing on paper.
+  @media print {
+    display: none;
+  }
+}
+
+// In-page links, below $desktop only: from there the sidebar is beside or right
+// under the experience, and main shows enough of the page. Never printed.
+.jumpLinks {
+  margin-top: calc(#{vars.$spacingSm} - #{vars.$spacingLg});
+
+  @media (min-width: vars.$desktop) {
+    display: none;
+  }
+
   @media print {
     display: none;
   }
@@ -64,9 +108,11 @@
   }
 }
 
-// A hairline between the document's sections, in place of separate cards.
+// A hairline between the document's sections, in place of separate cards. A
+// section reached by an in-page link stops a little below the window's top edge.
 .documentSection {
   min-width: 0;
+  scroll-margin-top: vars.$spacingMd;
 
   & + & {
     padding-top: vars.$spacingXl;
@@ -118,11 +164,18 @@
   --card-padding-inline: #{vars.$spacingMd};
 
   min-width: 0;
+  scroll-margin-top: vars.$spacingMd;
 
   @media print {
     padding: 0;
     border: 0;
   }
+}
+
+// Engineering practices (REVAMP_07.1): the topic buttons follow the heading
+// closely, as in the approved reference; the last row ends the card.
+.practicesCard {
+  --section-heading-spacing: #{vars.$spacingSm};
 }
 
 .projects {

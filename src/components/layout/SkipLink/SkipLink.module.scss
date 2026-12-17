@@ -18,4 +18,9 @@
   &:focus {
     transform: none;
   }
+
+  // A fixed element repeats on every printed page; paper has nothing to skip.
+  @media print {
+    display: none;
+  }
 }

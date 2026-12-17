@@ -15,8 +15,15 @@
   padding-left: vars.$spacingMd;
   border-left: 2px solid vars.$border;
 
+  // On paper a position is an ordinary block: Chromium can overlap the rows of a
+  // grid that breaks across two pages (REVAMP_07.1: the technologies were printed
+  // over the last accomplishment).
   @media print {
-    break-inside: avoid;
+    display: block;
+
+    & > * + * {
+      margin-top: vars.$spacingSm;
+    }
   }
 }
 
@@ -27,6 +34,12 @@
   flex-wrap: wrap;
   gap: vars.$spacingXs vars.$spacingMd;
   align-items: baseline;
+
+  // On paper a long position may continue on the next page (REVAMP_07.1: keeping
+  // each one whole left most of the first page blank), but never right after its title.
+  @media print {
+    break-after: avoid;
+  }
 }
 
 .role {
@@ -66,6 +79,13 @@
   padding-left: vars.$spacingLg;
   color: vars.$textSecondary;
   line-height: vars.$lineHeightRelaxed;
+
+  // A single accomplishment is never split across two pages.
+  @media print {
+    li {
+      break-inside: avoid;
+    }
+  }
 }
 
 .technologies {

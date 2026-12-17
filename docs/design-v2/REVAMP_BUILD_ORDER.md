@@ -113,6 +113,14 @@ side below it from 1024 px, stacked below. Technical skills and Engineering prac
 `content/data/engineering-practices.yaml`; Core stack references existing skills. Overview unchanged. Report:
 `docs/reviews/REVAMP_07_REPORT.md`.
 
+## REVAMP_07.1 — All topics Engineering practices and print verification
+
+**Implemented (2026-12-17), awaiting review.** Engineering practices becomes eight direct topic buttons (two
+rows of four) over three illustrated rows per topic, from a YAML mapping onto the unchanged practice records;
+switching never moves the card (shared subgrid rows). Technical skills keeps its browser, with ARIA roles that
+follow the displayed control and 14 px labels. Compact résumé introduction, "Jump to" links below 1024 px, and
+corrected print (real PDF verified). Report: `docs/reviews/REVAMP_07_1_REPORT.md`.
+
 ## Tests
 
 **Must stay unchanged (functional):** navigation (`app-shell`, `navigation.test`, `PrimaryNavigation.test`),

@@ -209,10 +209,11 @@ export function createCompletedContent(): TestContent {
       icons: Object.fromEntries(SYNTHETIC_ICONS),
       logoCredits: ["Synthetic logo credit for tests: the shapes above are not real logos."],
     },
-    // Synthetic practice notes (REVAMP_07): one with a description and tags, one
-    // with neither, and an empty category that the résumé must leave out.
+    // Synthetic practice records (REVAMP_07): with and without a description and
+    // tags, and an empty category that the résumé must leave out. The topics
+    // (REVAMP_07.1) arrange them three groups at a time: a curated topic, a
+    // category topic that combines two records in one group, and a plain one.
     engineeringPractices: {
-      defaultCategory: "delivery",
       categories: [
         {
           id: "craft",
@@ -227,6 +228,8 @@ export function createCompletedContent(): TestContent {
               tags: ["Synthetic tag one", "Synthetic tag two"],
             },
             { id: "synthetic-review", title: "Synthetic review" },
+            { id: "synthetic-pairing", title: "Synthetic pairing", tags: ["Synthetic tag three"] },
+            { id: "synthetic-mentoring", title: "Synthetic mentoring" },
           ],
         },
         {
@@ -239,9 +242,68 @@ export function createCompletedContent(): TestContent {
               title: "Synthetic release",
               description: "Another synthetic description for tests.",
             },
+            {
+              id: "synthetic-monitoring",
+              title: "Synthetic monitoring",
+              description:
+                "A third synthetic description, longer than the others so that it wraps.",
+            },
+            { id: "synthetic-rollback", title: "Synthetic rollback" },
           ],
         },
         { id: "planned", label: "Planned", icon: "timer", practices: [] },
+      ],
+      defaultTopic: "delivery",
+      topics: [
+        {
+          id: "highlights",
+          label: "Highlights",
+          name: "Highlights",
+          groups: [
+            {
+              practices: ["synthetic-testing"],
+              title: "Synthetic highlight",
+              summary: "Synthetic description for tests",
+              illustration: "switch",
+            },
+            {
+              practices: ["synthetic-release"],
+              title: "Second synthetic highlight",
+              illustration: "trace",
+            },
+            {
+              practices: ["synthetic-monitoring"],
+              title: "Third synthetic highlight",
+              illustration: "layers",
+            },
+          ],
+        },
+        {
+          id: "craft",
+          label: "Craft",
+          name: "Synthetic craft",
+          category: "craft",
+          groups: [
+            {
+              practices: ["synthetic-testing", "synthetic-review"],
+              illustration: "focus",
+              icon: "shield-check",
+            },
+            { practices: ["synthetic-pairing"], illustration: "window" },
+            { practices: ["synthetic-mentoring"], illustration: "orbit", icon: "users" },
+          ],
+        },
+        {
+          id: "delivery",
+          label: "Delivery",
+          name: "Delivery",
+          category: "delivery",
+          groups: [
+            { practices: ["synthetic-release"], illustration: "chart" },
+            { practices: ["synthetic-monitoring"], illustration: "frame", icon: "bell-ring" },
+            { practices: ["synthetic-rollback"], illustration: "trace" },
+          ],
+        },
       ],
     },
     // Four positions and five projects: more than the overview selects.

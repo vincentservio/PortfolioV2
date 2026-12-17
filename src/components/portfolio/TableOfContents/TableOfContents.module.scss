@@ -33,3 +33,36 @@
     color: vars.$cyan;
   }
 }
+
+// The row variant (REVAMP_07.1): no box, the title and the links on one line that
+// wraps naturally. Each link keeps the full touch height and some width around
+// its text; it is cyan, as links are elsewhere.
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 vars.$spacingSm;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .title {
+    margin-bottom: 0;
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .link {
+    padding-inline: vars.$spacingSm;
+    border-radius: vars.$radiusSmall;
+    color: vars.$cyan;
+    font-weight: vars.$fontWeightMedium;
+
+    &:hover {
+      color: vars.$cyanHover;
+    }
+  }
+}

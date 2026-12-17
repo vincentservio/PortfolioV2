@@ -321,9 +321,11 @@ positions:
 
 ## 5. Technical skills and engineering practices
 
-The résumé's sidebar has two cards (REVAMP_07). Each shows **one category at a time**: a list of categories
-on the left (a drop-down on phones) and the selected category's content on the right. On paper every
-category prints. Nothing about the cards is in React code: you change them in YAML.
+The résumé's sidebar has two cards. Technical skills (REVAMP_07) shows **one category at a time**: a list
+of categories on the left (a drop-down on phones) and the selected category's technologies on the right.
+Engineering practices (REVAMP_07.1) shows **one topic at a time**: eight topic buttons above three
+illustrated rows. On paper every category of both cards prints. Nothing about the cards is in React code:
+you change them in YAML.
 
 | Card                  | File                                      | Holds                                       |
 | --------------------- | ----------------------------------------- | ------------------------------------------- |
@@ -331,7 +333,9 @@ category prints. Nothing about the cards is in React code: you change them in YA
 | Engineering practices | `content/data/engineering-practices.yaml` | How you work: short notes with related tags |
 
 The card headings and screen-reader labels are in `content/copy/resume.yaml` (`skillsTitle`,
-`practicesTitle`, `skillsCategoriesLabel`, `practicesCategoriesLabel`, `practiceTagsLabel`).
+`practicesTitle`, `skillsCategoriesLabel`, `practicesCategoriesLabel` (the name of the group of topic
+buttons), `practiceTagsLabel`). The in-page links under the résumé introduction on phones and tablets
+("Jump to") take their labels from `jumpLinks` in the same file.
 
 After every change run `pnpm content:validate`. It names the file, the field and the problem.
 
@@ -396,23 +400,56 @@ How to:
 
 ### Engineering practices (`content/data/engineering-practices.yaml`)
 
-- `defaultCategory` (required): the category selected when the page opens. If that category has no
-  practices yet, the first category that has some is selected instead.
-- `categories` (required): in order. Each needs a unique `id`, a `label`, an `icon` and a `practices` list.
-  A category with an empty list (`practices: []`) is **not shown**, so you can prepare one before it is ready.
+Since REVAMP_07.1 the file has two parts:
+
+- **`categories`: the practice records.** This is the complete list of how you work. The printed résumé
+  shows every record, once, under its category, exactly as written.
+- **`topics`: how the screen presents those records.** The card shows eight topic buttons in two rows of
+  four; each topic shows three rows, each with a small line drawing. A topic only **refers** to records by
+  their `id`; it never adds a practice or new wording.
+
+#### The records (`categories`)
+
+- `categories` (required): in print order. Each needs a unique `id`, a `label` (its printed heading), an
+  `icon` and a `practices` list. A category with an empty list (`practices: []`) is **not printed**.
 - Each practice:
-  - `id` (required): lowercase, hyphenated, unique in the file.
+  - `id` (required): lowercase, hyphenated, unique in the file. Topics refer to it.
   - `title` (required): the practice, in a few words.
-  - `icon` (optional): a small line icon beside the title.
+  - `icon` (optional): a small line icon kept with the record. Not displayed at present: the screen
+    shows the topic drawings instead, and paper leaves icons out.
   - `description` (optional): **how you applied it, in about 10–22 words, from real work.** Never invent
     responsibilities, scale, results or ownership. Leave it out until you can write it truthfully; the
-    note then shows its title (and tags) only.
-  - `tags` (optional): 2–4 related practices, shown as small labels. A tag may not repeat the practice's own
-    title or another tag in the same practice (checked without regard to capitals or spacing).
+    practice then shows its title (and tags) only.
+  - `tags` (optional): 2–4 related practices. A tag may not repeat the practice's own title or another tag
+    in the same practice (checked without regard to capitals or spacing).
+
+#### The topics (`topics`)
+
+- `defaultTopic` (required): the topic shown when the page opens (a topic `id`).
+- Each topic, in button order (the first four make the top row):
+  - `id` (required): lowercase, hyphenated, unique. The site uses the id, never the label.
+  - `label` (required): the short text on the button ("AI").
+  - `name` (required): the full name screen readers hear for the button and the rows ("AI & automation").
+    It **must contain the label**, so someone using speech control can say what they see; this is why
+    the Team button's name is "Team collaboration".
+  - `category` (optional): the category whose records this topic shows. **Every record must appear in
+    exactly one category topic**; the check names any record that is missing or listed twice.
+    A topic without a `category` is a **curated view** (Highlights): it repeats records that already
+    appear in their own topic and adds none.
+  - `groups` (required): **exactly three** rows. Each:
+    - `practices`: the record ids the row shows (one, or a few related ones).
+    - In a category topic the row's heading is the first record's title, its text is every record's
+      description, and its blue line of terms is the other records' titles followed by every tag. So nothing
+      a record says is lost when records share a row. `title` and `summary` are not allowed here.
+    - In a curated topic: `title` (required) is the row's heading; `summary` (optional) must be a passage
+      **copied from one of the records' descriptions** (the check compares the words, ignoring capitals
+      and the closing full stop). Without a summary the row shows the records' descriptions. No terms.
+    - `illustration`: the drawing: `switch` (moon and switch), `trace` (a branching trace), `layers`
+      (stacked surfaces), `window` (an application window), `chart` (bars) are complete drawings;
+      `focus` (corner marks), `orbit` (a dashed orbit) and `frame` (a window frame) draw a frame around
+      an `icon`, which they then require. The others take no icon.
 
 ```yaml
-defaultCategory: frontend-ui
-
 categories:
   - id: frontend-ui
     label: Frontend UI
@@ -420,39 +457,64 @@ categories:
     practices:
       - id: reusable-components
         title: Reusable component development
-        icon: layers
         description: Designed hundreds of reusable UI components and drove their adoption across engineering teams, reducing duplicate development effort.
         tags:
           - Design systems
-          - State management
-      - id: api-design
-        title: API design
-        icon: network
-  - id: product-analytics
-    label: Product analytics
-    icon: chart-column
-    practices: []
+      - id: web-accessibility
+        title: Web accessibility
+      - id: frontend-performance
+        title: Frontend performance optimization
+
+defaultTopic: highlights
+
+topics:
+  - id: highlights
+    label: Highlights
+    name: Highlights
+    groups:
+      - practices: [reusable-components]
+        title: Component reuse
+        summary: Designed hundreds of reusable UI components
+        illustration: layers
+      # … two more groups
+  - id: frontend
+    label: Frontend
+    name: Frontend UI
+    category: frontend-ui
+    groups:
+      - practices: [reusable-components]
+        illustration: window
+      - practices: [web-accessibility]
+        illustration: focus
+        icon: accessibility
+      - practices: [frontend-performance]
+        illustration: orbit
+        icon: gauge
 ```
 
 How to:
 
-- **Add a practice:** add a block under its category's `practices` with a new `id` and a `title`; add a
-  `description` only when it describes real work.
-- **Edit a description:** change the `description` line. Keep it about how you applied the practice, in
-  your own words, and keep it consistent with `content/data/experience.yaml`.
-- **Add supporting tags:** add a `tags` list of 2–4 related practices. Do not add tags just to fill space.
-- **Change category order:** move whole category blocks.
-- **Change the default category:** set `defaultCategory` to another category `id`.
+- **Add a practice:** add a record under its category's `practices` with a new `id` and a `title` (and a
+  `description` only when it describes real work). Then add its id to one group of that category's
+  topic, alone or next to a related record. The check fails until you do.
+- **Edit a description or tags:** change the record. Every topic and the printed résumé follow.
+- **Move records between rows:** move ids between the groups of the same topic. Keep three groups.
+- **Change the Highlights:** edit the `highlights` groups: pick records by id, give each row a short
+  title, and optionally a passage of the record's own description as its summary.
+- **Change the default topic:** set `defaultTopic` to another topic `id`.
+- **Rename a button:** change `label` and keep `name` containing it.
+
+Keep the topics' layout in mind: eight topics fill two rows of four buttons on every screen size.
 
 ### Icon names
 
-Categories and practices use these line icons (Lucide drawings, decorative only). Any other name is rejected:
+Categories, practices and the topic drawings use these line icons (Lucide drawings, decorative only). Any other name is rejected:
 
-`accessibility`, `activity`, `bell`, `blocks`, `bot`, `boxes`, `brain-circuit`, `braces`, `bug`,
+`accessibility`, `activity`, `bell`, `bell-ring`, `blocks`, `bot`, `boxes`, `brain-circuit`, `braces`, `bug`,
 `chart-column`, `clipboard-list`, `cloud`, `code-xml`, `component`, `database`, `file-text`,
-`flask-conical`, `gauge`, `infinity`, `layers`, `list-checks`, `messages-square`, `monitor`, `network`,
+`flask-conical`, `gauge`, `git-merge`, `git-pull-request`, `infinity`, `layers`, `list-checks`, `messages-square`, `monitor`, `network`,
 `refresh-cw`, `rocket`, `route`, `search-code`, `server`, `settings`, `shield-check`, `siren`,
-`sparkles`, `split`, `timer`, `users`, `workflow`.
+`sparkles`, `split`, `terminal`, `timer`, `users`, `workflow`.
 
 A new name is a small code change (`RESUME_ICONS` in `src/lib/content/schemas/professional.ts` and the
 drawing in `src/components/portfolio/ResumeIcon/ResumeIcon.tsx`). These icons are separate from the

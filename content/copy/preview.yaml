@@ -12,6 +12,7 @@ sections:
   labels: Tags and status badges
   headings: Section headings
   grid: Bento grid
+  practiceRows: Practice rows and drawings
 
 buttons:
   primary: Primary action
@@ -50,6 +51,15 @@ sectionHeading:
   title: Section heading
   description: Optional supporting text for a section.
   action: Section action
+
+# One synthetic practice row (REVAMP_07.1), shown once with each drawing.
+practiceRow:
+  title: Synthetic practice
+  summary: Placeholder summary that wraps onto a second line in a narrow column.
+  terms:
+    - First term
+    - Second term
+  termsLabel: Related practices
 
 gridCells:
   - Wide cell

@@ -7,12 +7,14 @@ import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
 import {
   checkResumeFile,
   chooseDefaultCategory,
+  CONTENT_FILES,
   getEngineeringPractices,
   getLogoCredits,
   getOverviewSkills,
   getSkillCategories,
   getSkillGroups,
   getTechnologies,
+  readContentFile,
 } from "@/lib/content/loadContent";
 import { ContentError } from "@/lib/content/parseContent";
 import { findContentReferenceErrors } from "@/lib/content/releaseChecks";
@@ -202,41 +204,110 @@ describe("engineeringPracticesSchema", () => {
     description: "Synthetic description.",
     tags: ["Integration testing", "Automated testing"],
   };
-  const category = { id: "quality", label: "Quality", icon: "shield-check", practices: [practice] };
+  const otherPractices = [
+    { id: "api-design", title: "API design" },
+    { id: "code-review", title: "Code review", description: "Reviewed synthetic code daily." },
+    { id: "pairing", title: "Pairing", description: "Paired on synthetic features." },
+  ];
+  const category = {
+    id: "quality",
+    label: "Quality",
+    icon: "shield-check",
+    practices: [practice, ...otherPractices],
+  };
+  // One category topic that presents each practice once, three groups.
+  const categoryTopic = {
+    id: "quality",
+    label: "Quality",
+    name: "Quality",
+    category: "quality",
+    groups: [
+      { practices: ["unit-testing"], illustration: "focus", icon: "shield-check" },
+      { practices: ["api-design"], illustration: "trace" },
+      { practices: ["code-review", "pairing"], illustration: "chart" },
+    ],
+  };
+  // A curated topic: its own titles, and passages of the records' descriptions.
+  const curatedTopic = {
+    id: "highlights",
+    label: "Highlights",
+    name: "Highlights",
+    groups: [
+      {
+        practices: ["unit-testing"],
+        title: "Testing",
+        summary: "synthetic description",
+        illustration: "switch",
+      },
+      { practices: ["code-review", "api-design"], title: "Reviews", illustration: "layers" },
+      {
+        practices: ["pairing"],
+        title: "Pairing",
+        summary: "Paired on synthetic features",
+        illustration: "window",
+      },
+    ],
+  };
+
+  /** Valid content, with any top-level field replaced. */
+  function practicesContent(overrides: object = {}) {
+    return {
+      categories: [category],
+      defaultTopic: "quality",
+      topics: [categoryTopic],
+      ...overrides,
+    };
+  }
+
+  /** Valid content whose only topic has its first group replaced. */
+  function withFirstGroup(group: object, topic: object = categoryTopic) {
+    const base = topic as typeof categoryTopic;
+    return practicesContent({
+      topics: [{ ...base, groups: [group, ...base.groups.slice(1)] }],
+      defaultTopic: base.id,
+    });
+  }
 
   it("accepts practices with or without a description, icon and tags, and empty categories", () => {
     expect(
-      practiceIssues({
-        defaultCategory: "quality",
-        categories: [
-          { ...category, practices: [practice, { id: "api-design", title: "API design" }] },
-          { id: "planned", label: "Planned", icon: "timer", practices: [] },
-        ],
-      }),
+      practiceIssues(
+        practicesContent({
+          categories: [category, { id: "planned", label: "Planned", icon: "timer", practices: [] }],
+          topics: [curatedTopic, categoryTopic],
+        }),
+      ),
     ).toEqual([]);
   });
 
-  it("rejects duplicate category and practice ids and an unknown default category", () => {
-    const issues = practiceIssues({
-      defaultCategory: "delivery",
-      categories: [category, { ...category }],
-    });
+  it("rejects duplicate category, practice and topic ids and an unknown default topic", () => {
+    const issues = practiceIssues(
+      practicesContent({
+        categories: [category, { ...category }],
+        topics: [categoryTopic, { ...categoryTopic }],
+        defaultTopic: "delivery",
+      }),
+    );
 
     expect(issues).toContain('duplicate id "quality"');
     expect(issues).toContain('duplicate practice id "unit-testing"');
-    expect(issues).toContain('"delivery" is not a category id (use one of: quality, quality)');
+    expect(issues).toContain('duplicate topic id "quality"');
+    expect(issues).toContain('"delivery" is not a topic id (use one of: quality, quality)');
   });
 
   it("rejects a tag that repeats its title or another tag, whatever the capitals", () => {
-    const issues = practiceIssues({
-      defaultCategory: "quality",
-      categories: [
-        {
-          ...category,
-          practices: [{ ...practice, tags: ["unit  Testing", "Mocks", "mocks"] }],
-        },
-      ],
-    });
+    const issues = practiceIssues(
+      practicesContent({
+        categories: [
+          {
+            ...category,
+            practices: [
+              { ...practice, tags: ["unit  Testing", "Mocks", "mocks"] },
+              ...otherPractices,
+            ],
+          },
+        ],
+      }),
+    );
 
     expect(issues).toContain('"unit  Testing" repeats the practice\'s own title');
     expect(issues).toContain('"mocks" appears more than once in this practice');
@@ -253,15 +324,156 @@ describe("engineeringPracticesSchema", () => {
       "must be one of the icon names listed in docs/OWNER_CONTENT_GUIDE.md",
     ],
   ])("rejects a practice with %s", (_description, overrides, message) => {
-    const issues = practiceIssues({
-      defaultCategory: "quality",
-      categories: [{ ...category, practices: [{ ...practice, ...overrides }] }],
-    });
+    const issues = practiceIssues(
+      practicesContent({
+        categories: [
+          { ...category, practices: [{ ...practice, ...overrides }, ...otherPractices] },
+        ],
+      }),
+    );
     expect(issues.some((issue) => issue.includes(message))).toBe(true);
+  });
+
+  it("requires every practice in exactly one category topic, from its own category", () => {
+    const missing = practiceIssues(
+      practicesContent({
+        topics: [
+          {
+            ...categoryTopic,
+            groups: [categoryTopic.groups[0], categoryTopic.groups[1], categoryTopic.groups[1]],
+          },
+        ],
+      }),
+    );
+    expect(missing).toContain('practice "code-review" is not in any category topic');
+    expect(missing).toContain('practice "api-design" appears in more than one group of this topic');
+
+    const twice = practiceIssues(
+      practicesContent({ topics: [categoryTopic, { ...categoryTopic, id: "again" }] }),
+    );
+    expect(twice).toContain(
+      'practice "unit-testing" is in 2 category topics (it must be in exactly one)',
+    );
+
+    const elsewhere = practiceIssues(
+      practicesContent({
+        categories: [
+          { ...category, practices: [practice, otherPractices[0]] },
+          { id: "team", label: "Team", icon: "users", practices: [otherPractices[1]] },
+        ],
+      }),
+    );
+    expect(elsewhere).toContain('"code-review" belongs to the "team" category, not "quality"');
+  });
+
+  it.each([
+    [
+      "an unknown practice",
+      { practices: ["unit-testing", "unknown"], illustration: "trace" },
+      '"unknown" is not a practice id',
+    ],
+    [
+      "a practice listed twice",
+      { practices: ["unit-testing", "unit-testing"], illustration: "trace" },
+      '"unit-testing" is listed twice',
+    ],
+    [
+      "a framing drawing without an icon",
+      { practices: ["unit-testing"], illustration: "orbit" },
+      'the "orbit" drawing frames an icon; add one',
+    ],
+    [
+      "a complete drawing with an icon",
+      { practices: ["unit-testing"], illustration: "chart", icon: "bug" },
+      'the "chart" drawing has no icon; remove it',
+    ],
+    [
+      "its own title",
+      { practices: ["unit-testing"], title: "Testing", illustration: "trace" },
+      "a category topic shows the practices' own wording; remove title",
+    ],
+    [
+      "its own summary",
+      { practices: ["unit-testing"], summary: "Synthetic description", illustration: "trace" },
+      "a category topic shows the practices' own wording; remove summary",
+    ],
+  ])("rejects a category topic's group with %s", (_description, group, message) => {
+    expect(practiceIssues(withFirstGroup(group))).toContain(message);
+  });
+
+  it("rejects a group whose terms would repeat, whatever the capitals", () => {
+    const issues = practiceIssues(
+      practicesContent({
+        categories: [
+          { ...category, practices: [{ ...practice, tags: ["API design"] }, ...otherPractices] },
+        ],
+        topics: [
+          {
+            ...categoryTopic,
+            groups: [
+              { practices: ["unit-testing", "api-design"], illustration: "trace" },
+              { practices: ["code-review"], illustration: "trace" },
+              categoryTopic.groups[2],
+            ],
+          },
+        ],
+      }),
+    );
+    expect(issues).toContain('"api design" would be shown twice in this group');
+  });
+
+  it.each([
+    [
+      "no title",
+      { practices: ["unit-testing"], illustration: "switch" },
+      "a curated topic's group needs a title",
+    ],
+    [
+      "a summary that is not a passage of the records",
+      {
+        practices: ["unit-testing"],
+        title: "Testing",
+        summary: "Led everything.",
+        illustration: "switch",
+      },
+      "must be a passage of one of these practices' descriptions",
+    ],
+    [
+      "nothing to summarise",
+      { practices: ["api-design"], title: "APIs", illustration: "switch" },
+      "none of these practices has a description to show",
+    ],
+  ])("rejects a curated topic's group with %s", (_description, group, message) => {
+    const issues = practiceIssues(
+      practicesContent({
+        topics: [
+          categoryTopic,
+          { ...curatedTopic, groups: [group, ...curatedTopic.groups.slice(1)] },
+        ],
+      }),
+    );
+    expect(issues).toContain(message);
+  });
+
+  it("rejects an unknown category, a group count other than three and a name without its label", () => {
+    const issues = practiceIssues(
+      practicesContent({
+        topics: [
+          categoryTopic,
+          { ...curatedTopic, category: "unknown" },
+          { ...curatedTopic, id: "short", groups: curatedTopic.groups.slice(0, 2) },
+          { ...curatedTopic, id: "team", label: "Team", name: "Collaboration" },
+        ],
+      }),
+    );
+
+    expect(issues).toContain('"unknown" is not a category id');
+    expect(issues).toContain("must have exactly 3 groups");
+    expect(issues).toContain('"Collaboration" must contain the button label "Team"');
   });
 });
 
-describe("résumé categories", () => {
+describe("résumé categories and topics", () => {
   it("chooses the preferred default category, or the first one when it is not shown", () => {
     const categories = [{ id: "architecture" }, { id: "frontend-ui" }];
 
@@ -269,27 +481,51 @@ describe("résumé categories", () => {
     expect(chooseDefaultCategory(categories, "planned")).toBe("architecture");
   });
 
-  it("starts each of the owner's cards on one of its own categories, with no empty category", () => {
-    for (const { categories, defaultCategoryId } of [
-      getSkillCategories(),
-      getEngineeringPractices(),
-    ]) {
-      expect(categories.map((category) => category.id)).toContain(defaultCategoryId);
-    }
-    for (const category of getEngineeringPractices().categories) {
+  it("starts each of the owner's cards on one of its own categories or topics, none empty", () => {
+    const skills = getSkillCategories();
+    expect(skills.categories.map((category) => category.id)).toContain(skills.defaultCategoryId);
+    const practices = getEngineeringPractices();
+    expect(practices.topics.map((topic) => topic.id)).toContain(practices.defaultTopicId);
+    for (const category of practices.categories) {
       expect(category.practices).not.toEqual([]);
     }
   });
 
-  it("references Core stack skills from their own groups, with the same visuals", () => {
-    const { categories, coreStackId } = getSkillCategories();
-    const coreStack = categories.find((category) => category.id === coreStackId);
-    const groupSkills = new Map(
-      getSkillGroups().flatMap((group) => group.skills.map((skill) => [skill.name, skill])),
+  it("presents every one of the owner's practice records in exactly one category topic", () => {
+    const content = readContentFile(CONTENT_FILES.engineeringPractices);
+    const recordIds = content.categories.flatMap((category) =>
+      category.practices.map((practice) => practice.id),
     );
+    const presentedIds = content.topics
+      .filter((topic) => topic.category !== undefined)
+      .flatMap((topic) => topic.groups.flatMap((group) => group.practices));
 
-    expect(coreStack?.skills.length).toBeGreaterThan(0);
-    for (const skill of coreStack?.skills ?? []) expect(groupSkills.get(skill.name)).toEqual(skill);
+    expect([...presentedIds].sort()).toEqual([...recordIds].sort());
+    // Highlights only repeats records presented elsewhere.
+    for (const topic of content.topics.filter((candidate) => candidate.category === undefined)) {
+      for (const id of topic.groups.flatMap((group) => group.practices)) {
+        expect(recordIds).toContain(id);
+      }
+    }
+  });
+
+  it("keeps every record's title, description and tags in its category topic", () => {
+    const content = readContentFile(CONTENT_FILES.engineeringPractices);
+    const { topics } = getEngineeringPractices();
+    for (const category of content.categories) {
+      const topic = topics.find(
+        (candidate) =>
+          content.topics.find((source) => source.id === candidate.id)?.category === category.id,
+      );
+      const shownText = (topic?.groups ?? [])
+        .flatMap((group) => [group.title, group.summary ?? "", ...group.terms])
+        .join("\n");
+      for (const record of category.practices) {
+        expect(shownText).toContain(record.title);
+        if (record.description) expect(shownText).toContain(record.description);
+        for (const tag of record.tags ?? []) expect(shownText).toContain(tag);
+      }
+    }
   });
 });
 

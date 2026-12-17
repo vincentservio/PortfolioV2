@@ -1,0 +1,19 @@
+@use "@/styles/vars" as vars;
+
+// Paper only (REVAMP_07.1): the screen shows the same records through the topics.
+.catalog {
+  display: none;
+
+  @media print {
+    display: grid;
+    gap: vars.$spacingMd;
+  }
+}
+
+// A category's label stays with its first practice.
+.label {
+  margin-bottom: vars.$spacingXs;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightSemibold;
+  break-after: avoid;
+}

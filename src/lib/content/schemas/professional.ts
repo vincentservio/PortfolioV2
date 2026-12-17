@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAllowedExternalUrl } from "@/lib/destinations";
 
 import { containsPlaceholder } from "../placeholders";
+import { listGroupTerms } from "../practiceTopics";
 import {
   claimFields,
   findDuplicates,
@@ -67,6 +68,7 @@ export const RESUME_ICONS = [
   "accessibility",
   "activity",
   "bell",
+  "bell-ring",
   "blocks",
   "bot",
   "boxes",
@@ -82,6 +84,8 @@ export const RESUME_ICONS = [
   "file-text",
   "flask-conical",
   "gauge",
+  "git-merge",
+  "git-pull-request",
   "infinity",
   "layers",
   "list-checks",
@@ -98,6 +102,7 @@ export const RESUME_ICONS = [
   "siren",
   "sparkles",
   "split",
+  "terminal",
   "timer",
   "users",
   "workflow",
@@ -267,23 +272,240 @@ const practiceSchema = z
     });
   });
 
-// The résumé's Engineering practices card: practice notes in categories, one
-// category shown at a time. A category with no practices is not shown.
+// A category of practice records, as the print and the topics read them.
+const practiceCategorySchema = z.strictObject({
+  id: identifier,
+  label: requiredText,
+  icon: resumeIcon,
+  practices: z.array(practiceSchema),
+});
+
+/**
+ * The line drawings beside a practice topic row (REVAMP_07.1). "focus", "orbit"
+ * and "frame" draw a frame around the row's icon; the others are complete drawings.
+ */
+export const PRACTICE_ILLUSTRATIONS = [
+  "switch",
+  "trace",
+  "layers",
+  "window",
+  "chart",
+  "focus",
+  "orbit",
+  "frame",
+] as const;
+const FRAMED_ILLUSTRATIONS: readonly string[] = ["focus", "orbit", "frame"];
+
+/** Every topic shows exactly this many groups: the approved design has three rows. */
+export const PRACTICE_TOPIC_GROUPS = 3;
+
+// One row of a topic: the practices it presents (by id) and its drawing. In a
+// category topic the row shows the practices' own titles, descriptions and tags;
+// only a curated topic (no category) gives a row its own title, and its summary
+// may only be a passage of a referenced description, never new wording.
+const practiceGroupSchema = z
+  .strictObject({
+    practices: z.array(identifier).min(1),
+    title: requiredText.optional(),
+    summary: requiredText.optional(),
+    illustration: z.enum(PRACTICE_ILLUSTRATIONS),
+    icon: resumeIcon.optional(),
+  })
+  .superRefine(({ practices, illustration, icon }, context) => {
+    for (const id of findDuplicates(practices)) {
+      context.addIssue({
+        code: "custom",
+        path: ["practices"],
+        message: `"${id}" is listed twice`,
+      });
+    }
+    const isFramed = FRAMED_ILLUSTRATIONS.includes(illustration);
+    if (isFramed && !icon) {
+      context.addIssue({
+        code: "custom",
+        path: ["icon"],
+        message: `the "${illustration}" drawing frames an icon; add one`,
+      });
+    }
+    if (!isFramed && icon) {
+      context.addIssue({
+        code: "custom",
+        path: ["icon"],
+        message: `the "${illustration}" drawing has no icon; remove it`,
+      });
+    }
+  });
+
+// One topic button and its rows. The name is the button's full accessible name
+// and the name of the rows' region; it must contain the visible label, so speech
+// users can say what they see (WCAG 2.5.3 Label in Name).
+const practiceTopicSchema = z
+  .strictObject({
+    id: identifier,
+    label: requiredText,
+    name: requiredText,
+    // The category whose practices the topic presents. Without one, the topic is
+    // a curated view (Highlights) of practices that also appear in their own topic.
+    category: identifier.optional(),
+    groups: z
+      .array(practiceGroupSchema)
+      .length(PRACTICE_TOPIC_GROUPS, `must have exactly ${PRACTICE_TOPIC_GROUPS} groups`),
+  })
+  .superRefine(({ label, name }, context) => {
+    if (!canonicalText(name).includes(canonicalText(label))) {
+      context.addIssue({
+        code: "custom",
+        path: ["name"],
+        message: `"${name}" must contain the button label "${label}"`,
+      });
+    }
+  });
+
+/** The words of a description, ignoring capitals and a closing full stop. */
+function comparableSentence(text: string): string {
+  return canonicalText(text).replace(/[.!]$/, "");
+}
+
+/**
+ * Checks the topics against the practice records: every reference is a real
+ * practice of the topic's category, every practice is in exactly one category
+ * topic, and a curated topic only reuses the records' own wording.
+ */
+function checkPracticeTopics(
+  { categories, topics }: { categories: PracticeCategory[]; topics: PracticeTopic[] },
+  context: z.RefinementCtx,
+) {
+  const practices = new Map(
+    categories.flatMap((category) =>
+      category.practices.map((practice) => [practice.id, { practice, categoryId: category.id }]),
+    ),
+  );
+  const categoryIds = categories.map((category) => category.id);
+  const topicCountByPractice = new Map<string, number>();
+
+  topics.forEach((topic, topicIndex) => {
+    const topicPath = ["topics", topicIndex];
+    const isCurated = topic.category === undefined;
+    if (topic.category !== undefined && !categoryIds.includes(topic.category)) {
+      context.addIssue({
+        code: "custom",
+        path: [...topicPath, "category"],
+        message: `"${topic.category}" is not a category id`,
+      });
+    }
+    const referencedIds = topic.groups.flatMap((group) => group.practices);
+    for (const id of new Set(findDuplicates(referencedIds))) {
+      context.addIssue({
+        code: "custom",
+        path: topicPath,
+        message: `practice "${id}" appears in more than one group of this topic`,
+      });
+    }
+
+    topic.groups.forEach((group, groupIndex) => {
+      const groupPath = [...topicPath, "groups", groupIndex];
+      const records: Practice[] = [];
+      for (const id of group.practices) {
+        const found = practices.get(id);
+        if (!found) {
+          context.addIssue({
+            code: "custom",
+            path: [...groupPath, "practices"],
+            message: `"${id}" is not a practice id`,
+          });
+          continue;
+        }
+        records.push(found.practice);
+        if (isCurated) continue;
+        topicCountByPractice.set(id, (topicCountByPractice.get(id) ?? 0) + 1);
+        if (found.categoryId !== topic.category) {
+          context.addIssue({
+            code: "custom",
+            path: [...groupPath, "practices"],
+            message: `"${id}" belongs to the "${found.categoryId}" category, not "${topic.category}"`,
+          });
+        }
+      }
+
+      if (!isCurated) {
+        for (const field of ["title", "summary"] as const) {
+          if (group[field] !== undefined) {
+            context.addIssue({
+              code: "custom",
+              path: [...groupPath, field],
+              message: `a category topic shows the practices' own wording; remove ${field}`,
+            });
+          }
+        }
+        const terms = listGroupTerms(records);
+        for (const term of new Set(findDuplicates(terms.map(canonicalText)))) {
+          context.addIssue({
+            code: "custom",
+            path: groupPath,
+            message: `"${term}" would be shown twice in this group`,
+          });
+        }
+        return;
+      }
+
+      if (group.title === undefined) {
+        context.addIssue({
+          code: "custom",
+          path: [...groupPath, "title"],
+          message: "a curated topic's group needs a title",
+        });
+      }
+      const descriptions = records.flatMap((record) =>
+        record.description ? [record.description] : [],
+      );
+      if (group.summary === undefined && records.length > 0 && descriptions.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: [...groupPath, "summary"],
+          message: "none of these practices has a description to show",
+        });
+      }
+      if (
+        group.summary !== undefined &&
+        !descriptions.some((description) =>
+          comparableSentence(description).includes(comparableSentence(group.summary ?? "")),
+        )
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: [...groupPath, "summary"],
+          message: "must be a passage of one of these practices' descriptions",
+        });
+      }
+    });
+  });
+
+  for (const id of practices.keys()) {
+    const count = topicCountByPractice.get(id) ?? 0;
+    if (count !== 1) {
+      context.addIssue({
+        code: "custom",
+        path: ["topics"],
+        message:
+          count === 0
+            ? `practice "${id}" is not in any category topic`
+            : `practice "${id}" is in ${count} category topics (it must be in exactly one)`,
+      });
+    }
+  }
+}
+
+// The résumé's Engineering practices card. The categories hold the practice
+// records: the complete inventory, which prints as is. The topics only arrange
+// those records for the screen, three groups per topic button (REVAMP_07.1).
 export const engineeringPracticesSchema = z
   .strictObject({
-    defaultCategory: identifier,
-    categories: z
-      .array(
-        z.strictObject({
-          id: identifier,
-          label: requiredText,
-          icon: resumeIcon,
-          practices: z.array(practiceSchema),
-        }),
-      )
-      .min(1),
+    categories: z.array(practiceCategorySchema).min(1),
+    // The topic selected when the page opens (a topic id).
+    defaultTopic: identifier,
+    topics: z.array(practiceTopicSchema).min(1),
   })
-  .superRefine(({ defaultCategory, categories }, context) => {
+  .superRefine(({ categories, defaultTopic, topics }, context) => {
     const categoryIds = categories.map((category) => category.id);
     for (const id of findDuplicates(categoryIds)) {
       context.addIssue({ code: "custom", path: ["categories"], message: `duplicate id "${id}"` });
@@ -298,7 +520,18 @@ export const engineeringPracticesSchema = z
         message: `duplicate practice id "${id}"`,
       });
     }
-    checkDefaultCategory(defaultCategory, categoryIds, context);
+    const topicIds = topics.map((topic) => topic.id);
+    for (const id of findDuplicates(topicIds)) {
+      context.addIssue({ code: "custom", path: ["topics"], message: `duplicate topic id "${id}"` });
+    }
+    if (!topicIds.includes(defaultTopic)) {
+      context.addIssue({
+        code: "custom",
+        path: ["defaultTopic"],
+        message: `"${defaultTopic}" is not a topic id (use one of: ${topicIds.join(", ")})`,
+      });
+    }
+    checkPracticeTopics({ categories, topics }, context);
   });
 
 // A month as YYYY-MM, or a [PLACEHOLDER: …] marker until the real date is known.
@@ -399,6 +632,14 @@ export const qualificationsSchema = z.strictObject({
 
 export const resumeCopySchema = z.strictObject({
   title: requiredText,
+  // The in-page links under the introduction below $desktop (REVAMP_07.1).
+  jumpLinks: z.strictObject({
+    title: requiredText,
+    experience: requiredText,
+    skills: requiredText,
+    practices: requiredText,
+    projects: requiredText,
+  }),
   experienceTitle: requiredText,
   skillsTitle: requiredText,
   educationTitle: requiredText,
@@ -409,7 +650,8 @@ export const resumeCopySchema = z.strictObject({
   credentialLabel: requiredText,
   // The Engineering practices card (content/data/engineering-practices.yaml).
   practicesTitle: requiredText,
-  // The accessible names of each card's category list and of its select on phones.
+  // The accessible names of the skills category list (and its select on phones),
+  // and of the group of practices topic buttons.
   skillsCategoriesLabel: requiredText,
   practicesCategoriesLabel: requiredText,
   // The accessible name of the small labels under a practice note.
@@ -444,8 +686,10 @@ export const contactCopySchema = z.strictObject({
 export type Experience = z.infer<typeof experienceSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
 export type EngineeringPractices = z.infer<typeof engineeringPracticesSchema>;
-export type PracticeCategory = EngineeringPractices["categories"][number];
-export type Practice = PracticeCategory["practices"][number];
+export type PracticeCategory = z.infer<typeof practiceCategorySchema>;
+export type Practice = z.infer<typeof practiceSchema>;
+export type PracticeTopic = z.infer<typeof practiceTopicSchema>;
+export type PracticeIllustration = (typeof PRACTICE_ILLUSTRATIONS)[number];
 export type ResumeIcon = (typeof RESUME_ICONS)[number];
 export type Qualifications = z.infer<typeof qualificationsSchema>;
 export type ResumeCopy = z.infer<typeof resumeCopySchema>;

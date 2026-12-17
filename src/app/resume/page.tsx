@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ExperienceDetails } from "@/components/portfolio/ExperienceDetails/ExperienceDetails";
-import { PracticeNotes } from "@/components/portfolio/PracticeNotes/PracticeNotes";
+import { PracticeCatalog } from "@/components/portfolio/PracticeCatalog/PracticeCatalog";
+import { PracticeGroup } from "@/components/portfolio/PracticeGroup/PracticeGroup";
 import { QualificationList } from "@/components/portfolio/QualificationList/QualificationList";
 import { ResumeDownload } from "@/components/portfolio/ResumeDownload/ResumeDownload";
 import { ResumeIcon } from "@/components/portfolio/ResumeIcon/ResumeIcon";
+import { TableOfContents } from "@/components/portfolio/TableOfContents/TableOfContents";
 import { TechnologyList } from "@/components/portfolio/TechnologyList/TechnologyList";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
 import { Card } from "@/components/ui/Card/Card";
@@ -14,6 +16,7 @@ import { CategoryBrowser } from "@/components/ui/CategoryBrowser/CategoryBrowser
 import { PageHeader } from "@/components/ui/PageHeader/PageHeader";
 import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge/StatusBadge";
+import { TopicSwitcher } from "@/components/ui/TopicSwitcher/TopicSwitcher";
 import {
   getCommonCopy,
   getEngineeringPractices,
@@ -29,8 +32,15 @@ import {
 import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
 import { getProjectPath, LOGO_CREDITS_ID } from "@/lib/content/schemas";
+import { joinClassNames } from "@/lib/joinClassNames";
 
 import styles from "./page.module.scss";
+
+// Stable section ids: the in-page links (and anyone's bookmark) point at them.
+const EXPERIENCE_SECTION_ID = "experience";
+const SKILLS_SECTION_ID = "skills";
+const PRACTICES_SECTION_ID = "practices";
+const PROJECTS_SECTION_ID = "projects";
 
 const EXPERIENCE_HEADING_ID = "resume-experience";
 const SKILLS_HEADING_ID = "resume-skills";
@@ -66,27 +76,47 @@ export default function ResumePage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader
-        sectionLabel={copy.title}
-        title={profile.name}
-        description={profile.introduction}
-        eyebrow={
-          <StatusBadge tone={profile.availability.isOpenToOpportunities ? "success" : "neutral"}>
-            {profile.availability.label}
-          </StatusBadge>
-        }
-      />
-
-      <div className={styles.actions}>
-        <ResumeDownload
-          href={resumeFile}
-          label={copy.download.label}
-          unavailableMessage={copy.download.unavailable}
+      {/* The introduction, with its actions beside it where the window has room. */}
+      <div className={styles.intro}>
+        <PageHeader
+          sectionLabel={copy.title}
+          title={profile.name}
+          description={profile.introduction}
+          eyebrow={
+            <StatusBadge tone={profile.availability.isOpenToOpportunities ? "success" : "neutral"}>
+              {profile.availability.label}
+            </StatusBadge>
+          }
         />
-        <ButtonLink href={copy.contactAction.href} variant="secondary">
-          {copy.contactAction.label}
-        </ButtonLink>
+
+        <div className={styles.actions}>
+          {/* Only a configured PDF is offered; without one the page says nothing about it. */}
+          {resumeFile ? (
+            <ResumeDownload
+              href={resumeFile}
+              label={copy.download.label}
+              unavailableMessage={copy.download.unavailable}
+            />
+          ) : null}
+          <ButtonLink href={copy.contactAction.href} variant="secondary">
+            {copy.contactAction.label}
+          </ButtonLink>
+        </div>
       </div>
+
+      {/* Phones and tablets: the sidebar sits far below the experience, so a row of
+          links reaches each part directly. */}
+      <TableOfContents
+        variant="row"
+        title={copy.jumpLinks.title}
+        className={styles.jumpLinks}
+        entries={[
+          { id: EXPERIENCE_SECTION_ID, label: copy.jumpLinks.experience },
+          { id: SKILLS_SECTION_ID, label: copy.jumpLinks.skills },
+          { id: PRACTICES_SECTION_ID, label: copy.jumpLinks.practices },
+          { id: PROJECTS_SECTION_ID, label: copy.jumpLinks.projects },
+        ]}
+      />
 
       {/* Experience first, 7 : 3 beside the sidebar from $desktopLarge, the sidebar
           below it otherwise. The source order is the reading order everywhere. */}
@@ -94,7 +124,11 @@ export default function ResumePage() {
         {/* One document surface (V2 reference): the sections are divided by
             hairlines, never boxed in cards of their own. */}
         <Card className={styles.document}>
-          <section aria-labelledby={EXPERIENCE_HEADING_ID} className={styles.documentSection}>
+          <section
+            id={EXPERIENCE_SECTION_ID}
+            aria-labelledby={EXPERIENCE_HEADING_ID}
+            className={styles.documentSection}
+          >
             <SectionHeading id={EXPERIENCE_HEADING_ID} title={copy.experienceTitle} />
             <ExperienceDetails
               positions={positions}
@@ -139,7 +173,11 @@ export default function ResumePage() {
             </section>
           ) : null}
 
-          <section aria-labelledby={PROJECTS_HEADING_ID} className={styles.documentSection}>
+          <section
+            id={PROJECTS_SECTION_ID}
+            aria-labelledby={PROJECTS_HEADING_ID}
+            className={styles.documentSection}
+          >
             <SectionHeading id={PROJECTS_HEADING_ID} title={copy.projectsTitle} />
             <ul className={styles.projects}>
               {projects.map((project) => (
@@ -155,7 +193,12 @@ export default function ResumePage() {
         </Card>
 
         <div className={styles.sidebar}>
-          <Card as="section" aria-labelledby={SKILLS_HEADING_ID} className={styles.sidebarCard}>
+          <Card
+            as="section"
+            id={SKILLS_SECTION_ID}
+            aria-labelledby={SKILLS_HEADING_ID}
+            className={styles.sidebarCard}
+          >
             <SectionHeading id={SKILLS_HEADING_ID} title={copy.skillsTitle} />
             <CategoryBrowser
               label={copy.skillsCategoriesLabel}
@@ -173,31 +216,42 @@ export default function ResumePage() {
           {/* The practices card and the logo credits stay together, so the credits
               sit under the practices whether the sidebar is one column or two. */}
           <div className={styles.sidebarStack}>
-            {practices.categories.length > 0 ? (
-              <Card
-                as="section"
-                aria-labelledby={PRACTICES_HEADING_ID}
-                className={styles.sidebarCard}
-              >
-                <SectionHeading id={PRACTICES_HEADING_ID} title={copy.practicesTitle} />
-                <CategoryBrowser
-                  label={copy.practicesCategoriesLabel}
-                  defaultCategoryId={practices.defaultCategoryId}
-                  categories={practices.categories.map((category) => ({
-                    id: category.id,
-                    label: category.label,
-                    icon: <ResumeIcon name={category.icon} />,
-                    panel: (
-                      <PracticeNotes
-                        label={category.label}
-                        practices={category.practices}
-                        tagsLabel={copy.practiceTagsLabel}
+            {/* On screen, eight topics of three rows each; on paper, every practice
+                record once, under its category (REVAMP_07.1). */}
+            <Card
+              as="section"
+              id={PRACTICES_SECTION_ID}
+              aria-labelledby={PRACTICES_HEADING_ID}
+              className={joinClassNames(styles.sidebarCard, styles.practicesCard)}
+            >
+              <SectionHeading id={PRACTICES_HEADING_ID} title={copy.practicesTitle} />
+              <TopicSwitcher
+                label={copy.practicesCategoriesLabel}
+                defaultTopicId={practices.defaultTopicId}
+                topics={practices.topics.map((topic) => ({
+                  id: topic.id,
+                  label: topic.label,
+                  name: topic.name,
+                  rows: topic.groups.map((group) => ({
+                    id: group.id,
+                    content: (
+                      <PracticeGroup
+                        title={group.title}
+                        summary={group.summary}
+                        terms={group.terms}
+                        termsLabel={copy.practiceTagsLabel}
+                        illustration={group.illustration}
+                        icon={group.icon}
                       />
                     ),
-                  }))}
-                />
-              </Card>
-            ) : null}
+                  })),
+                }))}
+              />
+              <PracticeCatalog
+                categories={practices.categories}
+                tagsLabel={copy.practiceTagsLabel}
+              />
+            </Card>
 
             {/* The notices the technology logos require: a short summary, with every
                 notice one click away on this page. The footer links here. */}

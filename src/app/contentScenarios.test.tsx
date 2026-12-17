@@ -663,49 +663,125 @@ describe("résumé page", () => {
     expect(logoIn(languages)).toBe(logoIn(coreStack));
   });
 
-  it("starts Engineering practices on the configured category and leaves empty ones out", async () => {
-    await renderResume(createCompletedContent());
+  /** The topic buttons of the Engineering practices card, and the shown rows' region. */
+  function readTopics() {
+    const card = screen.getByRole("region", { name: resumeCopy.practicesTitle });
+    const buttons = within(
+      within(card).getByRole("group", { name: resumeCopy.practicesCategoriesLabel }),
+    ).getAllByRole("button");
+    return {
+      card,
+      labels: buttons.map((button) => button.textContent),
+      pressed: buttons
+        .filter((button) => button.getAttribute("aria-pressed") === "true")
+        .map((button) => button.textContent),
+    };
+  }
 
-    const practices = readCategories(resumeCopy.practicesTitle);
-    expect(practices.labels).toEqual(["Craft", "Delivery"]);
-    expect(practices.selected).toBe("Delivery");
-  });
-
-  it("selects the first category with content when the default one is empty", async () => {
-    const content = createCompletedContent();
-    content.engineeringPractices.defaultCategory = "planned";
-    await renderResume(content);
-
-    expect(readCategories(resumeCopy.practicesTitle).selected).toBe("Craft");
-  });
-
-  it("shows each practice's description and tags only when it has them", async () => {
-    await renderResume(createCompletedContent());
-
-    const region = screen.getByRole("region", { name: resumeCopy.practicesTitle });
-    const craft = within(region).getByRole("list", { name: "Craft", hidden: true });
-    // The notes themselves, not the tags listed inside them.
-    const [withDetails, titleOnly] = craft.querySelectorAll(":scope > li");
-    expect(withDetails?.querySelector("p")?.textContent).toBe(
-      "Synthetic description for tests: not anyone's experience.",
+  /** The visible titles, summaries and terms of the shown topic's rows. */
+  function readShownRows(card: HTMLElement) {
+    const rows = within(card).getByRole("region", { name: /.+/ });
+    const shown = [...rows.querySelectorAll(":scope > ul")].filter(
+      (list) => list.getAttribute("aria-hidden") !== "true",
     );
-    const tags = within(withDetails as HTMLElement).getByRole("list", {
-      name: resumeCopy.practiceTagsLabel,
-      hidden: true,
-    });
-    expect(tags.textContent).toBe("Synthetic tag oneSynthetic tag two");
-    expect(titleOnly?.textContent).toBe("Synthetic review");
+    expect(shown).toHaveLength(1);
+    return [...(shown[0]?.querySelectorAll(":scope > li") ?? [])].map((row) => ({
+      title: row.querySelector("h3")?.textContent,
+      summary: row.querySelector("p")?.textContent,
+      terms: [...row.querySelectorAll("ul li")].map((term) => term.textContent),
+    }));
+  }
+
+  it("starts Engineering practices on the configured topic, one button per topic", async () => {
+    await renderResume(createCompletedContent());
+
+    const topics = readTopics();
+    expect(topics.labels).toEqual(["Highlights", "Craft", "Delivery"]);
+    expect(topics.pressed).toEqual(["Delivery"]);
+    expect(within(topics.card).getByRole("region", { name: "Delivery" })).toBeDefined();
   });
 
-  it("leaves the practices card out when no category has practices", async () => {
+  it("combines a topic's records into rows without losing a title, description or tag", async () => {
     const content = createCompletedContent();
-    for (const category of content.engineeringPractices.categories) category.practices = [];
-    content.engineeringPractices.defaultCategory = "craft";
+    content.engineeringPractices.defaultTopic = "craft";
     await renderResume(content);
 
-    expect(screen.queryByRole("region", { name: resumeCopy.practicesTitle })).toBeNull();
-    // The credits remain, as the last section.
-    expect(screen.getByRole("region", { name: resumeCopy.logoCreditsTitle })).toBeDefined();
+    const { card } = readTopics();
+    // The button's accessible name is the full name, which contains its label.
+    expect(within(card).getByRole("button", { name: "Synthetic craft" }).textContent).toBe("Craft");
+    expect(readShownRows(card)).toEqual([
+      {
+        title: "Synthetic testing",
+        summary: "Synthetic description for tests: not anyone's experience.",
+        terms: ["Synthetic tag one", "Synthetic tag two", "Synthetic review"],
+      },
+      { title: "Synthetic pairing", summary: undefined, terms: ["Synthetic tag three"] },
+      { title: "Synthetic mentoring", summary: undefined, terms: [] },
+    ]);
+  });
+
+  it("shows a curated topic's own titles with passages of the records, and no terms", async () => {
+    const content = createCompletedContent();
+    content.engineeringPractices.defaultTopic = "highlights";
+    await renderResume(content);
+
+    expect(readShownRows(readTopics().card)).toEqual([
+      { title: "Synthetic highlight", summary: "Synthetic description for tests", terms: [] },
+      {
+        title: "Second synthetic highlight",
+        summary: "Another synthetic description for tests.",
+        terms: [],
+      },
+      {
+        title: "Third synthetic highlight",
+        summary: "A third synthetic description, longer than the others so that it wraps.",
+        terms: [],
+      },
+    ]);
+  });
+
+  it("keeps the other topics laid out but hidden, inert and out of the accessibility tree", async () => {
+    await renderResume(createCompletedContent());
+
+    const { card } = readTopics();
+    const lists = [...card.querySelectorAll("section[aria-label] > ul")];
+    expect(lists).toHaveLength(3);
+    const hidden = lists.filter((list) => list.getAttribute("aria-hidden") === "true");
+    expect(hidden).toHaveLength(2);
+    for (const list of hidden) expect(list.hasAttribute("inert")).toBe(true);
+    // Only the shown topic's headings are reachable. (jsdom applies no stylesheet,
+    // so the print-only catalog is left out by looking inside the topics region.)
+    expect(
+      within(within(card).getByRole("region", { name: "Delivery" }))
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Synthetic release", "Synthetic monitoring", "Synthetic rollback"]);
+  });
+
+  it("prints every practice record once, under its category, never the topics", async () => {
+    const content = createCompletedContent();
+    await renderResume(content);
+
+    const { card } = readTopics();
+    // The print-only catalog is not displayed on screen, so it is queried as hidden.
+    const printedLists = within(card)
+      .getAllByRole("list", { hidden: true })
+      .filter((list) =>
+        ["Craft", "Delivery", "Planned"].includes(list.getAttribute("aria-label") ?? ""),
+      );
+    expect(printedLists.map((list) => list.getAttribute("aria-label"))).toEqual([
+      "Craft",
+      "Delivery",
+    ]);
+    const printedTitles = printedLists.flatMap((list) =>
+      [...list.querySelectorAll(":scope > li > h3")].map((title) => title.textContent),
+    );
+    expect(printedTitles).toEqual(
+      content.engineeringPractices.categories.flatMap((category) =>
+        category.practices.map((practice) => practice.title),
+      ),
+    );
+    expect(printedTitles).not.toContain("Synthetic highlight");
   });
 
   it("orders the sections experience first, then skills, practices and credits", async () => {
@@ -740,7 +816,7 @@ describe("résumé page", () => {
     );
   });
 
-  it("offers no download link without a PDF, and shows the qualifications it has", async () => {
+  it("offers no download, and no note about one, without a PDF", async () => {
     const content = createCompletedContent();
     delete content.profile.resumeFile;
     content.qualifications.education = [
@@ -749,8 +825,10 @@ describe("résumé page", () => {
 
     const { container } = await renderResume(content);
 
-    expect(screen.getByText(resumeCopy.download.unavailable)).toBeDefined();
+    // REVAMP_07.1: the résumé leaves the unavailable note to the contact page.
+    expect(screen.queryByText(resumeCopy.download.unavailable)).toBeNull();
     expect(container.querySelector("a[download]")).toBeNull();
+    expect(screen.getByRole("link", { name: resumeCopy.contactAction.label })).toBeDefined();
     expect(
       within(screen.getByRole("region", { name: resumeCopy.educationTitle })).getByText(
         "Synthetic Degree",

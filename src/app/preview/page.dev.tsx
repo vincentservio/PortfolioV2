@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Copy } from "lucide-react";
 
 import { BentoGrid } from "@/components/layout/BentoGrid/BentoGrid";
+import { PracticeGroup } from "@/components/portfolio/PracticeGroup/PracticeGroup";
 import { Button } from "@/components/ui/Button/Button";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
 import { IconButton } from "@/components/ui/Button/IconButton";
@@ -11,6 +12,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading/SectionHeading";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge/StatusBadge";
 import { Tag } from "@/components/ui/Tag/Tag";
 import { getPreviewCopy } from "@/lib/content/loadContent";
+import { PRACTICE_ILLUSTRATIONS } from "@/lib/content/schemas";
 
 import styles from "./preview.module.scss";
 
@@ -24,6 +26,9 @@ const STATUS_TONES: StatusTone[] = ["success", "info", "warning", "error", "neut
 
 // The first two grid cells demonstrate an 8 + 4 split; the rest are thirds.
 const GRID_CELL_AREAS = [styles.wideArea, styles.narrowArea];
+
+// The drawings that frame an icon need one; any icon shows the frame.
+const FRAMED_ILLUSTRATIONS = new Set(["focus", "orbit", "frame"]);
 
 export default function ComponentPreviewPage() {
   const copy = getPreviewCopy();
@@ -105,6 +110,24 @@ export default function ComponentPreviewPage() {
             action={<ButtonLink href="/preview">{copy.sectionHeading.action}</ButtonLink>}
           />
         </Card>
+      </section>
+
+      <section className={styles.section} aria-labelledby="preview-practice-rows">
+        <SectionHeading id="preview-practice-rows" title={copy.sections.practiceRows} />
+        <BentoGrid>
+          {PRACTICE_ILLUSTRATIONS.map((illustration) => (
+            <Card key={illustration} className={styles.thirdArea}>
+              <PracticeGroup
+                title={copy.practiceRow.title}
+                summary={copy.practiceRow.summary}
+                terms={copy.practiceRow.terms}
+                termsLabel={copy.practiceRow.termsLabel}
+                illustration={illustration}
+                icon={FRAMED_ILLUSTRATIONS.has(illustration) ? "gauge" : undefined}
+              />
+            </Card>
+          ))}
+        </BentoGrid>
       </section>
 
       <section className={styles.section} aria-labelledby="preview-grid">
