@@ -6,14 +6,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { formatPeriod, formatYearMonth } from "@/lib/content/dates";
 import {
   checkResumeFile,
+  chooseDefaultCategory,
+  getEngineeringPractices,
   getLogoCredits,
   getOverviewSkills,
+  getSkillCategories,
   getSkillGroups,
   getTechnologies,
 } from "@/lib/content/loadContent";
 import { ContentError } from "@/lib/content/parseContent";
 import { findContentReferenceErrors } from "@/lib/content/releaseChecks";
 import {
+  engineeringPracticesSchema,
   experienceSchema,
   profileSchema,
   qualificationsSchema,
@@ -107,80 +111,185 @@ describe("skillsSchema", () => {
     return result.success ? [] : result.error.issues.map((issue) => issue.message);
   }
 
-  it("accepts groups and an overview selection drawn from them", () => {
+  const languages = { id: "languages", label: "Languages", icon: "code-xml", skills: ["Rust"] };
+  const web = { id: "web", label: "Web", icon: "monitor", skills: ["Next.js", "React"] };
+  const coreStack = { id: "core-stack", label: "Core stack", icon: "layers", skills: ["Rust"] };
+
+  it("accepts groups, a Core stack and an overview selection drawn from them", () => {
     expect(
       skillIssues({
-        groups: [{ id: "languages", label: "Languages", skills: ["Rust", "TypeScript"] }],
+        defaultCategory: "core-stack",
+        coreStack,
+        groups: [languages, web],
         overview: ["Rust"],
       }),
     ).toEqual([]);
   });
 
-  it("rejects a skill listed in two groups, and an overview skill in no group", () => {
+  it("rejects a skill defined twice, even with different capitals or spacing", () => {
     const issues = skillIssues({
-      groups: [
-        { id: "languages", label: "Languages", skills: ["Rust"] },
-        { id: "systems", label: "Systems", skills: ["Rust"] },
-      ],
-      overview: ["Go"],
-    });
-
-    expect(issues).toContain('"Rust" appears in more than one group');
-    expect(issues).toContain('"Go" is not in any group (add it to a group first)');
-  });
-
-  // REVAMP_06: Additional technical skills, text only, in their own section.
-  const technical = { id: "languages", label: "Languages", skills: ["Rust", "Next.js"] };
-
-  it("accepts additional groups of practices beside the technical groups", () => {
-    expect(
-      skillIssues({
-        groups: [technical],
-        additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
-        overview: ["Rust"],
-      }),
-    ).toEqual([]);
-  });
-
-  it("rejects a skill in both sections, even with different capitals or spacing", () => {
-    const issues = skillIssues({
-      groups: [technical],
-      additionalGroups: [
-        { id: "practices", label: "Practices", skills: ["Rust", "NEXT.JS", "Code Reviews"] },
-        { id: "more", label: "More", skills: ["code  reviews"] },
-      ],
+      defaultCategory: "languages",
+      groups: [languages, { ...web, skills: ["Rust", "NEXT.JS", "next.js"] }],
       overview: ["Rust"],
     });
 
     expect(issues).toContain('"Rust" appears in more than one group');
-    expect(issues).toContain('"NEXT.JS" appears in more than one group (also as "Next.js")');
-    expect(issues).toContain(
-      '"code  reviews" appears in more than one group (also as "Code Reviews")',
-    );
+    expect(issues).toContain('"next.js" appears in more than one group (also as "NEXT.JS")');
   });
 
-  it("rejects a group id used in both sections", () => {
+  it("rejects overview and Core stack references to skills in no group", () => {
     const issues = skillIssues({
-      groups: [technical],
-      additionalGroups: [{ id: "languages", label: "Practices", skills: ["Code Reviews"] }],
+      defaultCategory: "core-stack",
+      coreStack: { ...coreStack, skills: ["Go"] },
+      groups: [languages],
+      overview: ["Kotlin"],
+    });
+
+    expect(issues).toContain('"Go" is not in any group (add it to a group first)');
+    expect(issues).toContain('"Kotlin" is not in any group (add it to a group first)');
+  });
+
+  it("rejects duplicate category ids, including the Core stack's", () => {
+    const issues = skillIssues({
+      defaultCategory: "languages",
+      coreStack: { ...coreStack, id: "languages" },
+      groups: [languages],
       overview: ["Rust"],
     });
     expect(issues).toContain('duplicate id "languages"');
   });
 
-  it("keeps the overview and logos to technical skills", () => {
+  it("rejects an unknown default category", () => {
+    expect(
+      skillIssues({ defaultCategory: "databases", groups: [languages], overview: ["Rust"] }),
+    ).toContain('"databases" is not a category id (use one of: languages)');
+  });
+
+  it("rejects an unknown category icon and a missing category label", () => {
     const issues = skillIssues({
-      groups: [technical],
-      additionalGroups: [{ id: "practices", label: "Practices", skills: ["Code Reviews"] }],
-      overview: ["Code Reviews"],
+      defaultCategory: "languages",
+      groups: [{ ...languages, icon: "kubernetes-logo", label: " " }],
+      overview: ["Rust"],
+    });
+
+    expect(issues).toContain("must be one of the icon names listed in docs/OWNER_CONTENT_GUIDE.md");
+    expect(issues).toContain("must not be empty");
+  });
+
+  it("keeps logos and icons to skills in the groups", () => {
+    const issues = skillIssues({
+      defaultCategory: "languages",
+      groups: [languages],
+      overview: ["Rust"],
       icons: { "Code Reviews": "list-checks" },
     });
     expect(issues).toContain(
-      '"Code Reviews" is an additional skill; the overview shows technical skills (groups) only',
-    );
-    expect(issues).toContain(
       '"Code Reviews" is not in any group (icons are keyed by the exact skill name)',
     );
+  });
+});
+
+describe("engineeringPracticesSchema", () => {
+  function practiceIssues(content: object) {
+    const result = engineeringPracticesSchema.safeParse(content);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  }
+
+  const practice = {
+    id: "unit-testing",
+    title: "Unit testing",
+    icon: "list-checks",
+    description: "Synthetic description.",
+    tags: ["Integration testing", "Automated testing"],
+  };
+  const category = { id: "quality", label: "Quality", icon: "shield-check", practices: [practice] };
+
+  it("accepts practices with or without a description, icon and tags, and empty categories", () => {
+    expect(
+      practiceIssues({
+        defaultCategory: "quality",
+        categories: [
+          { ...category, practices: [practice, { id: "api-design", title: "API design" }] },
+          { id: "planned", label: "Planned", icon: "timer", practices: [] },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("rejects duplicate category and practice ids and an unknown default category", () => {
+    const issues = practiceIssues({
+      defaultCategory: "delivery",
+      categories: [category, { ...category }],
+    });
+
+    expect(issues).toContain('duplicate id "quality"');
+    expect(issues).toContain('duplicate practice id "unit-testing"');
+    expect(issues).toContain('"delivery" is not a category id (use one of: quality, quality)');
+  });
+
+  it("rejects a tag that repeats its title or another tag, whatever the capitals", () => {
+    const issues = practiceIssues({
+      defaultCategory: "quality",
+      categories: [
+        {
+          ...category,
+          practices: [{ ...practice, tags: ["unit  Testing", "Mocks", "mocks"] }],
+        },
+      ],
+    });
+
+    expect(issues).toContain('"unit  Testing" repeats the practice\'s own title');
+    expect(issues).toContain('"mocks" appears more than once in this practice');
+  });
+
+  it.each([
+    ["an empty title", { title: "" }, "must not be empty"],
+    ["an empty description", { description: "  " }, "must not be empty"],
+    ["an empty tag list", { tags: [] }, "Too small"],
+    ["an unknown key", { summary: "Text" }, 'Unrecognized key: "summary"'],
+    [
+      "an unknown icon",
+      { icon: "star" },
+      "must be one of the icon names listed in docs/OWNER_CONTENT_GUIDE.md",
+    ],
+  ])("rejects a practice with %s", (_description, overrides, message) => {
+    const issues = practiceIssues({
+      defaultCategory: "quality",
+      categories: [{ ...category, practices: [{ ...practice, ...overrides }] }],
+    });
+    expect(issues.some((issue) => issue.includes(message))).toBe(true);
+  });
+});
+
+describe("résumé categories", () => {
+  it("chooses the preferred default category, or the first one when it is not shown", () => {
+    const categories = [{ id: "architecture" }, { id: "frontend-ui" }];
+
+    expect(chooseDefaultCategory(categories, "frontend-ui")).toBe("frontend-ui");
+    expect(chooseDefaultCategory(categories, "planned")).toBe("architecture");
+  });
+
+  it("starts each of the owner's cards on one of its own categories, with no empty category", () => {
+    for (const { categories, defaultCategoryId } of [
+      getSkillCategories(),
+      getEngineeringPractices(),
+    ]) {
+      expect(categories.map((category) => category.id)).toContain(defaultCategoryId);
+    }
+    for (const category of getEngineeringPractices().categories) {
+      expect(category.practices).not.toEqual([]);
+    }
+  });
+
+  it("references Core stack skills from their own groups, with the same visuals", () => {
+    const { categories, coreStackId } = getSkillCategories();
+    const coreStack = categories.find((category) => category.id === coreStackId);
+    const groupSkills = new Map(
+      getSkillGroups().flatMap((group) => group.skills.map((skill) => [skill.name, skill])),
+    );
+
+    expect(coreStack?.skills.length).toBeGreaterThan(0);
+    for (const skill of coreStack?.skills ?? []) expect(groupSkills.get(skill.name)).toEqual(skill);
   });
 });
 

@@ -1,0 +1,27 @@
+@use "@/styles/vars" as vars;
+
+// Flat rows of logo + name, in as many columns of at least 9rem as fit: one in
+// the desktop sidebar and on the narrowest phones, two on phones and portrait
+// tablets, more on paper. A long name wraps inside its own row.
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 0 vars.$spacingMd;
+  padding: 0;
+  list-style: none;
+}
+
+// Every row as tall as a 20 px logo plus breathing room, so rows line up
+// whatever their content.
+.item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: calc(#{vars.$technologyLogoSize} + 2 * #{vars.$spacingSm});
+  padding-block: vars.$spacingXs;
+
+  @media print {
+    min-height: 0;
+    padding-block: 0;
+  }
+}

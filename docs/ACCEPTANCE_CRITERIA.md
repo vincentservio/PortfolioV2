@@ -403,3 +403,19 @@ Each phase adds its own section when it is authorized. The criteria that apply t
 | Design unchanged     | Same tokens, type, headings and grid; Overview byte-identical at nine sizes; no new dependencies                                                                                                   |
 | Print                | Qualifications, then both skill sections, all names readable; logos and credits left out                                                                                                           |
 | Release gate         | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                                              |
+
+## REVAMP_07 — Résumé redesign and interactive skills
+
+**Status:** implemented, awaiting review (2026-12-16). Report: `docs/reviews/REVAMP_07_REPORT.md`.
+
+| Criterion            | Evidence                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout               | Document 7 / 10 and sidebar 3 / 10 from 1280 px (ratio 0.700 measured at 10 sizes); cards side by side 1024–1279; stacked below (`resume-contact.spec.ts`, viewport matrix) |
+| One document surface | Experience, education, certifications and projects in one card with hairlines; no card per position                                                                         |
+| Category browsers    | One category at a time in both cards; defaults Core stack and Frontend UI from YAML; independent state; empty categories hidden (`contentScenarios.test.tsx`)               |
+| Accessibility        | Vertical tabs with ArrowUp/Down, Home, End and roving focus; labelled select below 600 px; one control exposed at a time; axe passes in three engines                       |
+| Inventory preserved  | All 64 REVAMP_06 technologies kept (67 with 3 moved in); all 62 additional skills kept as practice titles, tags or technologies; mapping in the report                      |
+| Content integrity    | Practice descriptions restate `experience.yaml` only; others title-only and listed for owner review; no new placeholders                                                    |
+| Print                | Every populated category of both cards prints once (Core stack omitted as a repeat); controls and credits hidden; 4 Letter pages                                            |
+| No unintended change | Overview byte-identical at 12 sizes; no new dependencies                                                                                                                    |
+| Release gate         | Still strict: 59 placeholders and 3 drafts, unchanged                                                                                                                       |

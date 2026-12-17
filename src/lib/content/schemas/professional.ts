@@ -59,26 +59,94 @@ const logoEntry = z.preprocess(
   }),
 );
 
+/**
+ * The line icons a résumé category or engineering practice may name in content
+ * (REVAMP_07). ResumeIcon draws each one; the names are Lucide's.
+ */
+export const RESUME_ICONS = [
+  "accessibility",
+  "activity",
+  "bell",
+  "blocks",
+  "bot",
+  "boxes",
+  "brain-circuit",
+  "braces",
+  "bug",
+  "chart-column",
+  "clipboard-list",
+  "cloud",
+  "code-xml",
+  "component",
+  "database",
+  "file-text",
+  "flask-conical",
+  "gauge",
+  "infinity",
+  "layers",
+  "list-checks",
+  "messages-square",
+  "monitor",
+  "network",
+  "refresh-cw",
+  "rocket",
+  "route",
+  "search-code",
+  "server",
+  "settings",
+  "shield-check",
+  "siren",
+  "sparkles",
+  "split",
+  "timer",
+  "users",
+  "workflow",
+] as const;
+
+const resumeIcon = z.enum(RESUME_ICONS, {
+  error: "must be one of the icon names listed in docs/OWNER_CONTENT_GUIDE.md",
+});
+
+// A résumé category of technical skills: a label, its line icon and skill names.
 const skillGroup = z.strictObject({
   id: identifier,
   label: requiredText,
+  icon: resumeIcon,
   skills: uniqueTextList.min(1),
 });
 
-/** A skill name compared without case or spacing differences ("Next.js" = "next.js"). */
-function canonicalSkillName(skill: string): string {
-  return skill.trim().replace(/\s+/g, " ").toLowerCase();
+/** Text compared without case or spacing differences ("Next.js" = "next.js"). */
+function canonicalText(text: string): string {
+  return text.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-// Skills are grouped for the résumé. The overview shows a short selection, which
-// must name skills from the groups, so each skill name is written once.
+/** Reports a default category that is not one of the category ids. */
+function checkDefaultCategory(
+  defaultCategory: string,
+  categoryIds: string[],
+  context: z.RefinementCtx,
+) {
+  if (!categoryIds.includes(defaultCategory)) {
+    context.addIssue({
+      code: "custom",
+      path: ["defaultCategory"],
+      message: `"${defaultCategory}" is not a category id (use one of: ${categoryIds.join(", ")})`,
+    });
+  }
+}
+
+// Skills are grouped for the résumé. The overview shows a short selection, and
+// the résumé's Core stack a short list, both naming skills from the groups, so
+// each skill name is written (and given its logo) once.
 export const skillsSchema = z
   .strictObject({
+    // The résumé category selected when the page opens: coreStack's id or a group id.
+    defaultCategory: identifier,
+    // Optional: the résumé's first category, a short list of skills that are
+    // also listed in their own groups. It references them; it defines nothing.
+    coreStack: skillGroup.optional(),
     // Technical skills: the technology stack, each with its logo or icon.
     groups: z.array(skillGroup).min(1),
-    // Optional: Additional technical skills (practices and methods), text only,
-    // in their own résumé section below the technical skills.
-    additionalGroups: z.array(skillGroup).optional(),
     overview: uniqueTextList.min(1),
     // Optional: a technology's own logo beside a skill name on the overview and
     // the résumé, by skill name. The file is public/images/technologies/<file>.svg;
@@ -92,79 +160,145 @@ export const skillsSchema = z
     // under the résumé's skills and linked from the footer.
     logoCredits: uniqueTextList.optional(),
   })
-  .superRefine(({ groups, additionalGroups = [], overview, logos = {}, icons = {} }, context) => {
-    for (const [field, entries] of [
-      ["logos", logos],
-      ["icons", icons],
-    ] as const) {
-      for (const skill of Object.keys(entries)) {
-        if (containsPlaceholder(skill)) {
+  .superRefine(
+    ({ defaultCategory, coreStack, groups, overview, logos = {}, icons = {} }, context) => {
+      for (const [field, entries] of [
+        ["logos", logos],
+        ["icons", icons],
+      ] as const) {
+        for (const skill of Object.keys(entries)) {
+          if (containsPlaceholder(skill)) {
+            context.addIssue({
+              code: "custom",
+              path: [field, skill],
+              message: `"${skill}" is still a placeholder; add a ${field === "logos" ? "logo" : "icon"} only once the skill is real`,
+            });
+          }
+        }
+      }
+      // One visual per skill: its own logo, or else a neutral icon, never both.
+      for (const skill of Object.keys(icons)) {
+        if (Object.hasOwn(logos, skill)) {
           context.addIssue({
             code: "custom",
-            path: [field, skill],
-            message: `"${skill}" is still a placeholder; add a ${field === "logos" ? "logo" : "icon"} only once the skill is real`,
+            path: ["icons", skill],
+            message: `"${skill}" already has a logo; remove it from logos or from icons`,
           });
         }
       }
-    }
-    // One visual per skill: its own logo, or else a neutral icon, never both.
-    for (const skill of Object.keys(icons)) {
-      if (Object.hasOwn(logos, skill)) {
-        context.addIssue({
-          code: "custom",
-          path: ["icons", skill],
-          message: `"${skill}" already has a logo; remove it from logos or from icons`,
+      const allSkills = groups.flatMap((group) => group.skills);
+      // Each skill defined once, whatever its capitals or spacing.
+      const seen = new Map<string, string>();
+      for (const skill of allSkills) {
+        const earlier = seen.get(canonicalText(skill));
+        if (earlier !== undefined) {
+          context.addIssue({
+            code: "custom",
+            path: ["groups"],
+            message:
+              earlier === skill
+                ? `"${skill}" appears in more than one group`
+                : `"${skill}" appears in more than one group (also as "${earlier}")`,
+          });
+        }
+        seen.set(canonicalText(skill), skill);
+      }
+      const categoryIds = [...(coreStack ? [coreStack] : []), ...groups].map((group) => group.id);
+      for (const id of findDuplicates(categoryIds)) {
+        context.addIssue({ code: "custom", path: ["groups"], message: `duplicate id "${id}"` });
+      }
+      checkDefaultCategory(defaultCategory, categoryIds, context);
+      for (const [field, references] of [
+        ["overview", overview],
+        ["coreStack", coreStack?.skills ?? []],
+      ] as const) {
+        references.forEach((skill, index) => {
+          if (!allSkills.includes(skill)) {
+            context.addIssue({
+              code: "custom",
+              path: field === "overview" ? [field, index] : [field, "skills", index],
+              message: `"${skill}" is not in any group (add it to a group first)`,
+            });
+          }
         });
       }
-    }
-    const allSkills = groups.flatMap((group) => group.skills);
-    // Each skill once across both sections, whatever its capitals or spacing.
-    const everySkill = [...allSkills, ...additionalGroups.flatMap((group) => group.skills)];
-    const seen = new Map<string, string>();
-    for (const skill of everySkill) {
-      const earlier = seen.get(canonicalSkillName(skill));
-      if (earlier !== undefined) {
+      for (const [field, entries] of [
+        ["logos", logos],
+        ["icons", icons],
+      ] as const) {
+        for (const skill of Object.keys(entries)) {
+          if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
+            context.addIssue({
+              code: "custom",
+              path: [field, skill],
+              message: `"${skill}" is not in any group (${field} are keyed by the exact skill name)`,
+            });
+          }
+        }
+      }
+    },
+  );
+
+// One engineering practice note (REVAMP_07). The description is optional:
+// leave it out until there is real work to describe (docs/CLAIMS_LEDGER.md).
+const practiceSchema = z
+  .strictObject({
+    id: identifier,
+    title: requiredText,
+    icon: resumeIcon.optional(),
+    description: requiredText.optional(),
+    // A few related practices, shown as small labels under the description.
+    tags: uniqueTextList.min(1).optional(),
+  })
+  .superRefine(({ title, tags = [] }, context) => {
+    const seen = new Set([canonicalText(title)]);
+    tags.forEach((tag, index) => {
+      if (seen.has(canonicalText(tag))) {
         context.addIssue({
           code: "custom",
-          path: ["groups"],
+          path: ["tags", index],
           message:
-            earlier === skill
-              ? `"${skill}" appears in more than one group`
-              : `"${skill}" appears in more than one group (also as "${earlier}")`,
+            canonicalText(tag) === canonicalText(title)
+              ? `"${tag}" repeats the practice's own title`
+              : `"${tag}" appears more than once in this practice`,
         });
       }
-      seen.set(canonicalSkillName(skill), skill);
-    }
-    const allGroupIds = [...groups, ...additionalGroups].map((group) => group.id);
-    for (const id of findDuplicates(allGroupIds)) {
-      context.addIssue({ code: "custom", path: ["groups"], message: `duplicate id "${id}"` });
-    }
-    const additionalSkills = additionalGroups.flatMap((group) => group.skills);
-    overview.forEach((skill, index) => {
-      if (!allSkills.includes(skill)) {
-        context.addIssue({
-          code: "custom",
-          path: ["overview", index],
-          message: additionalSkills.includes(skill)
-            ? `"${skill}" is an additional skill; the overview shows technical skills (groups) only`
-            : `"${skill}" is not in any group (add it to a group first)`,
-        });
-      }
+      seen.add(canonicalText(tag));
     });
-    for (const [field, entries] of [
-      ["logos", logos],
-      ["icons", icons],
-    ] as const) {
-      for (const skill of Object.keys(entries)) {
-        if (!containsPlaceholder(skill) && !allSkills.includes(skill)) {
-          context.addIssue({
-            code: "custom",
-            path: [field, skill],
-            message: `"${skill}" is not in any group (${field} are keyed by the exact skill name)`,
-          });
-        }
-      }
+  });
+
+// The résumé's Engineering practices card: practice notes in categories, one
+// category shown at a time. A category with no practices is not shown.
+export const engineeringPracticesSchema = z
+  .strictObject({
+    defaultCategory: identifier,
+    categories: z
+      .array(
+        z.strictObject({
+          id: identifier,
+          label: requiredText,
+          icon: resumeIcon,
+          practices: z.array(practiceSchema),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine(({ defaultCategory, categories }, context) => {
+    const categoryIds = categories.map((category) => category.id);
+    for (const id of findDuplicates(categoryIds)) {
+      context.addIssue({ code: "custom", path: ["categories"], message: `duplicate id "${id}"` });
     }
+    const practiceIds = categories.flatMap((category) =>
+      category.practices.map((practice) => practice.id),
+    );
+    for (const id of findDuplicates(practiceIds)) {
+      context.addIssue({
+        code: "custom",
+        path: ["categories"],
+        message: `duplicate practice id "${id}"`,
+      });
+    }
+    checkDefaultCategory(defaultCategory, categoryIds, context);
   });
 
 // A month as YYYY-MM, or a [PLACEHOLDER: …] marker until the real date is known.
@@ -273,9 +407,14 @@ export const resumeCopySchema = z.strictObject({
   achievementsLabel: requiredText,
   technologiesLabel: requiredText,
   credentialLabel: requiredText,
-  // The heading of the Additional technical skills section (skills.yaml additionalGroups).
-  additionalSkillsTitle: requiredText,
-  // The compact logo credits at the end of the skills column: a heading, one
+  // The Engineering practices card (content/data/engineering-practices.yaml).
+  practicesTitle: requiredText,
+  // The accessible names of each card's category list and of its select on phones.
+  skillsCategoriesLabel: requiredText,
+  practicesCategoriesLabel: requiredText,
+  // The accessible name of the small labels under a practice note.
+  practiceTagsLabel: requiredText,
+  // The compact logo credits under the Engineering practices card: a heading, one
   // short sentence, and the control that shows the full notices.
   logoCreditsTitle: requiredText,
   logoCreditsSummary: requiredText,
@@ -304,6 +443,10 @@ export const contactCopySchema = z.strictObject({
 
 export type Experience = z.infer<typeof experienceSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
+export type EngineeringPractices = z.infer<typeof engineeringPracticesSchema>;
+export type PracticeCategory = EngineeringPractices["categories"][number];
+export type Practice = PracticeCategory["practices"][number];
+export type ResumeIcon = (typeof RESUME_ICONS)[number];
 export type Qualifications = z.infer<typeof qualificationsSchema>;
 export type ResumeCopy = z.infer<typeof resumeCopySchema>;
 export type ContactCopy = z.infer<typeof contactCopySchema>;

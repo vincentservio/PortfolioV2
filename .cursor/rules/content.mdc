@@ -19,3 +19,4 @@ See `docs/adr/0002-yaml-driven-content.md` and `docs/CLAIMS_LEDGER.md`.
   ordinary content. Placeholders are allowed in development and rejected by `pnpm content:release-check`.
 - Text in `aria-label`, `aria-description`, `alt`, `title` and `placeholder` is copy too. It comes from YAML through props (`alt=""` is fine for decorative images).
 - Do not create schemas for content the current phase does not render.
+- Content icon names (résumé categories and practices) are a closed enum (`RESUME_ICONS`); add a name there and in `ResumeIcon` together.

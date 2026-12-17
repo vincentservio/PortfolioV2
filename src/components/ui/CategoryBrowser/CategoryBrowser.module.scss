@@ -1,0 +1,272 @@
+@use "@/styles/vars" as vars;
+@use "@/styles/mixins" as mixins;
+
+// The icons are drawn at 16 px (ResumeIcon). The longest single word of a
+// category label ("Collaboration") needs about 88 px at $fontSizeSm, so the
+// category list adapts to the browser's own width, in rem so that a larger
+// text size moves every step earlier. Narrower than $iconsMinWidth the
+// decorative icons go first (the desktop sidebar up to about 1600 px); narrower
+// than $smallLabelsMaxWidth (the 1280 px sidebar) the labels step down to
+// $fontSizeXs; narrower than $listMinWidth (reached only with enlarged text)
+// the select replaces the list, as on phones. A word is never broken or cut off.
+$iconSize: 16px;
+$iconsMinWidth: 25.625rem; // 410 px at the default text size
+$smallLabelsMaxWidth: 20rem; // 320 px
+$listMinWidth: 18rem; // 288 px
+
+// REVAMP_07: categories beside the selected panel, under a hairline that
+// separates them from the card heading. From $tabletPortrait the category list
+// and the panel split the width 35 / 65 (fr units divide the width left after
+// the gap, so the two never overflow); every browser uses the same split, so
+// cards side by side or stacked have aligned dividers. Below it, a native
+// select replaces the list. The outer element is the size container the
+// rules below query; the inner one is the grid.
+.browser {
+  padding-top: vars.$spacingMd;
+  border-top: 1px solid vars.$subBorder;
+  container-type: inline-size;
+
+  @media print {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingMd;
+
+  @media (min-width: vars.$tabletPortrait) {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    gap: 0;
+  }
+
+  @container (max-width: #{$listMinWidth}) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: vars.$spacingMd;
+  }
+
+  @media print {
+    display: block;
+  }
+}
+
+.tabList {
+  display: none;
+
+  @media (min-width: vars.$tabletPortrait) {
+    display: grid;
+    gap: vars.$spacingXs;
+    align-content: start;
+    padding-right: vars.$spacingXs;
+  }
+
+  @container (max-width: #{$listMinWidth}) {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+// A full-width row: icon and label, at least the minimum touch target tall.
+// A long label wraps; it is never cut off.
+.tab {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  width: 100%;
+  min-height: vars.$minimumTouchTarget;
+  padding: vars.$spacingXs calc(#{vars.$spacingSm} - 2px);
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: vars.$radiusSmall;
+  background: transparent;
+  color: vars.$textMuted;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightTight;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color vars.$transitionFast vars.$transitionEase,
+    color vars.$transitionFast vars.$transitionEase;
+
+  &:hover {
+    background: vars.$categoryHoverBackground;
+    color: vars.$textSecondary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// aria-selected tells screen readers; sighted users get the accent bar, the
+// tinted surface and the heavier, brighter label, so color is never the only signal.
+.isSelected {
+  border-left-color: vars.$borderActive;
+  background: vars.$categorySelectedBackground;
+  color: vars.$cyan;
+  font-weight: vars.$fontWeightMedium;
+
+  &:hover {
+    background: vars.$categorySelectedBackground;
+    color: vars.$cyan;
+  }
+}
+
+.tabIcon {
+  display: flex;
+  flex-shrink: 0;
+
+  // In a narrow browser (the desktop sidebar at 1280 px) the decorative icons
+  // go first, so the labels keep their width.
+  @container (max-width: #{$iconsMinWidth}) {
+    display: none;
+  }
+}
+
+.tabLabel {
+  min-width: 0;
+
+  @container (max-width: #{$smallLabelsMaxWidth}) {
+    font-size: vars.$fontSizeXs;
+  }
+}
+
+// The select, with the selected category's icon on its left and a chevron on its
+// right, drawn over it and ignored by the pointer.
+.selectField {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  @media (min-width: vars.$tabletPortrait) {
+    display: none;
+  }
+
+  @container (max-width: #{$listMinWidth}) {
+    display: flex;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.selectLabel {
+  @include mixins.visually-hidden;
+}
+
+.selectIcon,
+.selectChevron {
+  position: absolute;
+  display: flex;
+  color: vars.$cyan;
+  pointer-events: none;
+}
+
+.selectIcon {
+  left: vars.$spacingMd;
+}
+
+.selectChevron {
+  right: vars.$spacingMd;
+}
+
+$selectIconSpace: calc(#{vars.$spacingMd} + #{$iconSize} + #{vars.$spacingSm});
+
+.select {
+  width: 100%;
+  min-height: vars.$minimumTouchTarget;
+  padding: vars.$spacingSm $selectIconSpace;
+  border: 1px solid vars.$border;
+  border-radius: vars.$radiusButton;
+  background: vars.$categorySelectedBackground;
+  color: vars.$cyan;
+  font: inherit;
+  font-weight: vars.$fontWeightMedium;
+  appearance: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: vars.$borderHover;
+  }
+}
+
+// The panel column, after a hairline from $tabletPortrait. It is as tall as its
+// content or the category list, whichever is taller: a longer category makes the
+// card grow rather than scroll or clip.
+.panels {
+  min-width: 0;
+
+  @media (min-width: vars.$tabletPortrait) {
+    padding-left: vars.$spacingMd;
+    border-left: 1px solid vars.$subBorder;
+  }
+
+  @container (max-width: #{$listMinWidth}) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  @media print {
+    display: grid;
+    gap: vars.$spacingMd;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+// A short fade when a panel appears; opacity only, so nothing moves.
+@keyframes panel-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.panel {
+  min-width: 0;
+  border-radius: vars.$radiusSmall;
+  animation: panel-appear vars.$transitionFast vars.$transitionEase;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  // Every category prints, hidden or not, each under its label.
+  @media print {
+    break-inside: avoid;
+
+    &[hidden] {
+      display: block;
+    }
+  }
+}
+
+// Core stack only repeats skills listed in their own categories.
+.isOmittedFromPrint {
+  @media print {
+    &,
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+.printLabel {
+  display: none;
+
+  @media print {
+    display: block;
+    margin-bottom: vars.$spacingXs;
+    font-size: vars.$fontSizeSm;
+    font-weight: vars.$fontWeightSemibold;
+  }
+}

@@ -4,16 +4,22 @@
 title: Résumé
 experienceTitle: Experience
 skillsTitle: Technical skills
-# Heading of the practices and methods listed under additionalGroups in
-# content/data/skills.yaml (shown only when there are any).
-additionalSkillsTitle: Additional technical skills
+# Heading of the card for content/data/engineering-practices.yaml (shown only
+# when at least one category has practices).
+practicesTitle: Engineering practices
+# Screen-reader names of each card's category list (and of the category select
+# that replaces it on phones).
+skillsCategoriesLabel: Technical skills categories
+practicesCategoriesLabel: Engineering practices categories
+# Screen-reader name of the small labels under a practice note.
+practiceTagsLabel: Related practices
 educationTitle: Education
 certificationsTitle: Certifications
 projectsTitle: Selected projects
 achievementsLabel: Selected accomplishments
 technologiesLabel: Technologies
 credentialLabel: View credential
-# The logo attribution and trademark notices, at the end of the skills column
+# The logo attribution and trademark notices, under the Engineering practices card
 # (shown only when content/data/skills.yaml has logoCredits): a heading, a short
 # summary, and a control that opens the full notices. The footer links here.
 logoCreditsTitle: Technology logo credits

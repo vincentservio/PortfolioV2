@@ -9,7 +9,7 @@ import {
   getOverviewSkills,
   getProjects,
   getResumeCopy,
-  getSkillGroups,
+  getSkillCategories,
 } from "@/lib/content/loadContent";
 import { formatContentForDisplay } from "@/lib/content/placeholders";
 import {
@@ -18,6 +18,8 @@ import {
   getProjectPath,
   LOGO_CREDITS_ID,
 } from "@/lib/content/schemas";
+
+import { chooseResumeCategory } from "./helpers";
 
 // REVAMP_04: every image a page shows is a real, decodable file served by the
 // site itself (technology logos, demonstration posters, screenshots), and the
@@ -37,7 +39,7 @@ const ROUTES = [
   "/contact",
 ];
 const overviewSkills = formatContentForDisplay(getOverviewSkills());
-const skillGroups = formatContentForDisplay(getSkillGroups());
+const skillCategories = formatContentForDisplay(getSkillCategories());
 const logoCredits = getLogoCredits();
 const overviewCopy = getOverviewCopy();
 const resumeCopy = getResumeCopy();
@@ -110,7 +112,9 @@ test("the overview and the résumé show the same logo for each skill", async ({
 
   await page.goto("/resume");
   const skills = page.getByRole("region", { name: resumeCopy.skillsTitle, exact: true });
-  for (const group of skillGroups) {
+  // REVAMP_07: one category at a time, so each is chosen before it is checked.
+  for (const group of skillCategories.categories) {
+    await chooseResumeCategory(skills, group.label);
     const list = skills.getByRole("list", { name: group.label, exact: true });
     await expect(list.getByRole("listitem")).toHaveCount(group.skills.length);
     for (const skill of group.skills) {
@@ -147,7 +151,9 @@ test("the overview and the résumé show the same logo for each skill", async ({
   }
   // The shared configuration: an overview skill has the same logo on the résumé.
   const resumeLogos = new Map(
-    skillGroups.flatMap((group) => group.skills).map((skill) => [skill.name, skill.logoSrc]),
+    skillCategories.categories
+      .flatMap((group) => group.skills)
+      .map((skill) => [skill.name, skill.logoSrc]),
   );
   for (const skill of overviewSkills) expect(resumeLogos.get(skill.name)).toBe(skill.logoSrc);
 });
@@ -159,9 +165,12 @@ test("the printed résumé keeps every skill name and leaves out logos and credi
   await page.emulateMedia({ media: "print" });
   const skills = page.getByRole("region", { name: resumeCopy.skillsTitle, exact: true });
 
-  for (const group of skillGroups) {
+  // Every category prints; Core stack only repeats them, so it is left off paper.
+  for (const group of skillCategories.categories) {
     for (const skill of group.skills) {
-      await expect(skills.getByText(skill.name, { exact: true })).toBeVisible();
+      await expect(
+        skills.getByText(skill.name, { exact: true }).filter({ visible: true }),
+      ).toHaveCount(1);
     }
   }
   for (const logo of await skills.locator("img").all()) await expect(logo).toBeHidden();
@@ -173,41 +182,65 @@ test("the printed résumé keeps every skill name and leaves out logos and credi
   await expect(page.locator(`#${LOGO_CREDITS_ID}`)).toBeHidden();
 });
 
+/**
+ * Rows of a skills region (found by its heading) that overflow, and the rendered
+ * size of every logo or icon in its displayed rows. One plain DOM evaluation: in
+ * Playwright's Firefox, evaluateAll after role queries in the same page crashes
+ * the page (a test-tool issue, also before REVAMP_07).
+ */
+function measureSkillRows(page: Page, regionName: string) {
+  return page.evaluate((name) => {
+    const region = [...document.querySelectorAll("section")].find((section) => {
+      const headingId = section.getAttribute("aria-labelledby");
+      return headingId !== null && document.getElementById(headingId)?.textContent === name;
+    });
+    const items = [...(region?.querySelectorAll("li") ?? [])].filter(
+      (item) => item.getClientRects().length > 0,
+    );
+    return {
+      overflowing: items.flatMap((item) => {
+        const box = item.getBoundingClientRect();
+        const children = [...item.querySelectorAll("img, span")].map((child) =>
+          child.getBoundingClientRect(),
+        );
+        const outside = children.some(
+          (child) => child.left < box.left - 0.5 || child.right > box.right + 0.5,
+        );
+        return item.scrollWidth > item.clientWidth || outside ? [item.textContent] : [];
+      }),
+      imageSizes: items.flatMap((item) =>
+        [...item.querySelectorAll("img")].map((image) => {
+          const { width: imageWidth, height } = image.getBoundingClientRect();
+          return { skill: item.textContent, width: imageWidth, height };
+        }),
+      ),
+    };
+  }, regionName);
+}
+
 // FINAL_REFINEMENT_01: the full set of logos and icons fits the narrowest phones.
+// REVAMP_07: the résumé shows one category at a time, so each is checked in turn,
+// on a fresh page.
 for (const width of [320, 390]) {
   test(`every skill and its logo or icon fits at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const [route, name] of [
-      ["/", overviewCopy.techStack.title],
-      ["/resume", resumeCopy.skillsTitle],
-    ] as const) {
+    const views = [
+      { route: "/", name: overviewCopy.techStack.title, category: null },
+      ...skillCategories.categories.map((category) => ({
+        route: "/resume",
+        name: resumeCopy.skillsTitle,
+        category: category.label,
+      })),
+    ];
+    for (const { route, name, category } of views) {
       await page.goto(route);
-      // Measured in one evaluation: in Playwright's Firefox, a second role query
-      // after evaluateAll on the same region crashes the page (also before this change).
-      const { overflowing, imageSizes } = await page
-        .getByRole("region", { name, exact: true })
-        .getByRole("listitem")
-        .evaluateAll((items) => ({
-          overflowing: items.flatMap((item) => {
-            const box = item.getBoundingClientRect();
-            const children = [...item.querySelectorAll("img, span")].map((child) =>
-              child.getBoundingClientRect(),
-            );
-            const outside = children.some(
-              (child) => child.left < box.left - 0.5 || child.right > box.right + 0.5,
-            );
-            return item.scrollWidth > item.clientWidth || outside ? [item.textContent] : [];
-          }),
-          imageSizes: items.flatMap((item) =>
-            [...item.querySelectorAll("img")].map((image) => {
-              const { width: imageWidth, height } = image.getBoundingClientRect();
-              return { skill: item.textContent, width: imageWidth, height };
-            }),
-          ),
-        }));
-      expect(overflowing, route).toEqual([]);
+      const region = page.getByRole("region", { name, exact: true });
+      if (category) await chooseResumeCategory(region, category);
+      const label = category ?? route;
+      const { overflowing, imageSizes } = await measureSkillRows(page, name);
+      expect(overflowing, label).toEqual([]);
       // Every image is the 20 px slot, whatever the file's own aspect ratio.
-      expect(imageSizes.length, route).toBeGreaterThan(0);
+      expect(imageSizes.length, label).toBeGreaterThan(0);
       for (const { skill, width: imageWidth, height } of imageSizes) {
         expect(imageWidth, skill ?? "").toBeCloseTo(20, 0);
         expect(height, skill ?? "").toBeCloseTo(20, 0);

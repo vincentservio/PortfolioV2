@@ -78,6 +78,10 @@ ScriptBoard is `projects[0]` (`slug: clipboard-security-sanitizer`).
       Record each in [CLAIMS_LEDGER.md](CLAIMS_LEDGER.md).
 - [ ] **Experience and skills:** `content/data/experience.yaml` and `skills.yaml` are accurate and
       interview-ready.
+- [ ] **Engineering practices (REVAMP_07):** every practice, description and tag in
+      `content/data/engineering-practices.yaml` is true and something you can discuss; descriptions match
+      `experience.yaml`. Work through "Professional claims requiring owner confirmation" in
+      [reviews/REVAMP_07_REPORT.md](reviews/REVAMP_07_REPORT.md).
 - [ ] **Contact:** each link in `content/data/socials.yaml` (GitHub, LinkedIn, email) opens the right
       destination while signed out.
 - [ ] **ScriptBoard feature previews** (`projects[0].showcase`): only App UI and Sanitizer are
@@ -149,7 +153,7 @@ Read the whole site as a hiring manager would.
 - [ ] Your name and title are correct everywhere, including browser tabs.
 - [ ] Employers, titles, dates and achievements are accurate and safe to share.
 - [ ] `totalExperience`, if used, agrees with your dates.
-- [ ] You can discuss every listed skill in an interview.
+- [ ] You can discuss every listed skill and engineering practice in an interview.
 - [ ] Qualifications are accurate, and unfinished study is not shown as completed.
 - [ ] Availability and role preferences are up to date.
 - [ ] Planned work is never described as finished.

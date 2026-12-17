@@ -1,0 +1,68 @@
+@use "@/styles/vars" as vars;
+
+// One editorial panel: notes separated by hairlines, no card per note.
+.notes {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  gap: vars.$spacingXs;
+  min-width: 0;
+  padding-block: vars.$spacingMd;
+
+  &:first-child {
+    padding-top: vars.$spacingXs;
+  }
+
+  & + & {
+    border-top: 1px solid vars.$subBorder;
+  }
+
+  @media print {
+    padding-block: vars.$spacingXs;
+    break-inside: avoid;
+  }
+}
+
+.title {
+  display: flex;
+  gap: vars.$spacingSm;
+  align-items: center;
+  font-size: vars.$fontSizeMd;
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+  overflow-wrap: anywhere;
+
+  @media print {
+    font-size: vars.$fontSizeSm;
+  }
+}
+
+// A restrained blue line icon; decorative, so it is left off paper.
+.icon {
+  flex-shrink: 0;
+  color: vars.$info;
+
+  @media print {
+    display: none;
+  }
+}
+
+.description {
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacingXs;
+  margin-top: vars.$spacingXs;
+  padding: 0;
+  list-style: none;
+}

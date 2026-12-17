@@ -18,3 +18,14 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+// REVAMP_07: secondary labels under a practice note. Smaller and squarer, with
+// a faint blue tint, so they never compete with the description above them.
+.compact {
+  padding: calc(#{vars.$spacingXs} / 2) vars.$spacingSm;
+  border-color: vars.$tagCompactBorder;
+  border-radius: vars.$radiusSmall;
+  background: vars.$tagCompactBackground;
+  color: vars.$info;
+  font-size: vars.$fontSizeXs;
+}

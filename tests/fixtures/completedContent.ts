@@ -8,6 +8,7 @@ import { formatContentForDisplay } from "@/lib/content/placeholders";
 import type {
   articlesSchema,
   demosSchema,
+  engineeringPracticesSchema,
   experienceSchema,
   metricsSchema,
   profileSchema,
@@ -40,6 +41,7 @@ export interface TestContent {
   socials: z.input<typeof socialsSchema>;
   metrics: z.input<typeof metricsSchema>;
   skills: z.input<typeof skillsSchema>;
+  engineeringPractices: z.input<typeof engineeringPracticesSchema>;
   experience: z.input<typeof experienceSchema>;
   projects: z.input<typeof projectsSchema>;
   demos: z.input<typeof demosSchema>;
@@ -168,21 +170,25 @@ export function createCompletedContent(): TestContent {
     },
     // Representative technologies for testing the logo treatment. They are test
     // examples, not anyone's skills. PostgreSQL has a neutral icon; Playwright has
-    // neither: the text-only fallback.
+    // neither: the text-only fallback. Core stack references two of them.
     skills: {
+      defaultCategory: "core-stack",
+      coreStack: {
+        id: "core-stack",
+        label: "Core stack",
+        icon: "layers",
+        skills: ["TypeScript", "React"],
+      },
       groups: [
-        { id: "languages", label: "Languages", skills: ["Rust", "TypeScript", "Python"] },
-        { id: "web", label: "Web", skills: ["React", "Next.js", "Node.js"] },
-        { id: "platform", label: "Platform", skills: ["PostgreSQL", "Docker"] },
-        { id: "quality", label: "Quality", skills: ["Playwright"] },
-      ],
-      // Practices shown as plain names in their own section (REVAMP_06).
-      additionalGroups: [
         {
-          id: "practices",
-          label: "Practices",
-          skills: ["Code Reviews", "Test-Driven Development"],
+          id: "languages",
+          label: "Languages",
+          icon: "code-xml",
+          skills: ["Rust", "TypeScript", "Python"],
         },
+        { id: "web", label: "Web", icon: "monitor", skills: ["React", "Next.js", "Node.js"] },
+        { id: "platform", label: "Platform", icon: "cloud", skills: ["PostgreSQL", "Docker"] },
+        { id: "quality", label: "Quality", icon: "database", skills: ["Playwright"] },
       ],
       overview: [
         "TypeScript",
@@ -202,6 +208,41 @@ export function createCompletedContent(): TestContent {
       },
       icons: Object.fromEntries(SYNTHETIC_ICONS),
       logoCredits: ["Synthetic logo credit for tests: the shapes above are not real logos."],
+    },
+    // Synthetic practice notes (REVAMP_07): one with a description and tags, one
+    // with neither, and an empty category that the résumé must leave out.
+    engineeringPractices: {
+      defaultCategory: "delivery",
+      categories: [
+        {
+          id: "craft",
+          label: "Craft",
+          icon: "shield-check",
+          practices: [
+            {
+              id: "synthetic-testing",
+              title: "Synthetic testing",
+              icon: "list-checks",
+              description: "Synthetic description for tests: not anyone's experience.",
+              tags: ["Synthetic tag one", "Synthetic tag two"],
+            },
+            { id: "synthetic-review", title: "Synthetic review" },
+          ],
+        },
+        {
+          id: "delivery",
+          label: "Delivery",
+          icon: "rocket",
+          practices: [
+            {
+              id: "synthetic-release",
+              title: "Synthetic release",
+              description: "Another synthetic description for tests.",
+            },
+          ],
+        },
+        { id: "planned", label: "Planned", icon: "timer", practices: [] },
+      ],
     },
     // Four positions and five projects: more than the overview selects.
     experience: {
@@ -459,7 +500,9 @@ export function writeContent(directory: string, { files, ...data }: TestContent)
     write(`content/copy/${name}`, stringify(formatContentForDisplay(copy)));
   }
   for (const [name, record] of Object.entries(data)) {
-    write(`content/data/${name}.yaml`, stringify(record));
+    // engineeringPractices → engineering-practices.yaml
+    const fileName = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    write(`content/data/${fileName}.yaml`, stringify(record));
   }
   for (const [filePath, contents] of Object.entries(files)) write(filePath, contents);
 }

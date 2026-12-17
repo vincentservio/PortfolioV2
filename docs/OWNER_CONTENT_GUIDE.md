@@ -319,39 +319,158 @@ positions:
 
 **Check:** `pnpm content:validate`
 
-## 5. Technical skills
+## 5. Technical skills and engineering practices
 
-**Edit:** `content/data/skills.yaml`
+The résumé's sidebar has two cards (REVAMP_07). Each shows **one category at a time**: a list of categories
+on the left (a drop-down on phones) and the selected category's content on the right. On paper every
+category prints. Nothing about the cards is in React code: you change them in YAML.
 
-- `groups` (required): the résumé's **Technical skills**, the technologies you work with. Each group needs
-  a unique `id`, a `label` and at least one skill. Each technical skill should have a logo or icon (below).
-- `additionalGroups` (optional): the résumé's **Additional technical skills**, practices, methods and
-  supporting tools, shown as plain names (no logos) in their own section below the technical skills. Same
-  shape as `groups`. Leave it out and the section disappears.
-- `overview` (required): the skills to show on the Overview. Each must match a name in `groups` (not
-  `additionalGroups`) exactly, including capital letters, with no repeats.
+| Card                  | File                                      | Holds                                       |
+| --------------------- | ----------------------------------------- | ------------------------------------------- |
+| Technical skills      | `content/data/skills.yaml`                | Technologies, each with its logo or icon    |
+| Engineering practices | `content/data/engineering-practices.yaml` | How you work: short notes with related tags |
 
-Each skill name may appear only once across `groups` and `additionalGroups`; the check also catches the
-same name written with different capitals or spacing ("Next.js" and "next.js"). Group `id`s must be unique
-across both lists.
+The card headings and screen-reader labels are in `content/copy/resume.yaml` (`skillsTitle`,
+`practicesTitle`, `skillsCategoriesLabel`, `practicesCategoriesLabel`, `practiceTagsLabel`).
 
-How to change the lists (then run `pnpm content:validate`):
+After every change run `pnpm content:validate`. It names the file, the field and the problem.
 
-- **Add a skill:** add its name to a group's `skills`. For a technical skill, also give it a `logos` or
-  `icons` entry (a test lists any technical skill without one).
-- **Remove or rename a skill:** change it in its group, and in `overview`, `logos` or `icons` if it is there.
-- **Reorder:** skills and groups appear in the order written; move the lines.
-- **Recategorize:** move the name to another group, or between `groups` and `additionalGroups` (a skill
-  moved to `additionalGroups` must leave `overview`, `logos` and `icons`).
-- **Add a group:** add `id` (lowercase, hyphenated), `label` and `skills` to either list.
+### Technical skills (`content/data/skills.yaml`)
 
-The headings "Technical skills" and "Additional technical skills" are in `content/copy/resume.yaml`
-(`skillsTitle`, `additionalSkillsTitle`). Only list skills you really use; there are no levels or years.
+- `defaultCategory` (required): the category selected when the page opens: the `coreStack` id or a group id.
+- `coreStack` (optional): the first category, a short list of skills you want seen first. It **references**
+  skills by their exact name; each must also be in a group, where its logo or icon is configured. Delete
+  the whole block to start with the first group.
+- `groups` (required): the categories, in order. Each needs a unique `id` (lowercase, hyphenated), a
+  `label`, an `icon` (from the icon list below) and at least one skill. A skill name may be in only one
+  group; the check also catches the same name with different capitals or spacing ("Next.js", "next.js").
+- `overview` (required): the skills on the Overview's Core Skills card, each also in a group. It is
+  separate from `coreStack`, so changing one never changes the other.
+- `logos`, `icons`, `logoCredits`: see "Technology logos and icons" below.
+
+```yaml
+defaultCategory: core-stack
+
+coreStack:
+  id: core-stack
+  label: Core stack
+  icon: layers
+  skills:
+    - TypeScript
+    - React
+
+groups:
+  - id: languages
+    label: Languages
+    icon: code-xml
+    skills:
+      - TypeScript
+      - Python
+  - id: frontend
+    label: Frontend
+    icon: monitor
+    skills:
+      - React
+
+overview:
+  - TypeScript
+  - React
+
+logos:
+  TypeScript: typescript
+  React: { file: react, link: "https://react.dev" }
+  Python: { file: python, symbol: "™" }
+```
+
+How to:
+
+- **Add a technology:** add its name to a group's `skills`, then give it a `logos` or `icons` entry (a test
+  lists any technology without one). Only list technologies you really use; there are no levels or years.
+- **Change its category:** move the name to another group's `skills`. Its logo, `coreStack` and `overview`
+  entries stay as they are, because they refer to the name.
+- **Change the Core stack:** edit `coreStack.skills` (names from the groups, in the order you want).
+- **Change category order:** move whole group blocks; categories appear in the order written, Core stack first.
+- **Change the default category:** set `defaultCategory` to another category's `id`.
+- **Remove or rename a technology:** change it in its group and anywhere else it is named (`coreStack`,
+  `overview`, `logos`, `icons`). The check reports any name left behind.
+
+### Engineering practices (`content/data/engineering-practices.yaml`)
+
+- `defaultCategory` (required): the category selected when the page opens. If that category has no
+  practices yet, the first category that has some is selected instead.
+- `categories` (required): in order. Each needs a unique `id`, a `label`, an `icon` and a `practices` list.
+  A category with an empty list (`practices: []`) is **not shown**, so you can prepare one before it is ready.
+- Each practice:
+  - `id` (required): lowercase, hyphenated, unique in the file.
+  - `title` (required): the practice, in a few words.
+  - `icon` (optional): a small line icon beside the title.
+  - `description` (optional): **how you applied it, in about 10–22 words, from real work.** Never invent
+    responsibilities, scale, results or ownership. Leave it out until you can write it truthfully; the
+    note then shows its title (and tags) only.
+  - `tags` (optional): 2–4 related practices, shown as small labels. A tag may not repeat the practice's own
+    title or another tag in the same practice (checked without regard to capitals or spacing).
+
+```yaml
+defaultCategory: frontend-ui
+
+categories:
+  - id: frontend-ui
+    label: Frontend UI
+    icon: monitor
+    practices:
+      - id: reusable-components
+        title: Reusable component development
+        icon: layers
+        description: Designed hundreds of reusable UI components and drove their adoption across engineering teams, reducing duplicate development effort.
+        tags:
+          - Design systems
+          - State management
+      - id: api-design
+        title: API design
+        icon: network
+  - id: product-analytics
+    label: Product analytics
+    icon: chart-column
+    practices: []
+```
+
+How to:
+
+- **Add a practice:** add a block under its category's `practices` with a new `id` and a `title`; add a
+  `description` only when it describes real work.
+- **Edit a description:** change the `description` line. Keep it about how you applied the practice, in
+  your own words, and keep it consistent with `content/data/experience.yaml`.
+- **Add supporting tags:** add a `tags` list of 2–4 related practices. Do not add tags just to fill space.
+- **Change category order:** move whole category blocks.
+- **Change the default category:** set `defaultCategory` to another category `id`.
+
+### Icon names
+
+Categories and practices use these line icons (Lucide drawings, decorative only). Any other name is rejected:
+
+`accessibility`, `activity`, `bell`, `blocks`, `bot`, `boxes`, `brain-circuit`, `braces`, `bug`,
+`chart-column`, `clipboard-list`, `cloud`, `code-xml`, `component`, `database`, `file-text`,
+`flask-conical`, `gauge`, `infinity`, `layers`, `list-checks`, `messages-square`, `monitor`, `network`,
+`refresh-cw`, `rocket`, `route`, `search-code`, `server`, `settings`, `shield-check`, `siren`,
+`sparkles`, `split`, `timer`, `users`, `workflow`.
+
+A new name is a small code change (`RESUME_ICONS` in `src/lib/content/schemas/professional.ts` and the
+drawing in `src/components/portfolio/ResumeIcon/ResumeIcon.tsx`). These icons are separate from the
+technology logos and icons below, which are files in `public/images/technologies/`.
+
+### Review unresolved professional claims
+
+The practice descriptions written in REVAMP_07 restate lines of `content/data/experience.yaml` without
+enlarging them; practices without a description, and every tag, are your REVAMP_06 list, not yet
+confirmed. Before release, go through
+[`reviews/REVAMP_07_REPORT.md`](reviews/REVAMP_07_REPORT.md), "Professional claims requiring owner
+confirmation": confirm, reword or remove each practice and tag, and add descriptions only where they are
+true. The release check cannot judge whether a sentence is true; that review is yours.
 
 ### Technology logos and icons (optional)
 
-Every skill can have a visual beside its name, in both the Overview's Core Skills card and the résumé's
-Technical skills. Both read the same entry, so it is configured once:
+Every technology can have a visual beside its name, in both the Overview's Core Skills card and the
+résumé's Technical skills (including Core stack). All read the same entry, so it is configured once:
 
 - `logos`: the technology's **own logo**, where its owner allows this use.
 - `icons`: a **neutral concept icon** (a generic Lucide symbol, such as a database or a gauge) for concepts
@@ -359,8 +478,9 @@ Technical skills. Both read the same entry, so it is configured once:
 
 A skill with neither shows its name alone, which is always safe, but every current skill has one.
 
-**Configured now (REVAMP_06):** all 64 technical skills have one: 27 logos and 37 neutral icons. The
-additional technical skills are names only. Sources, licenses and the reason for each icon are in [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md).
+**Configured now (REVAMP_07):** all 67 technical skills have one: 27 logos and 40 neutral icons (REVAMP_07
+added neutral icons for Atlassian Jira, Atlassian Confluence and Google AdSense, which moved here from the
+former additional skills). Engineering practices have no logos. Sources, licenses and the reason for each icon are in [`design-v2/TECHNOLOGY_LOGOS.md`](design-v2/TECHNOLOGY_LOGOS.md).
 
 Two logo options come from the owners' rules, not from design:
 
@@ -398,7 +518,7 @@ To add or change a logo:
      - "Example logo by Example Author, licensed under CC BY 3.0."
    ```
 
-   The credits close the résumé's skills column (not on paper): a one-sentence summary
+   The credits sit under the Engineering practices card (not on paper): a one-sentence summary
    (`logoCreditsSummary` in `content/copy/resume.yaml`) with every notice under "View full logo credits".
    The footer shows a "Logo credits" link to them on every page while the list is not empty.
 
@@ -410,16 +530,17 @@ To add or change a logo:
 The logo or icon is decorative: the skill name beside it is what screen readers announce (a linked logo's
 link is named after the skill).
 
-Illustrative example:
+Illustrative example (configuring an existing approved logo file for a skill):
 
 ```yaml
 groups:
-  - id: example-group
-    label: Example group
+  - id: frontend
+    label: Frontend
+    icon: monitor
     skills:
-      - Example skill
-overview:
-  - Example skill
+      - Vite
+logos:
+  Vite: vite # public/images/technologies/vite.svg, already recorded in TECHNOLOGY_LOGOS.md
 ```
 
 **Check:** `pnpm content:validate`

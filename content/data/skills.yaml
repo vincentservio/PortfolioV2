@@ -1,13 +1,16 @@
 # Technical skills: the one source for the overview "Core Skills" card and the
-# résumé. List only technologies you use in real work; no levels, percentages or
-# years. Each skill name appears once, in one group.
+# résumé's Technical skills card. List only technologies you use in real work;
+# no levels, percentages or years. Each skill name is defined once, in one group.
+# How you work (practices and methods) lives in engineering-practices.yaml.
 #
-# groups:   Technical skills: the technology stack, shown on the résumé in order,
-#           each with its logo or icon. Add, rename, reorder or remove groups freely.
-# additionalGroups: optional. Additional technical skills: practices, methods and
-#           supporting tools, shown as plain names in their own résumé section
-#           below the technical skills. Same shape as groups. A skill name may
-#           appear only once across groups and additionalGroups.
+# defaultCategory: the résumé category selected when the page opens: the
+#           coreStack id or a group id.
+# coreStack: optional. The résumé's first category: a short list of skills that
+#           are also in their own groups (it references them by exact name and
+#           defines nothing new). Delete it to start with the first group.
+# groups:   the résumé categories, in order, each with a line icon (names:
+#           docs/OWNER_CONTENT_GUIDE.md, "Technical skills") and its skills, each
+#           shown with its logo or icon. Add, rename, reorder or remove freely.
 # overview: the short selection for the overview card; each name must also be in a group.
 # logos:    optional. A technology's own logo beside a skill name, on the overview
 #           and the résumé, keyed by the exact skill name, for example:
@@ -26,12 +29,33 @@
 #           scripts/generate-technology-icon.ts). A skill with neither shows its
 #           name only.
 # logoCredits: the attribution and trademark notices for those logos. The résumé
-#           shows a short summary at the end of the skills column, with these in
-#           full one click below it; the footer links there.
+#           shows a short summary under the Engineering practices card, with these
+#           in full one click below it; the footer links there.
 
+defaultCategory: core-stack
+
+# REVAMP_07: starts as the overview selection, in the same order.
+coreStack:
+  id: core-stack
+  label: Core stack
+  icon: layers
+  skills:
+    - TypeScript
+    - React
+    - Next.js
+    - Node.js
+    - Python
+    - GraphQL
+
+# REVAMP_07 regrouped the REVAMP_06 skills into seven résumé categories. Moved:
+# GraphQL (frontend → backend & APIs), PostgreSQL (backend → testing & data),
+# LLM APIs (backend → AI & LLMs), and from the former additional skills
+# Atlassian Jira and Confluence (→ cloud & tools) and Google AdSense (→ testing &
+# data). The full mapping: docs/reviews/REVAMP_07_REPORT.md, "Skills migration".
 groups:
   - id: languages
-    label: Programming languages
+    label: Languages
+    icon: code-xml
     skills:
       - JavaScript (ES6+)
       - TypeScript
@@ -43,13 +67,13 @@ groups:
       - Ruby
       - Rust
   - id: frontend
-    label: Frontend technologies
+    label: Frontend
+    icon: monitor
     skills:
       - React
       - Next.js
       - Redux
       - Tailwind CSS
-      - GraphQL
       - Storybook
       - Vue.js
       - Webpack
@@ -58,20 +82,21 @@ groups:
       - TanStack Query
       - Zod
   - id: backend
-    label: Backend and API development
+    label: Backend & APIs
+    icon: blocks
     skills:
       - Node.js
       - Ruby on Rails
       - FastAPI
-      - LLM APIs
       - REST APIs
-      - PostgreSQL
       - OAuth 2.0
       - Express.js
       - Django
       - Spring Boot
+      - GraphQL
   - id: infrastructure
-    label: Cloud and development tools
+    label: Cloud & tools
+    icon: cloud
     skills:
       - AWS (S3, EC2, Lambda)
       - Docker
@@ -83,8 +108,11 @@ groups:
       - Kubernetes
       - Jenkins
       - Tauri
+      - Atlassian Jira
+      - Atlassian Confluence
   - id: testing
-    label: Testing, analytics and observability
+    label: Testing & data
+    icon: database
     skills:
       - Jest
       - React Testing Library
@@ -98,8 +126,11 @@ groups:
       - Vitest
       - PagerDuty
       - Optimizely
+      - PostgreSQL
+      - Google AdSense
   - id: ai
-    label: Artificial intelligence & LLMs
+    label: AI & LLMs
+    icon: brain-circuit
     skills:
       - OpenAI GPT / ChatGPT
       - Anthropic Claude
@@ -112,93 +143,7 @@ groups:
       - Cursor
       - OpenAI Codex
       - Ollama
-
-# Additional technical skills (REVAMP_06): proposed by the owner, to be confirmed
-# before release (docs/reviews/REVAMP_06_REPORT.md, "Skills requiring owner confirmation").
-additionalGroups:
-  - id: engineering-architecture
-    label: Software engineering & architecture
-    skills:
-      - API Design
-      - Component Architecture
-      - Design Patterns
-      - Object-Oriented Programming
-      - System Design
-      - Separation of Concerns
-      - Modular Architecture
-      - Code Refactoring
-      - SOLID Principles
-      - Technical Documentation
-  - id: frontend-engineering
-    label: Frontend engineering
-    skills:
-      - Responsive Web Design
-      - Design Systems
-      - Frontend Performance Optimization
-      - State Management
-      - Cross-Browser Compatibility
-      - Web Accessibility
-      - Reusable Component Development
-      - Server-Side Rendering
-      - Static Site Generation
-      - Client-Side Rendering
-  - id: quality-testing
-    label: Software quality & testing
-    skills:
-      - Unit Testing
-      - Integration Testing
-      - End-to-End Testing
-      - Regression Testing
-      - Test-Driven Development
-      - Property-Based Testing
-      - Automated Testing
-      - Code Reviews
-      - Debugging & Troubleshooting
-      - Performance Benchmarking
-  - id: devops-delivery
-    label: DevOps & software delivery
-    skills:
-      - CI/CD
-      - Dependency Management
-      - Release Management
-      - Containerization
-      - Version Control
-      - Automated Builds
-      - Environment Configuration
-      - Incident Management
-  - id: ai-engineering
-    label: AI engineering & automation
-    skills:
-      - LLM API Integration
-      - Prompt Engineering
-      - Model Context Protocol (MCP)
-      - AI Agent Workflows
-      - Structured LLM Outputs
-      - Retrieval-Augmented Generation (RAG)
-      - Embeddings
-      - Local LLM Deployment
-      - AI-Assisted Development
-      - Workflow Automation
-      - Human-in-the-Loop Workflows
-      - Multi-Agent Systems
-  - id: product-analytics
-    label: Product analytics & experimentation
-    skills:
-      - A/B Testing
-      - Feature Flags
-      - Event Tracking
-      - Product Analytics
-      - Google AdSense
-      - Error Monitoring
-  - id: project-collaboration
-    label: Project management & collaboration
-    skills:
-      - Atlassian Jira
-      - Atlassian Confluence
-      - Agile / Scrum
-      - Sprint Planning
-      - Technical Requirements Analysis
-      - Cross-Functional Collaboration
+      - LLM APIs
 
 overview:
   - TypeScript
@@ -280,6 +225,9 @@ icons:
   Cursor: code-xml
   OpenAI Codex: square-terminal
   Ollama: server
+  Atlassian Jira: square-kanban
+  Atlassian Confluence: book-open-text
+  Google AdSense: megaphone
 
 logoCredits:
   - "Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries."

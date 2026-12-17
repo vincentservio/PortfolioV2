@@ -52,7 +52,7 @@ It does not repeat their values.
 | Radii       | `$radiusSmall` `$radiusButton` `$radiusCard` `$radiusLarge` `$radiusFull`                                                                                                                         |                                                                                   |
 | Typography  | `$fontFamilySans` `$fontFamilyMono`, `$fontSize*` (incl. `$fontSizeHeadline` 2.25rem), `$fontWeight*`, `$lineHeight*` (incl. `$lineHeightDisplay`), `$letterSpacingEyebrow` `$letterSpacingTight` | Geist for UI text (tags are sans-serif since V2), Geist Mono for code             |
 | Logos       | `$technologyLogoSize` (20 px)                                                                                                                                                                     | Technology logos beside Core Skills names                                         |
-| Breakpoints | `$mobile` 640, `$tablet` 768, `$desktop` 1024, `$desktopLarge` 1280                                                                                                                               | Always `min-width` (mobile first)                                                 |
+| Breakpoints | `$tabletPortrait` 600 (REVAMP_07, résumé category browsers), `$mobile` 640, `$tablet` 768, `$desktop` 1024, `$desktopLarge` 1280                                                                  | Always `min-width` (mobile first)                                                 |
 | Layout      | `$containerMaxWidth` `$navigationHeight` `$mobileNavigationHeight` `$cardGap` `$minimumTouchTarget`                                                                                               |                                                                                   |
 | Motion      | `$transitionFast` `$transitionNormal` `$transitionSlow` `$transitionEase`                                                                                                                         | Reduced motion is handled globally                                                |
 | Layering    | `$zIndexNavigation` `$zIndexOverlay` `$zIndexDialog` `$zIndexTooltip`                                                                                                                             | The only z-index values allowed                                                   |
@@ -62,6 +62,24 @@ It does not repeat their values.
 Add a token only for a **shared** design decision: a new color, or a value used by several components.
 Add it to `_vars.scss` in the matching group with a camelCase name, then list it here. Incidental
 values (a specific grid placement or a one-off width) stay in the component stylesheet.
+
+## Résumé sidebar (REVAMP_07)
+
+- Layout: from `$desktopLarge` the document and the sidebar split `minmax(0, 7fr) minmax(0, 3fr)` (fr units share
+  the width left after the gap); from `$desktop` to `$desktopLarge` the two sidebar cards sit side by side in
+  equal columns below the document; narrower, everything stacks in source order.
+- Category browsers split `35fr / 65fr` from `$tabletPortrait` with a hairline between, so stacked or side-by-side
+  cards have aligned dividers. Below `$tabletPortrait` a native select replaces the category list.
+- Category list widths adapt to the browser itself (container queries in rem, so enlarged text moves each step
+  earlier): icons hide below 25.625rem, labels step down to `$fontSizeXs` below 20rem, and the select replaces
+  the list below 18rem. Words never break inside a label.
+- Tokens: `$categoryHoverBackground`, `$categorySelectedBackground` (faint `$info` tints); the selected category
+  adds a cyan left bar and a medium-weight cyan label, so selection is never color alone. Practice-note tags use
+  `Tag variant="compact"` with `$tagCompactBackground`, `$tagCompactBorder` and `$info` text; practice icons use `$info`.
+- Panels fade in over `$transitionFast` (opacity only; none with reduced motion). Heights follow content: a longer
+  category makes the card taller, never a nested scroll.
+- `Card` accepts `--card-padding-inline` from a parent (the sidebar cards use `$spacingMd`), alongside the existing
+  `--card-padding-block`.
 
 ## Gradient borders
 

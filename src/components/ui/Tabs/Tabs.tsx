@@ -8,6 +8,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { joinClassNames } from "@/lib/joinClassNames";
+import { findTabIndexForKey } from "@/lib/tabKeyboard";
 
 import styles from "./Tabs.module.scss";
 
@@ -50,14 +51,7 @@ export function Tabs({ label, items, className }: TabsProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const lastIndex = items.length - 1;
-    const targets: Partial<Record<string, number>> = {
-      ArrowRight: selectedIndex === lastIndex ? 0 : selectedIndex + 1,
-      ArrowLeft: selectedIndex === 0 ? lastIndex : selectedIndex - 1,
-      Home: 0,
-      End: lastIndex,
-    };
-    const targetIndex = targets[event.key];
+    const targetIndex = findTabIndexForKey(event.key, selectedIndex, items.length, "horizontal");
     if (targetIndex === undefined) return;
     event.preventDefault();
     selectAndFocus(targetIndex);

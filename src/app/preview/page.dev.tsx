@@ -80,6 +80,13 @@ export default function ComponentPreviewPage() {
           ))}
         </ul>
         <ul className={styles.row}>
+          {copy.tags.map((tag) => (
+            <li key={tag}>
+              <Tag variant="compact">{tag}</Tag>
+            </li>
+          ))}
+        </ul>
+        <ul className={styles.row}>
           {STATUS_TONES.map((tone) => (
             <li key={tone}>
               <StatusBadge tone={tone}>{copy.statuses[tone]}</StatusBadge>

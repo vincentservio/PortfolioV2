@@ -70,6 +70,13 @@ $borderGradient: linear-gradient(
 );
 $tintedBorder: rgba($violet, 0.35);
 
+// Résumé category browsers (REVAMP_07): a faint blue tint for the hovered and the
+// selected category, and the small blue labels under a practice note.
+$categoryHoverBackground: rgba($info, 0.05);
+$categorySelectedBackground: rgba($info, 0.1);
+$tagCompactBackground: rgba($info, 0.1);
+$tagCompactBorder: rgba($info, 0.28);
+
 // Shadows (use sparingly: only the illustration window and raised cards have one)
 $shadowSmall: 0 1px 2px $shadowColor;
 $shadowMedium: 0 4px 16px $shadowColor;
@@ -146,6 +153,9 @@ $letterSpacingTight: -0.02em;
 $technologyLogoSize: 20px;
 
 // Breakpoints (mobile-first: use with min-width media queries)
+// $tabletPortrait (REVAMP_07): from here the résumé's category browsers show
+// their category list; below it, a select.
+$tabletPortrait: 600px;
 $mobile: 640px;
 $tablet: 768px;
 $desktop: 1024px;

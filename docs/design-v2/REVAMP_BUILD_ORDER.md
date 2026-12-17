@@ -104,6 +104,15 @@ Additional technical skills section (seven groups, text only) and compact logo c
 Same design, tokens and type; the Overview is unchanged (byte-identical screenshots). Report:
 `docs/reviews/REVAMP_06_REPORT.md`.
 
+## REVAMP_07 — Résumé redesign and interactive skills
+
+**Implemented (2026-12-16), awaiting review.** Experience-first résumé: one document surface (experience,
+education, certifications, projects) at 7 / 10 beside a 3 / 10 sidebar from 1280 px, the sidebar cards side by
+side below it from 1024 px, stacked below. Technical skills and Engineering practices become category browsers
+(`CategoryBrowser`) with one category shown at a time; a native select on phones. New
+`content/data/engineering-practices.yaml`; Core stack references existing skills. Overview unchanged. Report:
+`docs/reviews/REVAMP_07_REPORT.md`.
+
 ## Tests
 
 **Must stay unchanged (functional):** navigation (`app-shell`, `navigation.test`, `PrimaryNavigation.test`),

@@ -17,6 +17,7 @@ import {
   type NavigationCopy,
   type OverviewCopy,
   type Portrait,
+  type PracticeCategory,
   type PreviewCopy,
   type Profile,
   type Project,
@@ -25,6 +26,7 @@ import {
   type ContactCopy,
   type Qualifications,
   type ResumeCopy,
+  type ResumeIcon,
   type ShowcasePreview,
   type Skills,
   type SocialLink,
@@ -135,11 +137,19 @@ export interface SkillWithLogo {
   symbol: string | null;
 }
 
-/** A résumé skill group, each skill with its logo or icon when one is configured. */
+/** A résumé skill category, each skill with its logo or icon when one is configured. */
 export interface SkillGroup {
   id: string;
   label: string;
+  icon: ResumeIcon;
   skills: SkillWithLogo[];
+}
+
+/** The categories of one résumé card, and the one selected when the page opens. */
+export interface ResumeCategories<Category> {
+  categories: Category[];
+  /** Always the id of one of the categories. */
+  defaultCategoryId: string;
 }
 
 /** Technology logos live here, as public/images/technologies/<logo>.svg. */
@@ -247,9 +257,52 @@ export function getSkillGroups(): SkillGroup[] {
   }));
 }
 
-/** Additional technical skills (practices and methods), in their groups, as plain names. */
-export function getAdditionalSkillGroups(): Skills["groups"] {
-  return readContentFile(CONTENT_FILES.skills).additionalGroups ?? [];
+/**
+ * The preferred default category when it is one of the categories, otherwise the
+ * first category. The schemas reject an unknown id; this covers a default
+ * category that has nothing to show and so is left out.
+ */
+export function chooseDefaultCategory(categories: { id: string }[], preferredId: string): string {
+  const preferred = categories.find((category) => category.id === preferredId);
+  return preferred?.id ?? categories[0]?.id ?? preferredId;
+}
+
+/**
+ * The résumé's Technical skills categories: Core stack first, when configured
+ * (skills that are also in their own groups), then every group, each skill with
+ * its logo or icon. coreStackId says which category only repeats the others.
+ */
+export function getSkillCategories(): ResumeCategories<SkillGroup> & {
+  coreStackId: string | null;
+} {
+  const skills = readContentFile(CONTENT_FILES.skills);
+  const coreStack = skills.coreStack
+    ? [
+        {
+          ...skills.coreStack,
+          skills: skills.coreStack.skills.map((name) => withLogo(name, skills)),
+        },
+      ]
+    : [];
+  const categories = [...coreStack, ...getSkillGroups()];
+  return {
+    categories,
+    defaultCategoryId: chooseDefaultCategory(categories, skills.defaultCategory),
+    coreStackId: skills.coreStack?.id ?? null,
+  };
+}
+
+/**
+ * The résumé's Engineering practices, in their categories. A category with no
+ * practices is left out, so the page never shows an empty one.
+ */
+export function getEngineeringPractices(): ResumeCategories<PracticeCategory> {
+  const { categories, defaultCategory } = readContentFile(CONTENT_FILES.engineeringPractices);
+  const populatedCategories = categories.filter((category) => category.practices.length > 0);
+  return {
+    categories: populatedCategories,
+    defaultCategoryId: chooseDefaultCategory(populatedCategories, defaultCategory),
+  };
 }
 
 /** The attribution and trademark notices for the configured logos, if any. */
