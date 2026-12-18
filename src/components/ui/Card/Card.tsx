@@ -20,6 +20,8 @@ interface CardProps {
   /** The element to render. Use article or section when the card is a self-contained unit. */
   as?: "div" | "article" | "section" | "li";
   className?: string;
+  /** A stable id, so the card can be linked to (such as an in-page link target). */
+  id?: string;
   /** Names a section card by its visible heading. Prefer this to aria-label. */
   "aria-labelledby"?: string;
   /** Names a section card that has no visible heading. The text comes from content. */
@@ -32,11 +34,13 @@ export function Card({
   variant = "default",
   as: Element = "div",
   className,
+  id,
   "aria-labelledby": labelledBy,
   "aria-label": label,
 }: CardProps) {
   return (
     <Element
+      id={id}
       className={joinClassNames(styles.card, VARIANT_CLASS_NAMES[variant], className)}
       aria-labelledby={labelledBy}
       aria-label={label}

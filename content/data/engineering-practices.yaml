@@ -1,0 +1,352 @@
+# Engineering practices: the résumé's second sidebar card (REVAMP_07, REVAMP_07.1).
+# How you work. Technologies themselves stay in skills.yaml. The file has two
+# parts:
+#
+# categories: the practice records, the complete inventory. The printed résumé
+#             lists every one, under its category, exactly as written here.
+# topics:     how the screen presents those records: eight topic buttons, each
+#             showing three groups. A group only refers to records by id; it
+#             never adds a practice or new wording.
+#
+# categories:      in print order. A category with no practices is not printed.
+#   id, label:     a kebab-case id and the category's printed label.
+#   icon:          a line icon (names: docs/OWNER_CONTENT_GUIDE.md,
+#                  "Engineering practices").
+#   practices:     the notes in this category, in order:
+#     id:          kebab-case, unique in this file.
+#     title:       the practice, a few words.
+#     icon:        optional line icon beside the title.
+#     description: optional, about 10-22 words: how you applied it, in your own
+#                  words, from real work. Never invent responsibilities, scale or
+#                  results (docs/CLAIMS_LEDGER.md). Leave it out until you can.
+#     tags:        optional, 2-4 related practices shown as small labels. A tag
+#                  may not repeat the practice's own title or another tag.
+#
+# Every description below is taken from content/data/experience.yaml without
+# enlarging it. Practices without a description are listed by the owner
+# (REVAMP_06) and still need the owner's confirmation and wording
+# (docs/reviews/REVAMP_07_REPORT.md, "Professional claims requiring owner confirmation").
+
+categories:
+  - id: architecture
+    label: Architecture
+    icon: boxes
+    practices:
+      - id: component-architecture
+        title: Component architecture
+        icon: component
+        description: Supported frontend and backend initiatives involving application architecture, database connectivity and infrastructure configuration.
+        tags:
+          - Modular architecture
+          - Separation of concerns
+          - Design patterns
+      - id: code-refactoring
+        title: Code refactoring
+        icon: refresh-cw
+        description: Addressed software maintenance needs and took part in performance improvement efforts to strengthen product functionality and code quality.
+      - id: api-design
+        title: API design
+        icon: network
+        tags:
+          - System design
+      - id: object-oriented-programming
+        title: Object-oriented programming
+        icon: braces
+        tags:
+          - SOLID principles
+
+  - id: frontend-ui
+    label: Frontend UI
+    icon: monitor
+    practices:
+      - id: reusable-components
+        title: Reusable component development
+        icon: layers
+        description: Designed hundreds of reusable UI components and drove their adoption across engineering teams, reducing duplicate development effort.
+        tags:
+          - Design systems
+          - State management
+      - id: web-accessibility
+        title: Web accessibility
+        icon: accessibility
+        description: Spent about nine months on accessibility revamps, shared tokens and cross-team support to comply with Section 508 standards.
+        tags:
+          - Responsive web design
+          - Cross-browser compatibility
+      - id: frontend-performance
+        title: Frontend performance optimization
+        icon: gauge
+        description: Reduced frontend bundle sizes and optimized rendering cycles using React profiling tools.
+        tags:
+          - Server-side rendering
+          - Static site generation
+          - Client-side rendering
+
+  - id: quality-testing
+    label: Quality & testing
+    icon: shield-check
+    practices:
+      - id: unit-testing
+        title: Unit testing
+        icon: list-checks
+        description: Maintained 85%+ unit test coverage with Jest while reducing bundle sizes and optimizing rendering.
+        tags:
+          - Integration testing
+          - Automated testing
+      - id: debugging
+        title: Debugging & troubleshooting
+        icon: bug
+        description: Investigated complex software issues and addressed production reliability for customer-facing features.
+      - id: end-to-end-testing
+        title: End-to-end testing
+        icon: route
+        tags:
+          - Regression testing
+      - id: test-driven-development
+        title: Test-driven development
+        icon: flask-conical
+        tags:
+          - Property-based testing
+      - id: performance-benchmarking
+        title: Performance benchmarking
+        icon: timer
+
+  - id: devops
+    label: DevOps
+    icon: infinity
+    practices:
+      - id: release-management
+        title: Release management
+        icon: rocket
+        description: Supported releases with engineering and product teams, and led the implementation and release of Dark Mode.
+        tags:
+          - CI/CD
+          - Automated builds
+          - Version control
+      - id: environment-configuration
+        title: Environment configuration
+        icon: settings
+        description: Supported infrastructure configuration and extended Node.js and Python backend services with PostgreSQL and Infrastructure as Code.
+        tags:
+          - Containerization
+          - Dependency management
+      - id: incident-management
+        title: Incident management
+        icon: siren
+
+  - id: ai-automation
+    label: AI & automation
+    icon: workflow
+    practices:
+      - id: llm-api-integration
+        title: LLM API integration
+        icon: brain-circuit
+        tags:
+          - Structured LLM outputs
+          - Prompt engineering
+      - id: ai-agent-workflows
+        title: AI agent workflows
+        icon: bot
+        tags:
+          - Model Context Protocol (MCP)
+          - Multi-agent systems
+          - Human-in-the-loop workflows
+      - id: retrieval-augmented-generation
+        title: Retrieval-augmented generation (RAG)
+        icon: search-code
+        tags:
+          - Embeddings
+      - id: ai-assisted-development
+        title: AI-assisted development
+        icon: sparkles
+        tags:
+          - Workflow automation
+      - id: local-llm-deployment
+        title: Local LLM deployment
+        icon: server
+
+  - id: product-analytics
+    label: Product analytics
+    icon: chart-column
+    practices:
+      - id: event-tracking
+        title: Event tracking
+        icon: activity
+        description: Instrumented end-to-end user funnel tracking through Amplitude and Datadog, helping teams identify friction points.
+        tags:
+          - Product analytics
+      - id: error-monitoring
+        title: Error monitoring
+        icon: bell
+        description: Led an error-handling refresh as technical owner, using Datadog to trace failed rewards transfers to missing user IDs.
+      - id: ab-testing
+        title: A/B testing
+        icon: split
+        tags:
+          - Feature flags
+
+  - id: collaboration
+    label: Collaboration
+    icon: users
+    practices:
+      - id: cross-functional-collaboration
+        title: Cross-functional collaboration
+        icon: messages-square
+        description: Supported releases with engineering and product teams, and gave cross-team support during accessibility revamps.
+        tags:
+          - Technical requirements analysis
+      - id: agile-scrum
+        title: Agile / Scrum
+        icon: clipboard-list
+        description: Delivered bug fixes and feature enhancements through Agile development cycles, incorporating code review feedback.
+        tags:
+          - Sprint planning
+          - Code reviews
+      - id: technical-documentation
+        title: Technical documentation
+        icon: file-text
+
+# The topic buttons, two rows of four in this order, and what each one shows
+# (REVAMP_07.1). The records above stay the source; a topic only arranges them.
+#
+# defaultTopic:    the topic shown when the page opens (a topic id).
+# topics:
+#   id:            kebab-case, unique. Logic uses the id, never the label.
+#   label:         the short text on the button.
+#   name:          the full name, read by screen readers for the button and the
+#                  rows. It must contain the label (speech users say what they see).
+#   category:      the category whose practices this topic shows. Every practice
+#                  must appear in exactly one category topic, in one of its groups.
+#                  A topic without a category is a curated view (Highlights): it
+#                  repeats practices from their own topics and adds none.
+#   groups:        exactly three rows:
+#     practices:   the practice ids the row shows. In a category topic the row
+#                  takes the first practice's title, every description, and the
+#                  other titles and all tags as its supporting terms.
+#     title:       curated topics only: the row's heading.
+#     summary:     curated topics only, optional: a passage copied from one of the
+#                  practices' descriptions (checked). Without it, the row shows
+#                  the practices' descriptions.
+#     illustration: the line drawing beside the row: switch, trace, layers,
+#                  window, chart (complete drawings), or focus, orbit, frame,
+#                  which frame the row's icon.
+#     icon:        the icon inside a focus, orbit or frame drawing.
+
+defaultTopic: highlights
+
+topics:
+  - id: highlights
+    label: Highlights
+    name: Highlights
+    groups:
+      - practices: [release-management]
+        title: Feature ownership
+        summary: Led the implementation and release of Dark Mode.
+        illustration: switch
+      - practices: [error-monitoring]
+        title: Production debugging
+        illustration: trace
+      - practices: [reusable-components]
+        title: Component reuse
+        illustration: layers
+
+  - id: frontend
+    label: Frontend
+    name: Frontend UI
+    category: frontend-ui
+    groups:
+      - practices: [reusable-components]
+        illustration: window
+      - practices: [web-accessibility]
+        illustration: focus
+        icon: accessibility
+      - practices: [frontend-performance]
+        illustration: orbit
+        icon: gauge
+
+  - id: architecture
+    label: Architecture
+    name: Architecture
+    category: architecture
+    groups:
+      - practices: [component-architecture]
+        illustration: layers
+      - practices: [api-design]
+        illustration: frame
+        icon: braces
+      - practices: [code-refactoring, object-oriented-programming]
+        illustration: orbit
+        icon: refresh-cw
+
+  - id: testing
+    label: Testing
+    name: Quality & testing
+    category: quality-testing
+    groups:
+      - practices: [unit-testing, test-driven-development]
+        illustration: focus
+        icon: shield-check
+      - practices: [end-to-end-testing]
+        illustration: frame
+        icon: list-checks
+      - practices: [debugging, performance-benchmarking]
+        illustration: trace
+
+  - id: devops
+    label: DevOps
+    name: DevOps
+    category: devops
+    groups:
+      - practices: [release-management]
+        illustration: orbit
+        icon: git-merge
+      - practices: [environment-configuration]
+        illustration: frame
+        icon: server
+      - practices: [incident-management]
+        illustration: focus
+        icon: activity
+
+  - id: ai
+    label: AI
+    name: AI & automation
+    category: ai-automation
+    groups:
+      - practices: [llm-api-integration, ai-assisted-development]
+        illustration: frame
+        icon: terminal
+      - practices: [ai-agent-workflows]
+        illustration: trace
+      - practices: [retrieval-augmented-generation, local-llm-deployment]
+        illustration: focus
+        icon: database
+
+  - id: analytics
+    label: Analytics
+    name: Product analytics
+    category: product-analytics
+    groups:
+      - practices: [event-tracking]
+        illustration: chart
+      - practices: [error-monitoring]
+        illustration: orbit
+        icon: bell-ring
+      - practices: [ab-testing]
+        illustration: frame
+        icon: split
+
+  - id: team
+    label: Team
+    # "Collaboration" alone would not contain the visible "Team" (WCAG 2.5.3).
+    name: Team collaboration
+    category: collaboration
+    groups:
+      - practices: [cross-functional-collaboration]
+        illustration: orbit
+        icon: users
+      - practices: [agile-scrum]
+        illustration: focus
+        icon: git-pull-request
+      - practices: [technical-documentation]
+        illustration: frame
+        icon: file-text

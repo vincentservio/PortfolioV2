@@ -171,6 +171,19 @@ a neutral icon. New files are unmodified downloads; their notices are in `LICENS
 Icons are grouped by kind, not by brand: hosted chat models share `message-square-text`, open-weight model families
 `cpu`, coding assistants `code-xml`. They identify nothing on their own; the name beside them does.
 
+## REVAMP_07 additions (3 neutral icons)
+
+Three former additional skills are technologies, so REVAMP_07 moved them into Technical skills, where every
+technology has a visual. No logo was used: Atlassian's trademark page did not render in REVAMP_06 and Google
+requires permission for its marks. Each is a generic Lucide icon (ISC; `LICENSES.txt` already covers
+`icons/*.svg`), generated with `scripts/generate-technology-icon.ts` in `$textSecondary`.
+
+| Skill                | Icon             | SHA-256                                                            |
+| -------------------- | ---------------- | ------------------------------------------------------------------ |
+| Atlassian Jira       | `square-kanban`  | `54bff1438358945399230904549a2dc309cb14c4e5a0032914a7399bb18f1f91` |
+| Atlassian Confluence | `book-open-text` | `8a7cda7d9f670ae153374fbc824717f61a90e9ff05bcae0a5cebf6a3e4eea3a5` |
+| Google AdSense       | `megaphone`      | `f91d2ff664ab4f3e3a497aa1cabd52729f8c6b6cfc21f225d0482630e9eee4f1` |
+
 ## Before adding or keeping a logo
 
 1. Re-read the brand's page and trademark policy; use its official asset, its dark-background variant if any.

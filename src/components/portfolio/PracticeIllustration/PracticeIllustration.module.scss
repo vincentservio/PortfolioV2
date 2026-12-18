@@ -1,0 +1,326 @@
+@use "@/styles/vars" as vars;
+
+// Practice illustrations (REVAMP_07.1): understated blue line drawings with one
+// cyan accent over a faint dot grid. Every shape is sized in percent of the
+// drawing, so a drawing scales with its column. Filled shapes use the card's
+// surface ($illustrationPaper) to hide the lines behind them.
+$pen: 1.6px;
+$nodeBorder: $pen solid;
+
+.drawing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.08;
+  isolation: isolate;
+  color: vars.$illustrationLine;
+
+  // The dot grid, fading out toward the edges.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    z-index: vars.$zIndexBackdrop;
+    background: radial-gradient(circle, vars.$illustrationGrid 0.85px, transparent 1px) center /
+      10px 10px;
+    opacity: 0.86;
+    mask-image: radial-gradient(ellipse, vars.$illustrationMask 30%, transparent 77%);
+  }
+}
+
+// The icon inside a focus, orbit or frame drawing (a 24-unit line icon).
+.icon {
+  width: 42%;
+  height: auto;
+  color: vars.$illustrationLine;
+  stroke-width: 1.3;
+}
+
+// switch: a crescent moon over a switch.
+.moon {
+  position: absolute;
+  top: 6%;
+  left: 29%;
+  width: 42%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent calc(100% - 2px),
+      vars.$illustrationAccent calc(100% - 1.5px) calc(100% - 0.5px),
+      transparent 100%
+    ),
+    vars.$illustrationPaper;
+
+  // A second disc bites the crescent out of the first.
+  &::before {
+    content: "";
+    position: absolute;
+    top: -25%;
+    left: 29%;
+    width: 96%;
+    height: 96%;
+    border: $pen solid vars.$illustrationAccent;
+    border-radius: 50%;
+    background: vars.$illustrationPaper;
+  }
+}
+
+.toggle {
+  position: absolute;
+  top: 61%;
+  left: 24%;
+  width: 52%;
+  height: 29%;
+  border: $pen solid;
+  border-radius: vars.$radiusFull;
+  background: vars.$illustrationPaper;
+
+  // The knob, switched on.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    right: 6%;
+    height: 76%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+}
+
+// trace: a stem that branches into three paths, each ending in a node.
+.branch {
+  position: absolute;
+  left: 33%;
+  width: 46%;
+  height: 30%;
+  border-left: $pen solid;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -17%;
+    width: 30%;
+    aspect-ratio: 1;
+    border: $nodeBorder;
+    border-radius: 50%;
+    background: vars.$illustrationPaper;
+    transform: translateY(-50%);
+  }
+}
+
+.branchTop {
+  top: 20%;
+  border-top: $pen solid;
+  border-top-left-radius: 12px;
+
+  &::after {
+    color: vars.$illustrationAccent;
+  }
+}
+
+.branchMiddle {
+  top: 50%;
+  border-top: $pen solid;
+  border-left: 0;
+}
+
+.branchBottom {
+  top: 50%;
+  border-bottom: $pen dashed;
+  border-left-style: dashed;
+  border-bottom-left-radius: 12px;
+  opacity: 0.75;
+
+  &::after {
+    top: calc(100% + 1px);
+    border-style: dashed;
+  }
+}
+
+.stem {
+  position: absolute;
+  top: 50%;
+  left: 12%;
+  width: 21%;
+  border-top: $pen solid;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -24%;
+    width: 62%;
+    aspect-ratio: 1;
+    border: $nodeBorder;
+    border-radius: 50%;
+    background: vars.$illustrationPaper;
+    transform: translateY(-50%);
+  }
+}
+
+// layers: three stacked surfaces seen at an angle, the front one with a layout.
+.plane {
+  position: absolute;
+  left: 21.5%;
+  width: 57%;
+  aspect-ratio: 1;
+  border: 2px solid;
+  border-radius: 3px;
+  background: vars.$illustrationPaper;
+  transform: scaleY(0.57) rotate(45deg);
+}
+
+.planeBack {
+  top: 38%;
+  color: vars.$illustrationLineFaint;
+}
+
+.planeMiddle {
+  top: 19%;
+  color: vars.$illustrationLineSoft;
+}
+
+.planeFront {
+  top: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 14% 56% 14% 12%;
+    border: 2px solid vars.$illustrationAccent;
+    border-radius: 2px;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 14% 14% 14% 56%;
+    border-right: 2px solid;
+    border-left: 2px solid;
+    opacity: 0.7;
+  }
+}
+
+// window and frame: an application window with a title bar of three dots.
+@mixin window-outline {
+  position: absolute;
+  inset: 15% 8%;
+  border: $pen solid vars.$illustrationLineSoft;
+  border-radius: vars.$radiusSmall;
+  background:
+    linear-gradient(vars.$illustrationLineFaint, vars.$illustrationLineFaint) 0 24% / 100% 1px
+      no-repeat,
+    radial-gradient(circle at 10% 12%, vars.$illustrationAccent 1.5px, transparent 2px),
+    radial-gradient(circle at 20% 12%, vars.$illustrationLineFaint 1.5px, transparent 2px),
+    radial-gradient(circle at 30% 12%, vars.$illustrationLineFaint 1.5px, transparent 2px),
+    vars.$illustrationPaper;
+}
+
+.screen {
+  @include window-outline;
+}
+
+.panel {
+  position: absolute;
+  border: 1px solid;
+  border-radius: 2px;
+}
+
+.panelMain {
+  inset: 35% 64% 12% 9%;
+  border-color: vars.$illustrationAccent;
+  background: vars.$illustrationAccentFill;
+}
+
+.panelTop {
+  inset: 35% 9% 43% 45%;
+}
+
+.panelBottom {
+  inset: 56% 9% 12% 45%;
+}
+
+.frame {
+  &::after {
+    @include window-outline;
+
+    content: "";
+    z-index: vars.$zIndexBackdrop;
+  }
+
+  .icon {
+    width: 32%;
+    margin-top: 14%;
+    color: vars.$illustrationAccent;
+  }
+}
+
+// chart: four bars on a baseline, the last one highlighted.
+.chart {
+  display: flex;
+  gap: 6%;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 15%;
+}
+
+.bar {
+  width: 13%;
+  border: 1.5px solid currentcolor;
+  border-radius: 3px;
+  background: vars.$illustrationPaper;
+}
+
+.barLow {
+  height: 32%;
+}
+
+.barHigh {
+  height: 72%;
+}
+
+.barMiddle {
+  height: 50%;
+}
+
+.barAccent {
+  height: 83%;
+  color: vars.$illustrationAccent;
+  background: vars.$illustrationAccentFill;
+}
+
+// focus: four cyan corner marks around the icon.
+.focus::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: $pen solid vars.$illustrationAccent;
+  border-radius: 9px;
+  mask-image:
+    linear-gradient(
+      90deg,
+      vars.$illustrationMask 20%,
+      transparent 20% 80%,
+      vars.$illustrationMask 80%
+    ),
+    linear-gradient(vars.$illustrationMask 20%, transparent 20% 80%, vars.$illustrationMask 80%);
+  mask-composite: intersect;
+}
+
+// orbit: a dashed orbit with two small satellites around the icon.
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: 8% 12%;
+  border: 1px dashed vars.$illustrationLineSoft;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 87% 17%, vars.$illustrationAccent 3px, transparent 3.5px),
+    radial-gradient(circle at 4% 69%, vars.$illustrationLine 2.5px, transparent 3px);
+}

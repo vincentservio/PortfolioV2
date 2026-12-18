@@ -207,7 +207,12 @@ describe("broken content", () => {
     [
       "a logo for a placeholder skill",
       change(({ skills }) => {
-        skills.groups.push({ id: "pending", label: "Pending", skills: ["[PLACEHOLDER: Cloud]"] });
+        skills.groups.push({
+          id: "pending",
+          label: "Pending",
+          icon: "cloud",
+          skills: ["[PLACEHOLDER: Cloud]"],
+        });
         skills.logos = { ...skills.logos, "[PLACEHOLDER: Cloud]": "docker" };
       }),
       "is still a placeholder; add a logo only once the skill is real",

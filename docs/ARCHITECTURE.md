@@ -82,7 +82,8 @@ Add React `cache()` only if a measured build slowdown appears.
 | `copy/preview.yaml` | `previewCopySchema`: sample copy for every component variant. **Development only** (`isDevelopmentOnly`: validated, but excluded from the release placeholder check). | `/preview` (dev server only) |
 | `data/profile.yaml` | `profileSchema`: `name`, `professionalTitle`, `headline`, `introduction`, `availability` (`isOpenToOpportunities`, `label`), `portrait` (`src` in `public/` or a placeholder, `alt`), `engineeringPhilosophy` | Layout, `page.tsx` |
 | `data/metrics.yaml` | `metricsSchema`: 1–4 metrics with `id`, `icon`, `value`, `label`, optional `project` (a slug), `claimStatus`, `evidenceUrl` or private `evidenceNote` (one required when verified) | `page.tsx`, `/projects/[slug]` |
-| `data/skills.yaml` | `skillsSchema`: `groups` (`id`, `label`, unique `skills`; a skill appears in one group only) and `overview` (a selection; each must be in a group) | Overview, `/resume` |
+| `data/skills.yaml` | `skillsSchema`: `defaultCategory`, optional `coreStack` (references to group skills), `groups` (`id`, `label`, `icon`, unique `skills`; a skill is defined in one group only) and `overview` (a selection; each must be in a group); `logos`, `icons`, `logoCredits` | Overview, `/resume` |
+| `data/engineering-practices.yaml` (REVAMP_07, REVAMP_07.1) | `engineeringPracticesSchema`: `categories` (the records: `id`, `label`, `icon`, `practices`: `id`, `title`, optional `icon`, `description`, 1+ unique `tags` that never repeat the title); `defaultTopic`; `topics` (`id`, `label`, `name` containing the label, optional `category`, exactly 3 `groups` of practice ids with an `illustration`, an `icon` for framing drawings, and, in curated topics only, `title` and a `summary` that must be a passage of a referenced description). Unique ids; every record in exactly one category topic, from its own category; no repeated term in a group. `resolvePracticeTopics` (`src/lib/content/practiceTopics.ts`) combines the records for display | `/resume` |
 | `data/experience.yaml` | `experienceSchema`: optional `totalExperience`, `overview` (1–2 position ids), `positions` with unique `id`, `role`, `organization`, `start` and `end` (`YYYY-MM` or placeholder; `end` may be `present`; end not before start), `summary` (overview), optional `location`, `employmentType`, `description`, `achievements`, `technologies` (résumé) | Overview, `/resume` |
 | `data/qualifications.yaml` | `qualificationsSchema`: `education` (`qualification`, `institution`, optional `completed`, `description`) and `certifications` (`name`, `issuer`, optional `issued`, `credentialUrl` https); either list may be empty | `/resume` |
 | `copy/resume.yaml`, `copy/contact.yaml` | Page copy for `/resume` and `/contact` (section titles, download label and missing-PDF note, contact labels and actions) | `/resume`, `/contact` |
@@ -149,7 +150,10 @@ is not a project slug. Media is served as static files: no streaming, no externa
 - Fonts come from the `geist` package through `next/font` and are self-hosted, with no request to Google at build time or run time.
 - Client components: `PrimaryNavigation` reads `usePathname()` to set `aria-current`; `ProjectCatalog` holds the
   selected category in `useState`. The catalog's cards are server-rendered and passed in as elements, so filtering
-  hydrates only the buttons and the show/hide logic. Markdown is rendered by `react-markdown` on the server only.
+  hydrates only the buttons and the show/hide logic. `CategoryBrowser` (REVAMP_07, Technical skills) and
+  `TopicSwitcher` (REVAMP_07.1, Engineering practices) work the same way: the loaders (`getSkillCategories`,
+  `getEngineeringPractices`) and every panel and row run on the server, and each client component holds only the
+  selected id. `CategoryBrowser` also reads which control CSS displays (a `ResizeObserver`) to choose its ARIA roles. Markdown is rendered by `react-markdown` on the server only.
   Next.js prerenders that attribute into each exported page and keeps it current during client-side navigation.
 - `next.config.ts` adds the `dev.tsx` page extension only for the development server, so the component
   preview at `src/app/preview/page.dev.tsx` exists on `pnpm dev` and is absent from `out/`.

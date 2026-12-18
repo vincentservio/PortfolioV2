@@ -7,9 +7,13 @@
   list-style: none;
 }
 
+// The same thin rule on the left as the résumé's positions (REVAMP_07).
 .item {
   display: grid;
   gap: vars.$spacingXs;
+  min-width: 0;
+  padding-left: vars.$spacingMd;
+  border-left: 2px solid vars.$border;
 
   @media print {
     break-inside: avoid;

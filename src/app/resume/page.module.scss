@@ -1,8 +1,12 @@
 @use "@/styles/vars" as vars;
 
-// The résumé: experience and qualifications in a wide main column, skills beside
-// them from $desktop, one column below (REVAMP_06). It scrolls inside main on desktop, with the
-// page on mobile, and prints as an ordinary paginated document (src/styles/_print.scss).
+// The résumé (REVAMP_07): an experience-first document beside a technical
+// sidebar. From $desktopLarge the two split 7 : 3 (fr units share the width
+// left after the gap, so the columns never overflow); from $desktop to
+// $desktopLarge the document takes the full width and the two sidebar cards sit
+// side by side below it; narrower, everything stacks. It scrolls inside main on
+// desktop, with the page on mobile, and prints as an ordinary paginated
+// document (src/styles/_print.scss).
 
 // PageHeader's bottom padding is reduced, so the actions follow the introduction closely.
 .page {
@@ -14,6 +18,31 @@
   grid-template-columns: minmax(0, 1fr);
   gap: vars.$spacingLg;
   padding-bottom: vars.$spacing2xl;
+
+  @media print {
+    padding-bottom: 0;
+  }
+
+  // REVAMP_07.1: on desktop the actions sit beside the introduction, so the
+  // experience starts higher; the space after the header shrinks to match.
+  @media (min-width: vars.$desktop) {
+    --page-header-padding-end: #{vars.$spacingSm};
+  }
+}
+
+// The introduction and its actions: stacked on phones and tablets; from $desktop
+// the actions take the room to the right of the introduction (which is at most
+// 60ch wide), level with its last line.
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: vars.$spacingXl;
+    align-items: end;
+  }
 }
 
 .actions {
@@ -22,20 +51,40 @@
   gap: vars.$spacingMd;
   align-items: center;
 
+  @media (min-width: vars.$desktop) {
+    justify-content: flex-end;
+    padding-bottom: var(--page-header-padding-end);
+  }
+
   // Download and contact actions mean nothing on paper.
   @media print {
     display: none;
   }
 }
 
+// In-page links, below $desktop only: from there the sidebar is beside or right
+// under the experience, and main shows enough of the page. Never printed.
+.jumpLinks {
+  margin-top: calc(#{vars.$spacingSm} - #{vars.$spacingLg});
+
+  @media (min-width: vars.$desktop) {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+// Neither column is stretched to the other's height (align-items: start).
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: vars.$spacing2xl;
+  gap: vars.$spacingLg;
   align-items: start;
 
-  @media (min-width: vars.$desktop) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   }
 
   // One column on paper: a side column would squeeze the experience text.
@@ -45,25 +94,88 @@
   }
 }
 
-// Both columns stack their sections with the same rhythm and flow with their
-// content: neither is stretched to the other's height.
-.mainColumn,
-.sideColumn {
+// One surface for experience, education, certifications and projects.
+.document {
   display: grid;
-  gap: vars.$spacing2xl;
+  gap: vars.$spacingXl;
   min-width: 0;
 
+  // On paper the surface is just the page: no frame or inner padding.
   @media print {
-    gap: vars.$spacingXl;
+    gap: vars.$spacingLg;
+    padding: 0;
+    border: 0;
   }
 }
 
-// On paper the experience surface is just the page: no frame or inner padding.
-.experience {
+// A hairline between the document's sections, in place of separate cards. A
+// section reached by an in-page link stops a little below the window's top edge.
+.documentSection {
+  min-width: 0;
+  scroll-margin-top: vars.$spacingMd;
+
+  & + & {
+    padding-top: vars.$spacingXl;
+    border-top: 1px solid vars.$subBorder;
+  }
+
+  @media print {
+    & + & {
+      padding-top: vars.$spacingMd;
+    }
+  }
+}
+
+// Technical skills, then Engineering practices with the logo credits under it:
+// stacked, except side by side from $desktop until the 7 : 3 split.
+.sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: vars.$spacingLg;
+  align-items: start;
+  min-width: 0;
+
+  @media (min-width: vars.$desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: vars.$desktopLarge) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media print {
+    grid-template-columns: minmax(0, 1fr);
+    gap: vars.$spacingLg;
+  }
+}
+
+.sidebarStack {
+  display: grid;
+  gap: vars.$spacingMd;
+  min-width: 0;
+}
+
+// A tighter heading and side padding inside the sidebar cards, so the category
+// labels keep their width in the 3 / 10 column; the browser's hairline follows
+// the heading.
+.sidebarCard {
+  --section-heading-spacing: #{vars.$spacingMd};
+  --section-heading-size: #{vars.$fontSizeLg};
+  --card-padding-inline: #{vars.$spacingMd};
+
+  min-width: 0;
+  scroll-margin-top: vars.$spacingMd;
+
   @media print {
     padding: 0;
     border: 0;
   }
+}
+
+// Engineering practices (REVAMP_07.1): the topic buttons follow the heading
+// closely, as in the approved reference; the last row ends the card.
+.practicesCard {
+  --section-heading-spacing: #{vars.$spacingSm};
 }
 
 .projects {
@@ -71,6 +183,17 @@
   gap: vars.$spacingMd;
   padding: 0;
   list-style: none;
+}
+
+// The same thin rule as the positions and qualifications above.
+.project {
+  min-width: 0;
+  padding-left: vars.$spacingMd;
+  border-left: 2px solid vars.$border;
+
+  @media print {
+    break-inside: avoid;
+  }
 }
 
 .projectLink {
@@ -85,14 +208,13 @@
   font-size: vars.$fontSizeSm;
 }
 
-// The logo attribution and trademark notices, last in the skills column: a short
-// summary, with every notice in a native disclosure below it. The printed résumé
-// shows no logos, so it leaves the notices out too.
+// The logo attribution and trademark notices, under the Engineering practices
+// card: a short summary, with every notice in a native disclosure below it. The
+// printed résumé shows no logos, so it leaves the notices out too.
 .logoCredits {
   display: grid;
   gap: vars.$spacingXs;
-  padding-top: vars.$spacingMd;
-  border-top: 1px solid vars.$subBorder;
+  padding-inline: vars.$spacingSm;
   scroll-margin-top: vars.$spacingLg;
 
   @media print {

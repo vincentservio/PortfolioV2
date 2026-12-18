@@ -52,7 +52,7 @@ It does not repeat their values.
 | Radii       | `$radiusSmall` `$radiusButton` `$radiusCard` `$radiusLarge` `$radiusFull`                                                                                                                         |                                                                                   |
 | Typography  | `$fontFamilySans` `$fontFamilyMono`, `$fontSize*` (incl. `$fontSizeHeadline` 2.25rem), `$fontWeight*`, `$lineHeight*` (incl. `$lineHeightDisplay`), `$letterSpacingEyebrow` `$letterSpacingTight` | Geist for UI text (tags are sans-serif since V2), Geist Mono for code             |
 | Logos       | `$technologyLogoSize` (20 px)                                                                                                                                                                     | Technology logos beside Core Skills names                                         |
-| Breakpoints | `$mobile` 640, `$tablet` 768, `$desktop` 1024, `$desktopLarge` 1280                                                                                                                               | Always `min-width` (mobile first)                                                 |
+| Breakpoints | `$tabletPortrait` 600 (REVAMP_07, résumé category browsers), `$mobile` 640, `$tablet` 768, `$desktop` 1024, `$desktopLarge` 1280                                                                  | Always `min-width` (mobile first)                                                 |
 | Layout      | `$containerMaxWidth` `$navigationHeight` `$mobileNavigationHeight` `$cardGap` `$minimumTouchTarget`                                                                                               |                                                                                   |
 | Motion      | `$transitionFast` `$transitionNormal` `$transitionSlow` `$transitionEase`                                                                                                                         | Reduced motion is handled globally                                                |
 | Layering    | `$zIndexNavigation` `$zIndexOverlay` `$zIndexDialog` `$zIndexTooltip`                                                                                                                             | The only z-index values allowed                                                   |
@@ -62,6 +62,48 @@ It does not repeat their values.
 Add a token only for a **shared** design decision: a new color, or a value used by several components.
 Add it to `_vars.scss` in the matching group with a camelCase name, then list it here. Incidental
 values (a specific grid placement or a one-off width) stay in the component stylesheet.
+
+## Résumé sidebar (REVAMP_07)
+
+- Layout: from `$desktopLarge` the document and the sidebar split `minmax(0, 7fr) minmax(0, 3fr)` (fr units share
+  the width left after the gap); from `$desktop` to `$desktopLarge` the two sidebar cards sit side by side in
+  equal columns below the document; narrower, everything stacks in source order.
+- Category browsers split `35fr / 65fr` from `$tabletPortrait` with a hairline between, so stacked or side-by-side
+  cards have aligned dividers. Below `$tabletPortrait` a native select replaces the category list.
+- Category list widths adapt to the browser itself (container queries in rem, so enlarged text moves each step
+  earlier): icons hide below 25.625rem and the select replaces the list below 18rem. Labels stay at
+  `$fontSizeSm` and wrap between words (REVAMP_07.1; they used to step down to `$fontSizeXs` in the 1280 px
+  sidebar). Words never break inside a label.
+- Tokens: `$categoryHoverBackground`, `$categorySelectedBackground` (faint `$info` tints); the selected category
+  adds a cyan left bar and a medium-weight cyan label, so selection is never color alone. Practice-note tags use
+  `Tag variant="compact"` with `$tagCompactBackground`, `$tagCompactBorder` and `$info` text; practice icons use `$info`.
+- Panels fade in over `$transitionFast` (opacity only; none with reduced motion). Heights follow content: a longer
+  category makes the card taller, never a nested scroll.
+- Panels never fade on paper (REVAMP_07.1): a panel shown only for print would restart the fade and print at
+  opacity 0.
+- `Card` accepts `--card-padding-inline` from a parent (the sidebar cards use `$spacingMd`), alongside the existing
+  `--card-padding-block`.
+
+## Engineering practices topics (REVAMP_07.1)
+
+- Approved reference: `docs/references/v2/revamp-07-1-all-topics/All-topics.html` (Option 2, All topics).
+- Eight topic buttons in two rows of four (`TopicSwitcher`), under the card heading and over a hairline. Columns
+  are `repeat(4, minmax(0, auto))`: each as wide as its longest label plus an equal share of the rest, so they fit
+  a 320 px phone. Labels `$fontSizeSm`, `$fontSizeXs` when the switcher is narrower than 22.5rem; two columns below
+  14rem (only with enlarged text). Buttons are at least `$minimumTouchTarget` tall.
+- Inactive labels are `$textSecondary` and unboxed; hover (pointer devices only) adds `$topicHoverBackground`.
+  The selected button is cyan with `$topicSelectedBackground` and a 1 px `$topicSelectedBorder` outline drawn inset
+  from its cell; the weight never changes, so no column moves. Forced colors: an underline marks it.
+- Rows: every topic's three rows share one grid (subgrid), sized by the tallest row in each position across all
+  topics, so the card, buttons, text starts and dividers stay put. Rows have `$spacingMd` block padding and a
+  `$subBorder` hairline between them. Text: title `$fontSizeMd` semibold, summary `$fontSizeSm` `$textSecondary`,
+  terms `$fontSizeXs` `$info` separated by middle dots.
+- Drawings (`PracticeIllustration`): a column of 23 % (at most 6.5rem; 21 % below 22.5rem; none below 15rem), aspect
+  1.08, CSS shapes over a faint dot grid. Tokens: `$illustrationLine` (`$info`), `$illustrationLineSoft`,
+  `$illustrationLineFaint`, `$illustrationAccent` (`$cyan`), `$illustrationAccentFill`, `$illustrationGrid`,
+  `$illustrationPaper` (`$surface`, hides lines behind filled shapes), `$illustrationMask` (opaque mask color).
+- Motion: only the buttons' color and tint change (`$transitionFast`); none with reduced motion. No height
+  animation. Paper prints the practice records instead (`PracticeCatalog`).
 
 ## Gradient borders
 

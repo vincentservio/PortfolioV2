@@ -8,3 +8,7 @@ test-results/
 
 # Verbatim source snapshots for review. Formatting would change the copied bytes.
 docs/reviews/
+
+# Approved REVAMP_07.1 design references, kept byte-identical to what was supplied.
+docs/references/v2/revamp-07-1-all-topics/All-topics.html
+docs/references/v2/revamp-07-1-all-topics/REVAMP_07_1.md

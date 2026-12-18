@@ -1,0 +1,80 @@
+@use "@/styles/vars" as vars;
+
+// A practice row (REVAMP_07.1): text on the left, the drawing on the right in a
+// column of $artShare (at most $artMaxWidth in wide cards). The steps below
+// follow the width of the TopicSwitcher around the rows (its size container), in
+// rem so that enlarged text reaches them sooner: a tighter gap and a narrower
+// drawing first, then no drawing at all, so the text keeps its room.
+$artShare: 23%;
+$artMaxWidth: 6.5rem;
+$compactArtShare: 21%;
+$minHeight: 5.5rem;
+$compactMaxWidth: 22.5rem; // 360 px at the default text size
+$noArtMaxWidth: 15rem; // 240 px
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(#{$artShare}, #{$artMaxWidth});
+  gap: vars.$spacingMd;
+  align-items: center;
+  min-width: 0;
+  min-height: $minHeight;
+
+  @container (max-width: #{$compactMaxWidth}) {
+    grid-template-columns: minmax(0, 1fr) $compactArtShare;
+    gap: vars.$spacingSm;
+  }
+
+  @container (max-width: #{$noArtMaxWidth}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The text starts at the top of the row in every topic, whatever its length.
+.text {
+  align-self: start;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.title {
+  font-size: vars.$fontSizeMd;
+  font-weight: vars.$fontWeightSemibold;
+  line-height: vars.$lineHeightTight;
+}
+
+.summary {
+  margin-top: vars.$spacingXs;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  line-height: vars.$lineHeightNormal;
+  text-wrap: pretty;
+}
+
+// One quiet blue line of terms, separated by middle dots that screen readers skip.
+.terms {
+  margin-top: vars.$spacingXs;
+  padding: 0;
+  color: vars.$info;
+  font-size: vars.$fontSizeXs;
+  font-weight: vars.$fontWeightMedium;
+  line-height: vars.$lineHeightNormal;
+  list-style: none;
+}
+
+.term {
+  display: inline;
+
+  & + &::before {
+    content: "\00B7" / "";
+    margin-inline: 0.4em;
+  }
+}
+
+.art {
+  min-width: 0;
+
+  @container (max-width: #{$noArtMaxWidth}) {
+    display: none;
+  }
+}

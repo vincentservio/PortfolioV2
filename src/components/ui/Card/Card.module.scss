@@ -1,18 +1,21 @@
 @use "@/styles/vars" as vars;
 
 // .card is the default variant; .elevated, .featured and .tinted adjust it.
-// A page may tighten the vertical padding of the cards inside one area by
-// setting --card-padding-block on a parent (the overview dashboard does, in
-// short desktop windows). Everywhere else the default padding applies.
+// A page may tighten the padding of the cards inside one area by setting
+// --card-padding-block on a parent (the overview dashboard does, in short
+// desktop windows) or --card-padding-inline (the résumé's sidebar cards do,
+// REVAMP_07). Everywhere else the default padding applies.
 .card {
-  padding: var(--card-padding-block, #{vars.$spacingMd}) vars.$spacingMd;
+  padding: var(--card-padding-block, #{vars.$spacingMd})
+    var(--card-padding-inline, #{vars.$spacingMd});
   border: 1px solid vars.$subBorder;
   border-radius: vars.$radiusCard;
   background: vars.$surface;
   color: vars.$textPrimary;
 
   @media (min-width: vars.$tablet) {
-    padding: var(--card-padding-block, #{vars.$spacingLg}) vars.$spacingLg;
+    padding: var(--card-padding-block, #{vars.$spacingLg})
+      var(--card-padding-inline, #{vars.$spacingLg});
   }
 }
 

@@ -15,6 +15,7 @@
     "dev": "next dev",
     "build": "next build",
     "serve:export": "tsx scripts/serve-static-export.ts",
+    "qa:resume-print": "tsx scripts/capture-resume-print.ts",
     "content:validate": "tsx scripts/validate-content.ts",
     "content:release-check": "tsx scripts/validate-content.ts --release",
     "format": "prettier --write .",

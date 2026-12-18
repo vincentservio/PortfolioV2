@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 // Shared by the end-to-end specs. Only what several specs measure the same way
 // lives here; anything specific to one page stays in its spec.
@@ -95,3 +95,16 @@ export async function getModuleClass(page: Page, name: string): Promise<string> 
  */
 export const WEBKIT_TAB_SKIPS_LINKS =
   "WebKit moves Tab only between buttons and form controls (Safari default); see helpers.ts";
+
+/**
+ * Shows one category of a résumé card (REVAMP_07): its tab where the category
+ * list is shown, otherwise the phone select. Both drive the same selection.
+ */
+export async function chooseResumeCategory(card: Locator, label: string) {
+  const tab = card.getByRole("tab", { name: label, exact: true });
+  if (await tab.isVisible()) {
+    await tab.click();
+    return;
+  }
+  await card.getByRole("combobox").selectOption({ label });
+}

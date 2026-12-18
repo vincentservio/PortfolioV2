@@ -2,18 +2,33 @@
 # from content/data/ (profile, experience, skills, qualifications, projects).
 
 title: Résumé
+# The short row of in-page links under the introduction on phones and tablets
+# (below 1024 px wide; never printed): its name, then one label per section.
+jumpLinks:
+  title: Jump to
+  experience: Experience
+  skills: Skills
+  practices: Practices
+  projects: Projects
 experienceTitle: Experience
 skillsTitle: Technical skills
-# Heading of the practices and methods listed under additionalGroups in
-# content/data/skills.yaml (shown only when there are any).
-additionalSkillsTitle: Additional technical skills
+# Heading of the card for content/data/engineering-practices.yaml (shown only
+# when at least one category has practices).
+practicesTitle: Engineering practices
+# Screen-reader names of the Technical skills category list (and of the select
+# that replaces it on phones), and of the group of Engineering practices topic buttons.
+skillsCategoriesLabel: Technical skills categories
+practicesCategoriesLabel: Engineering practices categories
+# Screen-reader name of the supporting terms under a practice (and of the small
+# labels under each practice on paper).
+practiceTagsLabel: Related practices
 educationTitle: Education
 certificationsTitle: Certifications
 projectsTitle: Selected projects
 achievementsLabel: Selected accomplishments
 technologiesLabel: Technologies
 credentialLabel: View credential
-# The logo attribution and trademark notices, at the end of the skills column
+# The logo attribution and trademark notices, under the Engineering practices card
 # (shown only when content/data/skills.yaml has logoCredits): a heading, a short
 # summary, and a control that opens the full notices. The footer links here.
 logoCreditsTitle: Technology logo credits
@@ -22,7 +37,8 @@ logoCreditsShowAll: View full logo credits
 
 download:
   label: Download résumé (PDF)
-  # Shown until profile.yaml has a resumeFile. Never a download button without a file.
+  # Shown on the contact page until profile.yaml has a resumeFile (the résumé page
+  # then simply offers no download). Never a download button without a file.
   unavailable: A downloadable PDF résumé is not available yet.
 
 contactAction:

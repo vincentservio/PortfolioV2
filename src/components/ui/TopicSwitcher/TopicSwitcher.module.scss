@@ -1,0 +1,157 @@
+@use "@/styles/vars" as vars;
+
+// REVAMP_07.1: topic buttons in two rows of four over a hairline, then the
+// selected topic's rows. Sizes follow the switcher's own width (a size
+// container), in rem so that enlarged text reaches each step sooner: narrower
+// than $compactLabelsMaxWidth the labels step down to $fontSizeXs; narrower than
+// $twoColumnsMaxWidth (reached only with enlarged text) the buttons take two
+// columns, the same in every state. A label wraps rather than being cut off.
+$compactLabelsMaxWidth: 22.5rem; // 360 px at the default text size
+$twoColumnsMaxWidth: 14rem; // 224 px
+$maxRows: 6; // MAX_TOPIC_ROWS in TopicSwitcher.tsx
+
+// The interactive topics never print; the page prints the records instead.
+.switcher {
+  min-width: 0;
+  container-type: inline-size;
+
+  @media print {
+    display: none;
+  }
+}
+
+// Each column is as wide as its longest label plus an equal share of the room
+// left, so a long label ("Architecture") still fits on the narrowest phone. The
+// labels never change, so the columns never move.
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  isolation: isolate;
+  padding-bottom: vars.$spacingXs;
+  border-bottom: 1px solid vars.$subBorder;
+
+  @container (max-width: #{$twoColumnsMaxWidth}) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// An unboxed label, at least the minimum touch target tall. Its tint is drawn by
+// ::before, inset from the cell, so neighbouring tints never touch.
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: vars.$minimumTouchTarget;
+  padding: vars.$spacingXs 2px;
+  border: 0;
+  border-radius: vars.$radiusSmall;
+  background: transparent;
+  color: vars.$textSecondary;
+  font-size: vars.$fontSizeSm;
+  font-weight: vars.$fontWeightMedium;
+  line-height: vars.$lineHeightTight;
+  text-align: center;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  transition: color vars.$transitionFast vars.$transitionEase;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px 1px;
+    z-index: vars.$zIndexBackdrop;
+    border-radius: vars.$radiusSmall;
+    transition: background-color vars.$transitionFast vars.$transitionEase;
+  }
+
+  @container (max-width: #{$compactLabelsMaxWidth}) {
+    font-size: vars.$fontSizeXs;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+// Hover only where there is a pointer that hovers, so a tap leaves no tint behind.
+@media (hover: hover) {
+  .button:hover {
+    color: vars.$textPrimary;
+  }
+
+  .button:hover::before {
+    background: vars.$topicHoverBackground;
+  }
+}
+
+// aria-pressed tells screen readers; sighted users get the cyan label, the tint
+// and its fine outline, so color is never the only signal. The weight does not
+// change: a bolder label would widen its column and move the buttons.
+.isSelected,
+.isSelected:hover {
+  color: vars.$cyan;
+}
+
+.isSelected::before,
+.isSelected:hover::before {
+  background: vars.$topicSelectedBackground;
+  box-shadow: inset 0 0 0 1px vars.$topicSelectedBorder;
+}
+
+// Forced colors drop the tint and its outline; an underline marks the selection.
+@media (forced-colors: active) {
+  .isSelected {
+    text-decoration: underline;
+    text-underline-offset: vars.$spacingXs;
+  }
+}
+
+// One grid for every topic: as many rows as the longest topic has (data-rows),
+// each sized by its tallest content in any topic.
+.views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @for $rows from 1 through $maxRows {
+    &[data-rows="#{$rows}"] {
+      grid-template-rows: repeat($rows, auto);
+    }
+  }
+}
+
+// Every topic spans all the rows and shares them (subgrid), laid over the others.
+.view {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Laid out (so it still sizes the rows) but never seen; inert and aria-hidden
+// keep it from focus and assistive technology.
+.isHidden {
+  visibility: hidden;
+}
+
+// The same padding and hairline in every topic, so the dividers never move.
+.row {
+  display: grid;
+  min-width: 0;
+  padding-block: vars.$spacingMd;
+
+  & + & {
+    border-top: 1px solid vars.$subBorder;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}

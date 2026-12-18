@@ -8,6 +8,7 @@ import {
   commonCopySchema,
   demosCopySchema,
   demosSchema,
+  engineeringPracticesSchema,
   errorsCopySchema,
   experienceSchema,
   metricsSchema,
@@ -65,6 +66,10 @@ export const CONTENT_FILES = {
   socials: { path: "data/socials.yaml", schema: socialsSchema },
   metrics: { path: "data/metrics.yaml", schema: metricsSchema },
   skills: { path: "data/skills.yaml", schema: skillsSchema },
+  engineeringPractices: {
+    path: "data/engineering-practices.yaml",
+    schema: engineeringPracticesSchema,
+  },
   experience: { path: "data/experience.yaml", schema: experienceSchema },
   projects: { path: "data/projects.yaml", schema: projectsSchema },
   demosCopy: { path: "copy/demos.yaml", schema: demosCopySchema },

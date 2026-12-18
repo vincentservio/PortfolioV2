@@ -285,6 +285,13 @@ version of your résumé there.
 **Printing.** Visitors can print the résumé page (or save it as PDF) from the browser. The printed version drops
 the site navigation, uses dark text on white and shows link addresses.
 
+To check the printed résumé after a change, print it to real PDFs (REVAMP_07.1): run `pnpm build`, start
+`pnpm serve:export` in a second terminal, then run `pnpm qa:resume-print`. It writes two Letter PDFs to
+`test-results/resume-print/`, as the page opens and after choosing other skills and practices categories; both
+should contain the same text, on white paper, with every technology and practice once. Open them and look at
+every page. These are QA files: never use one as the downloadable résumé. (A browser screenshot with print media
+is not enough: a capture must print with print media, which this command does.)
+
 **Contact.** There is no contact form: email opens the visitor's own mail app. Do not publish a private address,
 phone number or anything you have not approved for the public site.
 

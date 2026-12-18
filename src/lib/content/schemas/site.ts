@@ -133,6 +133,7 @@ export const previewCopySchema = z.strictObject({
     labels: requiredText,
     headings: requiredText,
     grid: requiredText,
+    practiceRows: requiredText,
   }),
   buttons: z.strictObject({
     primary: requiredText,
@@ -147,6 +148,12 @@ export const previewCopySchema = z.strictObject({
     default: previewCardSchema,
     elevated: previewCardSchema,
     featured: previewCardSchema,
+  }),
+  practiceRow: z.strictObject({
+    title: requiredText,
+    summary: requiredText,
+    terms: z.array(requiredText).min(1),
+    termsLabel: requiredText,
   }),
   tags: z.array(requiredText).min(1),
   statuses: z.strictObject({
